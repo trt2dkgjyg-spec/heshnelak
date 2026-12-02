@@ -1,0 +1,19 @@
+{
+  "name": "شركة الأنوار للألومنيوم والزجاج",
+  "short_name": "الأنوار",
+  "description": "الأنوار للألومنيوم والزجاج السيكوريت وكبائن الشاور والشيش الحصير وقطاعات UPVC",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0A1628",
+  "theme_color": "#0A1628",
+  "icons": [
+    {
+      "src": "images/logo_emblem_center_exact.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

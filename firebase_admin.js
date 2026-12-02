@@ -1,6 +1,6 @@
 import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, orderBy, limit, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js"; 
+import { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, orderBy, limit, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA_BpK4vK0xEuryDqTcJH12--8lwkrmwok",
@@ -31,7 +31,7 @@ function showError(msg) { errorDiv.textContent = msg; errorDiv.style.display = '
 function hideError() { errorDiv.style.display = 'none'; }
 
 setInterval(() => {
-  if(!headerTime) return;
+  if (!headerTime) return;
   const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
   headerTime.textContent = new Date().toLocaleString('ar-EG', options);
 }, 1000);
@@ -40,102 +40,111 @@ onAuthStateChanged(auth, async (user) => {
   if (user) {
     authOverlay.style.display = 'none';
     logoutBtn.style.display = 'flex';
-    if(headerEmail) headerEmail.textContent = user.email;
+    if (headerEmail) headerEmail.textContent = user.email;
     await initAdminSession(user);
   } else {
-    authOverlay.style.display = 'flex';
-    if(authFormContainer) authFormContainer.style.display = 'block';
-    if(authLoadingSpinner) authLoadingSpinner.style.display = 'none';
+    if (!window.__anwarLocalMode) authOverlay.style.display = 'flex';
+    if (authFormContainer) authFormContainer.style.display = 'block';
+    if (authLoadingSpinner) authLoadingSpinner.style.display = 'none';
     logoutBtn.style.display = 'none';
-    if(headerEmail) headerEmail.textContent = 'غير متصل';
+    if (headerEmail) headerEmail.textContent = 'غير متصل';
     emailInput.value = ''; passwordInput.value = '';
   }
 });
 
 const originalSetItem = localStorage.setItem;
-localStorage.setItem = async function(key, value) {
+localStorage.setItem = async function (key, value) {
   originalSetItem.apply(this, arguments);
-  if(!auth.currentUser) return;
+  if (!auth.currentUser) return;
   try {
     if (key === 'alanwar_products_v2') await setDoc(doc(db, 'system', 'products'), { data: value });
     else if (key === 'alanwar_settings_v2') await setDoc(doc(db, 'system', 'settings'), { data: value });
-    else if (key === 'alanwar_orders') await setDoc(doc(db, 'system', 'orders'), { data: value });
-  } catch(e) { console.error(e); }
+    else if (key === 'alanwar_orders_v2' || key === 'alanwar_orders') await setDoc(doc(db, 'system', 'orders'), { data: value });
+    else if (key === 'anwar_acrylic_stock') await setDoc(doc(db, 'system', 'stock'), { anwar_acrylic_stock: Number(value) });
+  } catch (e) { console.error(e); }
 };
 
 async function initAdminSession(user) {
   try {
     const prodsSnap = await getDoc(doc(db, 'system', 'products'));
-    if (prodsSnap.exists()) {
+    if (prodsSnap.exists() && prodsSnap.data().data) {
       originalSetItem.call(localStorage, 'alanwar_products_v2', prodsSnap.data().data);
-      if(window.allProducts) { window.allProducts = JSON.parse(prodsSnap.data().data); if(window.renderProductsGrid) window.renderProductsGrid(); }
     }
+
     const settingsSnap = await getDoc(doc(db, 'system', 'settings'));
-    if (settingsSnap.exists()) {
+    if (settingsSnap.exists() && settingsSnap.data().data) {
       originalSetItem.call(localStorage, 'alanwar_settings_v2', settingsSnap.data().data);
-      if(window.loadSettings) window.loadSettings();
+      if (window.loadSiteSettings) window.loadSiteSettings();
     }
+
     const ordersSnap = await getDoc(doc(db, 'system', 'orders'));
-    if (ordersSnap.exists()) {
-      originalSetItem.call(localStorage, 'alanwar_orders', ordersSnap.data().data);
-      if(window.ordersList) { window.ordersList = JSON.parse(ordersSnap.data().data); if(window.renderOrders) window.renderOrders(); }
+    if (ordersSnap.exists() && ordersSnap.data().data) {
+      originalSetItem.call(localStorage, 'alanwar_orders_v2', ordersSnap.data().data);
     }
-    
+
+    const stockSnap = await getDoc(doc(db, 'system', 'stock'));
+    if (stockSnap.exists() && stockSnap.data().anwar_acrylic_stock !== undefined) {
+      originalSetItem.call(localStorage, 'anwar_acrylic_stock', String(stockSnap.data().anwar_acrylic_stock));
+    }
+
+    if (window.loadDashboardData) window.loadDashboardData();
+    if (window.loadInventory) window.loadInventory();
+
     const userSnap = await getDoc(doc(db, 'users', user.uid));
     let role = 'admin';
-    if(userSnap.exists()) { role = userSnap.data().role; } 
+    if (userSnap.exists()) { role = userSnap.data().role; }
     else { await setDoc(doc(db, 'users', user.uid), { email: user.email, role: 'superadmin', created_at: Date.now() }); role = 'superadmin'; }
-    
+
     applyRBAC(role);
-  } catch(e) { console.error(e); }
+  } catch (e) { console.error(e); }
 }
 
 function applyRBAC(role) {
   if (role === 'suspended') { alert('عفواً، تم إيقاف حسابك من قبل الإدارة.'); signOut(auth); return; }
-  
-  if(role !== 'superadmin') {
-     ['settings', 'logs', 'admins'].forEach(id => {
-       const btn = document.querySelector(`.tab-btn[onclick="switchTab('${id}')"]`) || document.getElementById(`tab-btn-${id}`);
-       if(btn) btn.style.display = 'none';
-     });
+
+  if (role !== 'superadmin') {
+    ['settings', 'logs', 'admins'].forEach(id => {
+      const btn = document.querySelector(`.tab-btn[onclick*="switchTab('${id}')"]`) || document.getElementById(`tab-btn-${id}`);
+      if (btn) btn.style.display = 'none';
+    });
   } else { loadActivityLogs(); loadAdminsList(); }
 }
 
 function loadAdminsList() {
   onSnapshot(collection(db, 'users'), (snapshot) => {
     const tbody = document.getElementById('adminsTableBody');
-    if(!tbody) return;
+    if (!tbody) return;
     tbody.innerHTML = '';
     snapshot.forEach(docSnap => {
-       const u = docSnap.data(); const uid = docSnap.id; const tr = document.createElement('tr');
-       let statusHtml = '', actionHtml = '';
-       if(u.role === 'superadmin') { statusHtml = `<span style="color:#C9A84C; font-weight:bold;">مدير عام</span>`; actionHtml = `<span style="color:var(--silver);">صلاحيات كاملة</span>`; } 
-       else if (u.role === 'suspended') { statusHtml = `<span style="color:#ef4444; font-weight:bold;">محظور</span>`; actionHtml = `<button onclick="window.toggleAdminRole('${uid}', 'admin')" style="background:#22c55e; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">تفعيل</button>`; } 
-       else { statusHtml = `<span style="color:#3b82f6; font-weight:bold;">مشرف عادي</span>`; actionHtml = `<button onclick="window.toggleAdminRole('${uid}', 'suspended')" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; margin-left:5px;">حظر</button><button onclick="window.toggleAdminRole('${uid}', 'superadmin')" style="background:#C9A84C; color:var(--dark); font-weight:bold; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">ترقية لمدير 👑</button>`; }
-       const dateStr = u.created_at ? new Date(u.created_at).toLocaleDateString('ar-EG') : 'غير محدد';
-       tr.innerHTML = `<td style="font-weight:bold; color:var(--dark);">${u.email}</td><td>${statusHtml}</td><td style="direction:ltr; text-align:right;">${dateStr}</td><td>${actionHtml}</td>`;
-       tbody.appendChild(tr);
+      const u = docSnap.data(); const uid = docSnap.id; const tr = document.createElement('tr');
+      let statusHtml = '', actionHtml = '';
+      if (u.role === 'superadmin') { statusHtml = `<span style="color:#C9A84C; font-weight:bold;">مدير عام</span>`; actionHtml = `<span style="color:var(--silver);">صلاحيات كاملة</span>`; }
+      else if (u.role === 'suspended') { statusHtml = `<span style="color:#ef4444; font-weight:bold;">محظور</span>`; actionHtml = `<button class="btn-action" onclick="window.toggleAdminRole('${uid}', 'admin')" style="background:#22c55e; color:white; border:none;">تفعيل</button>`; }
+      else { statusHtml = `<span style="color:#3b82f6; font-weight:bold;">مشرف عادي</span>`; actionHtml = `<button class="btn-action" onclick="window.toggleAdminRole('${uid}', 'suspended')" style="background:#ef4444; color:white; border:none; margin-inline-end:6px;">حظر</button><button class="btn-action" onclick="window.toggleAdminRole('${uid}', 'superadmin')" style="background:#C9A84C; color:var(--navy); font-weight:bold; border:none;">ترقية لمدير 👑</button>`; }
+      const dateStr = u.created_at ? new Date(u.created_at).toLocaleDateString('ar-EG') : 'غير محدد';
+      tr.innerHTML = `<td data-label="الإيميل" style="font-weight:bold;">${u.email}</td><td data-label="الصلاحية">${statusHtml}</td><td data-label="تاريخ الإنشاء" style="direction:ltr; text-align:start;">${dateStr}</td><td data-label="إجراءات"><div class="order-actions">${actionHtml}</div></td>`;
+      tbody.appendChild(tr);
     });
   });
 }
 
-window.toggleAdminRole = async function(uid, newRole) {
+window.toggleAdminRole = async function (uid, newRole) {
   let actionText = newRole === 'suspended' ? 'حظر' : (newRole === 'superadmin' ? 'ترقية' : 'تفعيل');
-  if(!confirm(`هل أنت متأكد من ${actionText} هذا المشرف؟`)) return;
-  try { await updateDoc(doc(db, 'users', uid), { role: newRole }); logActivity(`${actionText} مشرف`, `المعرف: ${uid}`); } 
-  catch(e) { alert("حدث خطأ أثناء التعديل."); }
-}
+  if (!confirm(`هل أنت متأكد من ${actionText} هذا المشرف؟`)) return;
+  try { await updateDoc(doc(db, 'users', uid), { role: newRole }); logActivity(`${actionText} مشرف`, `المعرف: ${uid}`); }
+  catch (e) { alert("حدث خطأ أثناء التعديل."); }
+};
 
 const createAdminBtn = document.getElementById('createNewAdminBtn');
-if(createAdminBtn) {
+if (createAdminBtn) {
   createAdminBtn.addEventListener('click', async () => {
     const email = document.getElementById('newAdminEmail').value.trim();
     const pass = document.getElementById('newAdminPassword').value;
     const msg = document.getElementById('createAdminMsg');
-    
-    if(!email || pass.length < 6) { msg.textContent = 'الإيميل مطلوب، وكلمة المرور 6 أحرف على الأقل.'; msg.style.color = '#ef4444'; msg.style.display = 'block'; return; }
-    if(!confirm(`تأكيد إنشاء حساب مشرف جديد للإيميل:\n${email}\nكلمة المرور:\n${pass}`)) return;
-    
+
+    if (!email || pass.length < 6) { msg.textContent = 'الإيميل مطلوب، وكلمة المرور 6 أحرف على الأقل.'; msg.style.color = '#ef4444'; msg.style.display = 'block'; return; }
+    if (!confirm(`تأكيد إنشاء حساب مشرف جديد للإيميل:\n${email}\nكلمة المرور:\n${pass}`)) return;
+
     createAdminBtn.disabled = true; createAdminBtn.textContent = 'جاري الإنشاء...';
     try {
       const secondaryApp = initializeApp(firebaseConfig, "SecondaryApp" + Date.now());
@@ -144,81 +153,86 @@ if(createAdminBtn) {
       await setDoc(doc(db, 'users', userCred.user.uid), { email: email, role: 'admin', created_at: Date.now() });
       await signOut(secAuth); await deleteApp(secondaryApp);
       logActivity('إنشاء مشرف جديد', `الإيميل: ${email}`);
-      
+
       document.getElementById('newAdminEmail').value = ''; document.getElementById('newAdminPassword').value = '';
       msg.textContent = 'تم إنشاء الحساب بنجاح!'; msg.style.color = '#22c55e'; msg.style.display = 'block';
       setTimeout(() => msg.style.display = 'none', 4000);
-    } catch(e) {
+    } catch (e) {
       msg.textContent = 'فشل الإنشاء: قد يكون الإيميل مستخدماً أو غير صالح.'; msg.style.color = '#ef4444'; msg.style.display = 'block';
-    } finally { createAdminBtn.disabled = false; createAdminBtn.textContent = 'إنشاء الحساب'; }
+    } finally { createAdminBtn.disabled = false; createAdminBtn.textContent = 'إضافة'; }
   });
 }
 
 function loadActivityLogs() {
   onSnapshot(query(collection(db, 'system', 'activity_logs', 'logs'), orderBy('timestamp', 'desc'), limit(150)), (snapshot) => {
     const tbody = document.getElementById('activityLogsTableBody');
-    if(!tbody) return;
+    if (!tbody) return;
     tbody.innerHTML = '';
-    if(snapshot.empty) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:30px;">لا توجد نشاطات مسجلة بعد</td></tr>'; return; }
+    if (snapshot.empty) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:30px;">لا توجد نشاطات مسجلة بعد</td></tr>'; return; }
     snapshot.forEach(docSnap => {
-       const d = docSnap.data(); const tr = document.createElement('tr');
-       const dateStr = new Date(d.timestamp).toLocaleString('ar-EG', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
-       tr.innerHTML = `<td style="direction:ltr; text-align:right;">${dateStr}</td><td style="font-weight:bold; color:var(--primary);">${d.email}</td><td><span style="background:rgba(201, 168, 76, 0.2); color:#C9A84C; padding:4px 8px; border-radius:4px; font-size:13px; font-weight:bold;">${d.action}</span></td><td style="color:var(--silver);">${d.details}</td>`;
-       tbody.appendChild(tr);
+      const d = docSnap.data(); const tr = document.createElement('tr');
+      const dateStr = new Date(d.timestamp).toLocaleString('ar-EG', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+      tr.innerHTML = `<td data-label="التاريخ والوقت" style="direction:ltr; text-align:start;">${dateStr}</td><td data-label="المشرف" style="font-weight:bold;">${d.email}</td><td data-label="نوع العملية"><span style="background:rgba(201, 168, 76, 0.2); color:#C9A84C; padding:4px 8px; border-radius:4px; font-size:13px; font-weight:bold;">${d.action}</span></td><td data-label="التفاصيل">${d.details}</td>`;
+      tbody.appendChild(tr);
     });
   });
 }
 
 async function logActivity(action, details) {
-  if(!auth.currentUser) return;
-  try { await addDoc(collection(db, 'system', 'activity_logs', 'logs'), { email: auth.currentUser.email, action: action, details: details, timestamp: new Date().getTime() }); } 
-  catch(e) {}
+  if (!auth.currentUser) return;
+  try { await addDoc(collection(db, 'system', 'activity_logs', 'logs'), { email: auth.currentUser.email, action: action, details: details, timestamp: new Date().getTime() }); }
+  catch (e) {}
 }
 
 setTimeout(() => {
-  if(window.saveProduct) {
+  if (window.saveProduct) {
     const origSaveProduct = window.saveProduct;
-    window.saveProduct = function() {
-      try { const pName = document.getElementById('p_name_ar') ? document.getElementById('p_name_ar').value : 'منتج';
-            const isNew = document.getElementById('editProductIdx') && document.getElementById('editProductIdx').value === '';
-            logActivity(isNew ? 'إضافة منتج جديد' : 'تعديل منتج موجود', `المنتج: ${pName}`);
-      } catch(e){} return origSaveProduct.apply(this, arguments);
+    window.saveProduct = function () {
+      try {
+        const pName = document.getElementById('pmNameAr') ? document.getElementById('pmNameAr').value : 'منتج';
+        const isNew = document.getElementById('pmId') && document.getElementById('pmId').value === '';
+        logActivity(isNew ? 'إضافة منتج جديد' : 'تعديل منتج موجود', `المنتج: ${pName}`);
+      } catch (e) {}
+      return origSaveProduct.apply(this, arguments);
     };
   }
-  if(window.deleteProduct) {
+  if (window.deleteProduct) {
     const origDel = window.deleteProduct;
-    window.deleteProduct = function(idx) {
-      try { const prod = (window.allProducts && window.allProducts[idx]) ? window.allProducts[idx].name.ar : 'منتج مجهول';
-            logActivity('حذف منتج', `تم حذف: ${prod}`);
-      } catch(e){} return origDel.apply(this, arguments);
+    window.deleteProduct = function (idx) {
+      try {
+        const prod = (window.allProducts && window.allProducts[idx]) ? (window.allProducts[idx].name_ar || 'منتج') : 'منتج';
+        logActivity('حذف منتج', `تم حذف: ${prod}`);
+      } catch (e) {}
+      return origDel.apply(this, arguments);
     };
   }
-  if(window.saveSiteSettings) {
+  if (window.saveSiteSettings) {
     const origSet = window.saveSiteSettings;
-    window.saveSiteSettings = function() {
-      logActivity('تعديل الإعدادات', 'تم تغيير إعدادات الموقع الأساسية'); return origSet.apply(this, arguments);
+    window.saveSiteSettings = function () {
+      logActivity('تعديل الإعدادات', 'تم تغيير إعدادات الموقع الأساسية');
+      return origSet.apply(this, arguments);
     };
   }
-}, 3000);
+}, 1500);
 
 loginBtn.addEventListener('click', async () => {
   hideError(); const email = emailInput.value.trim(); const password = passwordInput.value;
-  if(!email || !password) return showError('يرجى إدخال الإيميل وكلمة المرور');
+  if (!email || !password) return showError('يرجى إدخال الإيميل وكلمة المرور');
   loginBtn.textContent = 'جاري الدخول...'; loginBtn.disabled = true;
-  try { await signInWithEmailAndPassword(auth, email, password); logActivity('تسجيل دخول', 'عملية دخول ناجحة للوحة التحكم'); } 
-  catch (error) { showError('بيانات الدخول غير صحيحة أو تم حظر الحساب!'); } 
+  try { await signInWithEmailAndPassword(auth, email, password); logActivity('تسجيل دخول', 'عملية دخول ناجحة للوحة التحكم'); }
+  catch (error) { showError('بيانات الدخول غير صحيحة أو تم حظر الحساب!'); }
   finally { loginBtn.textContent = 'دخول'; loginBtn.disabled = false; }
 });
 
 forgotBtn.addEventListener('click', async () => {
   hideError(); const email = emailInput.value.trim();
-  if(!email) return showError('يرجى كتابة الإيميل أولاً لنرسل لك رابط الاستعادة');
-  try { await sendPasswordResetEmail(auth, email); alert('تم إرسال رابط استعادة كلمة المرور إلى إيميلك!'); } 
-  catch(err) { showError('حدث خطأ! تأكد أن الإيميل صحيح ومسجل لدينا.'); }
+  if (!email) return showError('يرجى كتابة الإيميل أولاً لنرسل لك رابط الاستعادة');
+  try { await sendPasswordResetEmail(auth, email); alert('تم إرسال رابط استعادة كلمة المرور إلى إيميلك!'); }
+  catch (err) { showError('حدث خطأ! تأكد أن الإيميل صحيح ومسجل لدينا.'); }
 });
 
 logoutBtn.addEventListener('click', () => {
-  if(confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+  if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
     logActivity('تسجيل خروج', 'تم الخروج من النظام');
     setTimeout(() => signOut(auth), 500);
   }

@@ -2,467 +2,163 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D1F3C">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="images/logo_emblem_center_exact.png">
+<link rel="apple-touch-icon" href="images/logo_emblem_center_exact.png">
+<link rel="manifest" href="manifest.json">
 <title>لوحة تحكم إدارة الأنوار | Al-Anwar Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <!-- Supabase SDK -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <!-- QRCode.js SDK -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
-:root {
-  --navy: #0D1F3C;
-  --navy-dark: #071225;
-  --steel: #1E3A5F;
-  --silver: #C8D8E8;
-  --gold: #C9A84C;
-  --gold-light: #F3E5AB;
-  --cream: #F7F5F0;
-  --white: #FFFFFF;
-  --text: #1a1a2e;
-  --muted: #6b7a8d;
-  --success: #10B981;
-  --warning: #F59E0B;
-  --danger: #EF4444;
-  --radius: 14px;
-  --shadow: 0 8px 30px rgba(13, 31, 60, 0.12);
-  --shadow-lg: 0 16px 48px rgba(13, 31, 60, 0.25);
-}
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: 'Cairo', sans-serif; background: var(--navy-dark); color: var(--white); overflow-x: hidden; min-height: 100vh; }
-body::before {
-  content: "";
-  position: absolute;
-  top: 50vh;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 60vmin;
-  height: 60vmin;
-  background: url('images/logo_emblem_center_exact.png') center/contain no-repeat;
-  opacity: 0.65;
-  z-index: 0;
-  pointer-events: none;
-}
-
-/* TOP HEADER */
-header {
-  height: 76px; background: rgba(13, 31, 60, 0.95); backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(201, 168, 76, 0.3); display: flex; align-items: center;
-  justify-content: space-between; padding: 0 4%; position: sticky; top: 0; z-index: 1000;
-  box-shadow: 0 4px 25px rgba(0,0,0,0.4);
-}
-.header-brand { display: flex; align-items: center; gap: 14px; }
-.logo-icon {
-  width: 44px; height: 44px; background: linear-gradient(135deg, var(--gold), #f1d789);
-  border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  font-size: 22px; font-weight: 900; color: var(--navy); box-shadow: 0 4px 12px rgba(201,168,76,0.4);
-}
-.logo-text h1 { font-size: 19px; font-weight: 900; color: var(--white); line-height: 1.1; }
-.logo-text p { font-size: 11px; color: var(--silver); letter-spacing: 1px; font-family: 'Inter', sans-serif; }
-
-.header-actions { display: flex; align-items: center; gap: 16px; }
-.btn-site-link {
-  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
-  color: var(--white); padding: 8px 18px; border-radius: 8px; font-size: 14px; font-weight: 700;
-  text-decoration: none; transition: all .2s; display: flex; align-items: center; gap: 8px;
-}
-.btn-site-link:hover { background: var(--gold); color: var(--navy); border-color: var(--gold); }
-.admin-badge { background: var(--gold); color: var(--navy); font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 20px; }
-
-/* FIRST LOGO VARIATION TOP HEADER & WAYBILL COMPONENT */
-.anwar-logo-top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-}
-.anwar-logo-side {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-.anwar-logo-side.ar { text-align: right; }
-.anwar-logo-side.en { text-align: left; font-family: 'Inter', sans-serif; }
-.anwar-logo-side .red-title {
-  color: #E31E24;
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: 0.5px;
-  text-shadow: 0 2px 8px rgba(227, 30, 36, 0.25);
-}
-.anwar-logo-side .sub-text {
-  color: #FFFFFF;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  opacity: 0.95;
-}
-.waybill-modal .anwar-logo-side .sub-text {
-  color: #1A1A1A !important;
-}
-.anwar-emblem-wrap {
-  width: 52px;
-  height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.anwar-emblem-wrap svg {
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 3px 8px rgba(0,0,0,0.25));
-}
-.anwar-emblem-wrap .emblem-stroke { stroke: #FFFFFF; }
-.anwar-emblem-wrap .emblem-fill { fill: #FFFFFF; }
-.anwar-emblem-wrap .emblem-inner-cut { fill: #0D1F3C; }
-.anwar-emblem-wrap .emblem-dot { fill: #E31E24; }
-.anwar-emblem-wrap .emblem-base { fill: #FFFFFF; }
-.anwar-emblem-wrap .emblem-base-text { fill: #0D1F3C; }
-
-/* On white Waybill / printable receipt backgrounds */
-.waybill-modal .anwar-emblem-wrap .emblem-stroke { stroke: #1A1A1A !important; }
-.waybill-modal .anwar-emblem-wrap .emblem-fill { fill: #1A1A1A !important; }
-.waybill-modal .anwar-emblem-wrap .emblem-inner-cut { fill: #FFFFFF !important; }
-.waybill-modal .anwar-emblem-wrap .emblem-base { fill: #1A1A1A !important; }
-.waybill-modal .anwar-emblem-wrap .emblem-base-text { fill: #FFFFFF !important; }
-
-@media(max-width: 680px) {
-  .anwar-logo-side.en { display: none; }
-}
-
-/* MAIN DASHBOARD LAYOUT */
-.dashboard-container { max-width: 1500px; margin: 30px auto; padding: 0 4%; }
-
-/* KPI STATS CARDS */
-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 32px; }
-.kpi-card {
-  background: var(--navy); border: 1px solid rgba(201, 168, 76, 0.25);
-  border-radius: var(--radius); padding: 22px; position: relative; overflow: hidden;
-  box-shadow: var(--shadow); transition: transform .2s;
-}
-.kpi-card:hover { transform: translateY(-3px); border-color: var(--gold); }
-.kpi-card::after { content: ''; position: absolute; top: -20px; left: -20px; width: 80px; height: 80px; background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%); }
-.kpi-label { font-size: 14px; color: var(--silver); font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-.kpi-value { font-size: 36px; font-weight: 900; color: var(--gold); line-height: 1.1; font-family: 'Inter', sans-serif; }
-.kpi-sub { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 6px; }
-
-/* NAV TABS */
-.nav-tabs { display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 2px solid rgba(255,255,255,0.1); padding-bottom: 12px; flex-wrap: wrap; }
-.tab-btn {
-  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: var(--silver);
-  padding: 12px 24px; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer;
-  transition: all .2s; font-family: 'Cairo', sans-serif; display: flex; align-items: center; gap: 8px;
-}
-.tab-btn:hover { background: rgba(255,255,255,0.12); color: var(--white); }
-.tab-btn.active { background: linear-gradient(135deg, var(--gold), #e8c96a); color: var(--navy); border-color: var(--gold); box-shadow: 0 4px 15px rgba(201,168,76,0.35); }
-
-/* TAB PANELS */
-.tab-panel { display: none; }
-.tab-panel.active { display: block; animation: fadeIn .3s ease; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes flip3D {
-  0% { transform: perspective(400px) rotateY(0deg) scale(1); }
-  50% { transform: perspective(400px) rotateY(180deg) scale(1.4); }
-  100% { transform: perspective(400px) rotateY(360deg) scale(1); }
-}
-.flip-3d { animation: flip3D 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
-
-/* PANELS & TABLES */
-.admin-panel { background: var(--navy); border: 1px solid rgba(255,255,255,0.12); border-radius: var(--radius); padding: 28px; margin-bottom: 28px; box-shadow: var(--shadow); }
-.panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 16px; }
-.panel-title h2 { font-size: 22px; font-weight: 900; color: var(--white); display: flex; align-items: center; gap: 10px; }
-.panel-title p { font-size: 13px; color: var(--silver); margin-top: 4px; }
-
-.btn-add-prod {
-  background: linear-gradient(135deg, var(--gold), #e8c96a); color: var(--navy); border: none;
-  padding: 12px 24px; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer;
-  font-family: 'Cairo', sans-serif; display: flex; align-items: center; gap: 8px; transition: transform .2s, box-shadow .2s;
-}
-.btn-add-prod:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(201,168,76,0.4); }
-
-/* ORDERS TABLE */
-.table-responsive { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; text-align: right; }
-th { background: rgba(0,0,0,0.3); color: var(--gold); padding: 14px 16px; font-size: 14px; font-weight: 800; border-bottom: 2px solid rgba(201,168,76,0.3); }
-td { padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px; color: rgba(255,255,255,0.9); vertical-align: middle; }
-tr:hover td { background: rgba(255,255,255,0.03); }
-
-.status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; text-align: center; }
-.status-new { background: rgba(245, 158, 11, 0.2); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.4); }
-.status-contacted { background: rgba(59, 130, 246, 0.2); color: #60A5FA; border: 1px solid rgba(59, 130, 246, 0.4); }
-.status-production { background: rgba(139, 92, 246, 0.2); color: #A78BFA; border: 1px solid rgba(139, 92, 246, 0.4); }
-.status-delivered { background: rgba(16, 185, 129, 0.2); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.4); }
-.status-cancelled { background: rgba(239, 68, 68, 0.2); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-
-.order-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.btn-action { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--white); padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all .2s; font-family: 'Cairo', sans-serif; display: inline-flex; align-items: center; gap: 5px; }
-.btn-action:hover { background: rgba(255,255,255,0.25); border-color: var(--gold); }
-.btn-waybill-qr { background: rgba(201,168,76,0.18); border-color: var(--gold); color: var(--gold); }
-.btn-waybill-qr:hover { background: var(--gold); color: var(--navy); }
-.btn-wa { background: rgba(37,211,102,0.18); border-color: #25D366; color: #4ADE80; }
-.btn-wa:hover { background: #25D366; color: var(--white); }
-
-/* PRODUCTS GRID IN ADMIN */
-.products-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
-.prod-admin-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; position: relative; transition: border-color .2s; }
-.prod-admin-card:hover { border-color: var(--gold); }
-.prod-admin-img { height: 180px; background: #13243d; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.prod-admin-img img { width: 100%; height: 100%; object-fit: cover; }
-.prod-img-count { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.7); color: var(--gold); font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
-.prod-admin-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-.prod-admin-body h4 { font-size: 17px; font-weight: 800; color: var(--white); margin-bottom: 4px; }
-.prod-admin-body p { font-size: 13px; color: var(--silver); margin-bottom: 12px; line-height: 1.5; }
-.prod-admin-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px; margin-top: auto; }
-.prod-price { font-size: 18px; font-weight: 900; color: var(--gold); }
-
-/* MODALS */
-.modal-overlay {
-  display: none; position: fixed; inset: 0; z-index: 3000;
-  background: rgba(7, 18, 37, 0.88); backdrop-filter: blur(10px);
-  align-items: center; justify-content: center; padding: 20px;
-}
-.modal-overlay.open { display: flex; animation: fadeIn .3s ease; }
-.modal-content {
-  background: var(--navy); border: 2px solid var(--gold); border-radius: 20px;
-  max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 32px;
-  position: relative; box-shadow: 0 25px 60px rgba(0,0,0,0.6);
-}
-.modal-close { position: absolute; top: 18px; left: 18px; background: rgba(255,255,255,0.1); border: none; color: var(--white); width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.modal-close:hover { background: var(--danger); }
-
-.mform-row { margin-bottom: 18px; }
-.mform-row label { display: block; font-size: 14px; font-weight: 700; color: var(--silver); margin-bottom: 6px; }
-.mform-row input, .mform-row select, .mform-row textarea {
-  width: 100%; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.2);
-  border-radius: 10px; padding: 12px 16px; color: var(--white); font-size: 15px; font-family: 'Cairo', sans-serif; outline: none;
-}
-.mform-row input:focus, .mform-row select:focus, .mform-row textarea:focus { border-color: var(--gold); }
-.mform-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media(max-width:550px){ .mform-2col { grid-template-columns: 1fr; } }
-
-/* PRESET IMAGE BUTTONS */
-.preset-imgs-box { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.btn-preset { background: rgba(201,168,76,0.15); border: 1px dashed var(--gold); color: var(--gold); padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Cairo', sans-serif; transition: all .2s; }
-.btn-preset:hover { background: var(--gold); color: var(--navy); }
-
-/* WAYBILL / RECEIPT MODAL (PRINTABLE FROM ADMIN) */
-.waybill-modal {
-  background: white; color: var(--text); border-radius: 20px; max-width: 700px; width: 100%;
-  max-height: 92vh; overflow-y: auto; padding: 38px; border: 3px solid var(--gold); position: relative;
-}
-.waybill-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #eee; padding-bottom: 20px; margin-bottom: 24px; }
-.waybill-company { display: flex; align-items: center; gap: 14px; }
-.waybill-company .logo-icon { width: 56px; height: 56px; font-size: 28px; }
-.waybill-company h3 { font-size: 22px; font-weight: 900; color: var(--navy); margin-bottom: 2px; }
-.waybill-company p { font-size: 13px; color: var(--muted); }
-.waybill-meta { text-align: left; }
-.waybill-tag { font-size: 11px; background: var(--navy); color: var(--gold); padding: 4px 12px; border-radius: 20px; font-weight: 800; display: inline-block; margin-bottom: 6px; }
-.waybill-ref-id { font-size: 18px; font-weight: 900; color: var(--navy); font-family: 'Inter', sans-serif; }
-.waybill-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-.waybill-body-grid { display: grid; grid-template-columns: 1fr 180px; gap: 24px; align-items: start; margin-bottom: 24px; }
-@media(max-width:600px){ .waybill-body-grid { grid-template-columns: 1fr; } }
-.waybill-details-box { background: var(--cream); border-radius: 12px; padding: 20px; border: 1px solid #e0e0e0; }
-.waybill-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #d0d7de; font-size: 14px; }
-.waybill-row:last-child { border: none; }
-.waybill-row .lbl { color: var(--muted); font-weight: 600; }
-.waybill-row .val { color: var(--navy); font-weight: 800; }
-
-.waybill-qr-box { display: flex; flex-direction: column; align-items: center; justify-content: center; background: white; border: 2px dashed #cbd5e1; border-radius: 14px; padding: 16px; text-align: center; }
-.waybill-qr-box #qrcodeAdmin { margin: 10px auto; display: flex; justify-content: center; }
-.waybill-qr-box span { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 6px; }
-
-.waybill-footer { display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #eee; padding-top: 20px; margin-top: 20px; }
-.waybill-total { font-size: 16px; font-weight: 700; color: var(--navy); }
-.waybill-total-price { font-size: 32px; font-weight: 900; color: var(--gold); }
-.waybill-actions { display: flex; gap: 12px; }
-.btn-print { background: var(--navy); color: var(--white); border: none; padding: 12px 24px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Cairo', sans-serif; display: flex; align-items: center; gap: 8px; }
-.btn-print:hover { background: var(--steel); }
-.btn-close-modal { background: #f1f5f9; color: var(--navy); border: none; padding: 12px 20px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Cairo', sans-serif; }
-
-@media print {
-  body * { visibility: hidden !important; }
-  .waybill-modal, .waybill-modal * { visibility: visible !important; }
-  .waybill-modal { position: absolute; left: 0; top: 0; width: 100% !important; max-width: 100% !important; box-shadow: none !important; border: 1px solid #000 !important; }
-  .waybill-actions { display: none !important; }
-}
-
-/* ADVANCED CALC IN ADMIN */
-.calc-admin-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 28px; }
-.calc-res-admin { background: rgba(201,168,76,0.12); border: 2px solid var(--gold); border-radius: 16px; padding: 28px; margin-top: 24px; }
-
-/* TOAST */
-.toast {
-  position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(20px);
-  background: var(--gold); color: var(--navy); padding: 14px 28px; border-radius: 50px;
-  font-size: 15px; font-weight: 800; opacity: 0; transition: all .3s; pointer-events: none; z-index: 5000;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-}
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-/* LIGHT MODE THEME - FORCED HIGH CONTRAST */
-body.light-mode { 
-  --navy: #ffffff; 
-  --navy-dark: #f0f4f8; 
-  --steel: #e2e8f0; 
-  --silver: #475569; 
-  --gold: #b48a36; 
-  --white: #1a1a2e; 
-  --text: #0f172a; 
-  --muted: #64748b;
-  --shadow: 0 4px 12px rgba(0,0,0,0.05);
-  background: var(--navy-dark) !important; 
-  color: var(--white) !important; 
-}
-body.light-mode header { background: rgba(255,255,255,0.98) !important; border-bottom: 1px solid #e2e8f0 !important; }
-body.light-mode .admin-panel, body.light-mode .kpi-card, body.light-mode .modal-content { background: #ffffff !important; border-color: #e2e8f0 !important; box-shadow: var(--shadow) !important; }
-body.light-mode .logo-text h1, body.light-mode .panel-title h2, body.light-mode th, body.light-mode td { color: #1a1a2e !important; }
-body.light-mode .kpi-label, body.light-mode .prod-admin-body p { color: #475569 !important; font-weight: 700 !important; }
-body.light-mode .kpi-value { color: #b48a36 !important; }
-body.light-mode .btn-site-link, body.light-mode .tab-btn { background: #f8fafc !important; color: #475569 !important; border-color: #cbd5e1 !important; }
-body.light-mode .tab-btn.active { background: #b48a36 !important; color: #ffffff !important; border-color: #b48a36 !important; }
-body.light-mode .mform-row input, body.light-mode .mform-row select, body.light-mode .mform-row textarea { background: #ffffff !important; border: 1px solid #94a3b8 !important; color: #1a1a2e !important; }
-body.light-mode .mform-row input::placeholder, body.light-mode .mform-row textarea::placeholder { color: #64748b !important; }
-body.light-mode .btn-action { background: #f1f5f9 !important; color: #1a1a2e !important; border-color: #94a3b8 !important; }
-body.light-mode .prod-admin-card { background: #ffffff !important; border-color: #e2e8f0 !important; }
-body.light-mode .prod-admin-body h4 { color: #1a1a2e !important; font-weight: 900 !important; }
-body.light-mode .calc-admin-box, body.light-mode .calc-res-admin { background: #ffffff !important; border: 1px solid #94a3b8 !important; color: #1a1a2e !important; }
-body.light-mode .calc-res-admin div { color: #1a1a2e !important; font-weight: 700 !important; }
-body.light-mode .anwar-logo-side .sub-text, body.light-mode .kpi-sub, body.light-mode .mform-row label, body.light-mode .panel-title p { color: #475569 !important; font-weight: 700 !important; }
-body.light-mode tr:hover td { background: #f1f5f9 !important; }
-body.light-mode th { background: #f8fafc !important; color: #b48a36 !important; border-bottom: 2px solid #cbd5e1 !important; }
-body.light-mode .modal-close { background: #e2e8f0 !important; color: #1a1a2e !important; }
-body.light-mode .btn-add-prod { color: #ffffff !important; }
-select option { background-color: #1a1a2e; color: #ffffff; }
-body.light-mode select option { background-color: #ffffff; color: #1a1a2e; }
-/* MOBILE RESPONSIVE FIXES */
-@media (max-width: 900px) {
-  .dashboard-container { flex-direction: column !important; padding: 15px 4% !important; margin: 15px auto !important; }
-  .admin-sidebar { width: 100% !important; position: static !important; padding: 16px !important; margin-bottom: 20px !important; border-bottom: 1px solid rgba(255,255,255,0.1); border-right: none; }
-  .nav-tabs { flex-direction: row !important; overflow-x: auto; flex-wrap: nowrap !important; padding-bottom: 8px; }
-  .tab-btn { flex: 0 0 auto; white-space: nowrap; }
-  .panel-header { flex-direction: column; align-items: stretch; gap: 10px; }
-  .panel-header button { width: 100%; justify-content: center; }
-  .mform-2col, .waybill-body-grid { grid-template-columns: 1fr !important; }
-  .kpi-grid { grid-template-columns: 1fr 1fr; }
-  .admin-panel { padding: 16px; margin-bottom: 16px; }
-  .table-responsive { -webkit-overflow-scrolling: touch; }
-}
-@media (max-width: 500px) {
-  .kpi-grid { grid-template-columns: 1fr; }
-  .modal-content, .waybill-modal { padding: 20px 15px; }
-}
+@keyframes spin { 100% { transform: rotate(360deg); } }
+.waybill-modal .anwar-logo-side .sub-text { color: #1E293B !important; }
+.waybill-modal .anwar-logo-side .red-title { color: #E31E24 !important; }
 </style>
+<link rel="stylesheet" href="admin-responsive.css">
 </head>
 <body>
 
-<!-- FIREBASE AUTH OVERLAY -->
-<div id="firebase-auth-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0A1628; z-index: 999999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; font-family: 'Cairo', sans-serif;">
-  <div id="auth-loading-spinner" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px;">
-    <div style="width: 50px; height: 50px; border: 4px solid rgba(201,168,76,0.3); border-top-color: #C9A84C; border-radius: 50%; animation: spin 1s linear infinite;"></div>
-    <div style="color: #C9A84C; font-weight: bold;">جاري التحميل...</div>
+<!-- AUTH OVERLAY -->
+<div id="firebase-auth-overlay" class="adm-auth-overlay">
+  <div id="auth-loading-spinner" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
+    <div style="width:48px;height:48px;border:4px solid rgba(212,175,55,0.28);border-top-color:#D4AF37;border-radius:50%;animation:spin 1s linear infinite;"></div>
+    <div style="color:#D4AF37;font-weight:800;">جاري التحميل...</div>
   </div>
-  <style>@keyframes spin { 100% { transform: rotate(360deg); } }</style>
-  <div id="auth-form-container" style="display: none; background: rgba(255,255,255,0.05); padding: 40px; border-radius: 16px; border: 1px solid rgba(201, 168, 76, 0.3); text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.5); backdrop-filter: blur(10px);">
-    <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #C9A84C, #f1d789); border-radius: 15px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; color: #0A1628;">A</div>
-    <h2 style="margin-bottom: 5px; color: #fff;">تسجيل الدخول للإدارة</h2>
-    <p style="color: #94a3b8; font-size: 14px; margin-bottom: 25px;">يرجى إدخال بياناتك للوصول للوحة التحكم</p>
-    
-    <input type="email" id="auth-email" placeholder="البريد الإلكتروني" style="width: 100%; padding: 12px 16px; margin-bottom: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: white; outline: none; font-family: inherit;">
-    
-    <input type="password" id="auth-password" placeholder="كلمة المرور" style="width: 100%; padding: 12px 16px; margin-bottom: 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: white; outline: none; font-family: inherit;">
-    
-    <div id="auth-error" style="color: #ef4444; font-size: 13px; margin-bottom: 15px; display: none;"></div>
-    
-    <button id="auth-login-btn" style="width: 100%; padding: 12px; border-radius: 8px; border: none; background: #C9A84C; color: #0A1628; font-weight: bold; font-size: 16px; cursor: pointer; transition: background 0.2s; font-family: inherit;">دخول</button>
-    
-    <button id="auth-forgot-btn" style="background: none; border: none; color: #C9A84C; font-size: 13px; margin-top: 15px; cursor: pointer; text-decoration: underline; font-family: inherit;">نسيت كلمة المرور؟</button>
+  <div id="auth-form-container" class="adm-auth-card" style="display:none;">
+    <div class="adm-auth-badge">A</div>
+    <h2>تسجيل الدخول للإدارة</h2>
+    <p>يرجى إدخال بياناتك للوصول للوحة التحكم</p>
+    <label for="auth-email">البريد الإلكتروني</label>
+    <input type="email" id="auth-email" inputmode="email" autocomplete="email" placeholder="example@domain.com">
+    <label for="auth-password">كلمة المرور</label>
+    <input type="password" id="auth-password" autocomplete="current-password" placeholder="كلمة المرور">
+    <div id="auth-error" role="alert" style="color:#FCA5A5;font-size:14px;font-weight:700;margin-bottom:12px;display:none;"></div>
+    <button type="button" id="auth-login-btn" class="adm-auth-btn-main">دخول</button>
+    <button type="button" id="auth-forgot-btn" class="adm-auth-forgot">نسيت كلمة المرور؟</button>
+    <button type="button" id="auth-local-bypass-btn" class="adm-auth-btn-local" onclick="enterLocalAdminMode()">متابعة في الوضع المحلي (بدون سحابة)</button>
   </div>
 </div>
+<script>
+function enterLocalAdminMode() {
+  window.__anwarLocalMode = true;
+  var ov = document.getElementById('firebase-auth-overlay');
+  if (ov) ov.style.display = 'none';
+  var em = document.getElementById('header-admin-email');
+  if (em && (!em.textContent || em.textContent === 'جاري التحميل...')) em.textContent = 'الإدارة المحلية';
+  if (!window.__anwarAdminClock) {
+    var tick = function () {
+      var t = document.getElementById('header-datetime');
+      if (t) t.textContent = new Date().toLocaleString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    };
+    tick();
+    window.__anwarAdminClock = setInterval(tick, 1000);
+  }
+}
+window.enterLocalAdminMode = enterLocalAdminMode;
+if (location.protocol === 'file:') {
+  enterLocalAdminMode();
+  document.addEventListener('DOMContentLoaded', enterLocalAdminMode);
+} else {
+  setTimeout(function () {
+    var sp = document.getElementById('auth-loading-spinner');
+    var fm = document.getElementById('auth-form-container');
+    if (sp && sp.style.display !== 'none' && fm) {
+      sp.style.display = 'none';
+      fm.style.display = 'block';
+    }
+  }, 3000);
+}
+</script>
 
-<header>
-  <div style="display:flex; align-items:center; gap:10px;">
-    <button id="sidebarToggleBtn" style="background:none; border:none; color:inherit; font-size:24px; cursor:pointer; padding:5px; z-index:9999;">☰</button>
+<header class="adm-header">
+  <div class="adm-header-right">
     <a href="#" class="anwar-logo-top">
-    <div class="anwar-logo-side en">
-      <div class="red-title">Al-Anwar</div>
-      <div class="sub-text">Trading and Distribution Company</div>
-    </div>
-    <div class="anwar-emblem-wrap" style="width:auto; max-width:180px;">
-      <img src="images/logo_emblem_center_exact.png" alt="الشعار الرسمي" style="max-height: 50px; width: 100%; object-fit: contain;">
-    </div>
-    <div class="anwar-logo-side ar">
-      <div class="red-title">شركة الأنوار</div>
-      <div class="sub-text">للتجارة و التوزيع | لوحة التحكم</div>
-    </div>
-  </a>
+      <div class="anwar-logo-side en">
+        <div class="red-title">Al-Anwar</div>
+        <div class="sub-text">Trading & Distribution</div>
+      </div>
+      <div class="anwar-emblem-wrap">
+        <img src="images/logo_emblem_center_exact.png" alt="الشعار الرسمي" width="38" height="42">
+      </div>
+      <div class="anwar-logo-side ar">
+        <div class="red-title">شركة الأنوار</div>
+        <div class="sub-text">لوحة التحكم الإدارية</div>
+      </div>
+    </a>
   </div>
   <div class="header-actions">
-    <div style="display: flex; flex-direction: column; text-align: left; margin-left: 15px; padding-left: 15px; border-left: 1px solid rgba(255,255,255,0.1);">
-      <span id="header-admin-email" style="font-size: 14px; font-weight: bold; color: inherit;">جاري التحميل...</span>
-      <span id="header-datetime" style="font-size: 12px; color: var(--silver); margin-top: 2px;">--</span>
+    <div class="adm-header-meta">
+      <span id="header-admin-email" style="font-size:13.5px;font-weight:800;">الإدارة المحلية</span>
+      <span id="header-datetime" style="font-size:11.5px;color:var(--muted);margin-top:2px;">--</span>
     </div>
-    <button id="auth-logout-btn" class="btn-site-link" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: #ef4444; display: none; cursor: pointer;">تسجيل خروج</button>
-    <a href="index.html" class="btn-site-link"><span>🌐</span> عرض الموقع للعملاء</a>
+    <button type="button" id="auth-logout-btn" class="btn-site-link" style="display:none;">تسجيل خروج</button>
   </div>
 </header>
 
-<div class="dashboard-container" style="display:flex; flex-wrap:wrap; gap:30px; align-items:flex-start;">
-  
-  <!-- SIDEBAR MENU -->
-  <aside class="admin-sidebar" id="adminSidebar" style="width: 280px; flex-shrink: 0; background: var(--navy); padding: 24px; border-radius: var(--radius); border: 1px solid rgba(255,255,255,0.1); position: sticky; top: 30px; box-shadow: var(--shadow); display: none;">
-    <h3 data-i18n="📌 القائمة الرئيسية" style="color:var(--white); font-size:17px; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.1);">📌 القائمة الرئيسية</h3>
-    <div class="nav-tabs" style="display:flex; flex-direction:column; gap:10px; border:none; padding:0; margin:0;">
-      <button class="tab-btn active" onclick="switchTab('orders')" data-i18n="📋 الطلبات وبوليصات الشحن" style="width:100%; justify-content:flex-start; text-align:right;">📋 الطلبات وبوليصات الشحن</button>
-      <button class="tab-btn" onclick="switchTab('inventory')" data-i18n="📦 الجرد والمخازن (الشاور)" style="width:100%; justify-content:flex-start; text-align:right;">📦 الجرد والمخازن (الشاور)</button>
-      <button class="tab-btn" onclick="switchTab('products')" data-i18n="🖼️ المنتجات والكتالوج" style="width:100%; justify-content:flex-start; text-align:right;">🖼️ المنتجات والكتالوج</button>
-      <button class="tab-btn" onclick="switchTab('calculator')" data-i18n="🧮 حاسبة التكلفة للأدمن" style="width:100%; justify-content:flex-start; text-align:right;">🧮 حاسبة التكلفة للأدمن</button>
-      <button class="tab-btn" onclick="switchTab('settings')" data-i18n="⚙️ إعدادات الموقع والعناوين" style="width:100%; justify-content:flex-start; text-align:right;">⚙️ إعدادات الموقع والعناوين</button>
-      <button class="tab-btn" onclick="switchTab('logs')" id="tab-btn-logs" style="width:100%; justify-content:flex-start; text-align:right;">👁️ سجل النشاطات والمراقبة</button>
-      <button class="tab-btn" onclick="switchTab('admins')" id="tab-btn-admins" style="width:100%; justify-content:flex-start; text-align:right;">👥 إدارة المشرفين</button>
+<div class="adm-shell">
+  <!-- SIDEBAR / MOBILE DRAWER (6 أقسام أساسية منظمة) -->
+  <aside class="admin-sidebar" id="adminSidebar" aria-label="قائمة لوحة التحكم">
+    <div class="adm-sb-head">
+      <div class="adm-sb-brand"><span>✨</span> إدارة الأنوار</div>
+      <button type="button" class="adm-sb-close" id="admSbClose" aria-label="إغلاق القائمة">✕</button>
+    </div>
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('orders')" data-i18n="📋 الطلبات وبوليصات الشحن"><span class="t-ic">📋</span><span>الطلبات والبوليصات</span></button>
+      <button type="button" class="tab-btn" onclick="switchTab('inventory')" data-i18n="📦 الجرد والمخازن والكبائن"><span class="t-ic">📦</span><span>المخزون والكبائن</span></button>
+      <button type="button" class="tab-btn" onclick="switchTab('products')" data-i18n="🖼️ المنتجات والكتالوج"><span class="t-ic">🖼️</span><span>المنتجات والكتالوج</span></button>
+      <button type="button" class="tab-btn" onclick="switchTab('slider')"><span class="t-ic">🎞️</span><span>صور العرض المتحركة</span></button>
+      <button type="button" class="tab-btn" onclick="switchTab('calculator')" data-i18n="🧮 حاسبة التكلفة للأدمن"><span class="t-ic">🧮</span><span>حاسبة التكلفة</span></button>
+      <button type="button" class="tab-btn" onclick="switchTab('settings')" data-i18n="⚙️ إعدادات الموقع والعناوين"><span class="t-ic">⚙️</span><span>إعدادات الموقع</span></button>
+    </div>
+    <div class="adm-sb-foot">
+      <a href="index.html" class="adm-sb-site"><span>🏪</span> فتح متجر العملاء</a>
     </div>
   </aside>
 
   <!-- MAIN CONTENT -->
-  <main class="admin-main" style="flex: 1; min-width: 0;">
-  
+  <main class="adm-main">
+
   <!-- TAB 1: ORDERS & WAYBILLS -->
   <div class="tab-panel active" id="tab_orders">
-  
-    <!-- KPI OVERVIEW -->
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label"><span>إجمالي الطلبات والبوليصات</span> <span>📦</span></div>
+        <div class="kpi-label"><span>إجمالي الطلبات</span><span class="kpi-ic">📦</span></div>
         <div class="kpi-value" id="kpiOrdersCount">0</div>
-        <div class="kpi-sub">الطلبات المسجلة من العملاء</div>
+        <div class="kpi-sub">البوليصات المسجلة</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label"><span>طلبات جديدة بانتظار التواصل</span> <span>🔔</span></div>
+        <div class="kpi-label"><span>طلبات جديدة</span><span class="kpi-ic">🔔</span></div>
         <div class="kpi-value" id="kpiNewOrders" style="color:#FBBF24;">0</div>
-        <div class="kpi-sub">تحتاج لمهندس المعاينة</div>
+        <div class="kpi-sub">بانتظار المعاينة</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label"><span>المنتجات والصور في الكتالوج</span> <span>🖼️</span></div>
+        <div class="kpi-label"><span>المنتجات بالكتالوج</span><span class="kpi-ic">🖼️</span></div>
         <div class="kpi-value" id="kpiProductsCount">0</div>
-        <div class="kpi-sub">تظهر مباشرة للعميل في الموقع</div>
+        <div class="kpi-sub">معروضة للعملاء</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label"><span>إجمالي القيمة المقدرة للطلبات</span> <span>💰</span></div>
-        <div class="kpi-value" id="kpiTotalRevenue">0 <span style="font-size:16px;">ج.م</span></div>
-        <div class="kpi-sub">إجمالي عروض الأسعار الصادرة</div>
+        <div class="kpi-label"><span>إجمالي المبيعات</span><span class="kpi-ic">💰</span></div>
+        <div class="kpi-value" id="kpiTotalRevenue">0 <span style="font-size:14px;">ج.م</span></div>
+        <div class="kpi-sub">القيمة المقدرة</div>
       </div>
     </div>
+
     <div class="admin-panel">
       <div class="panel-header">
         <div class="panel-title">
-          <h2><span>📋</span> سجل طلبات المعاينة وبوليصات الشحن</h2>
-          <p>أي طلب يدخله العميل في موقع الأنوار يظهر هنا فوراً مع إمكانية إصدار بوليصة شحن بـ QR Code</p>
+          <h2><span>📋</span> سجل الطلبات وبوليصات الشحن</h2>
+          <p>تظهر طلبات العملاء وإخراج الكبائن هنا بتفاصيل الوجهة، اللون، السعر، والمقاسات</p>
         </div>
-        <div style="display:flex; gap:10px;">
-          <button class="btn-action" onclick="openManualOrderModal()" style="background:rgba(255,255,255,0.1);color:var(--white);font-weight:800;">➕ إضافة طلب لعميل يدوي</button>
-          <button class="btn-action" onclick="loadDashboardData()" style="background:var(--gold);color:var(--navy);font-weight:800;">🔄 تحديث البيانات الحي</button>
+        <div class="panel-header-actions">
+          <button type="button" class="btn-add-prod btn-compact-pill" onclick="openManualOrderModal()">+ طلب / خروج</button>
+          <button type="button" class="btn-action" onclick="loadDashboardData()">🔄 تحديث</button>
         </div>
       </div>
 
@@ -471,378 +167,386 @@ body.light-mode select option { background-color: #ffffff; color: #1a1a2e; }
           <thead>
             <tr>
               <th data-i18n="رقم البوليصة">رقم البوليصة</th>
-              <th data-i18n="العميل ورقم الهاتف">العميل ورقم الهاتف</th>
-              <th data-i18n="المحافظة">المحافظة</th>
-              <th data-i18n="المنتج والأبعاد">المنتج والأبعاد</th>
-              <th data-i18n="السعر المقدر">السعر المقدر</th>
+              <th data-i18n="العميل ورقم الهاتف">العميل والهاتف</th>
+              <th data-i18n="المحافظة">رايحة فين (الوجهة)</th>
+              <th data-i18n="المنتج والأبعاد">الصنف واللون والمقاس</th>
+              <th data-i18n="السعر المقدر">السعر</th>
               <th data-i18n="التاريخ">التاريخ</th>
               <th data-i18n="الحالة">الحالة</th>
-              <th data-i18n="الإجراءات والبوليصة (QR)">الإجراءات والبوليصة (QR)</th>
+              <th data-i18n="الإجراءات والبوليصة (QR)">الإجراءات (QR)</th>
             </tr>
           </thead>
-          <tbody id="ordersTableBody">
-            <!-- Dynamically populated -->
-          </tbody>
+          <tbody id="ordersTableBody"></tbody>
         </table>
       </div>
     </div>
   </div>
 
-  <!-- TAB: INVENTORY -->
+  <!-- TAB 2: INVENTORY -->
   <div class="tab-panel" id="tab_inventory">
     <div class="admin-panel">
       <div class="panel-header">
         <div class="panel-title">
-          <h2><span>📦</span> إدارة جرد المخازن (كبائن الشاور الأكريلك)</h2>
-          <p>هنا يمكنك تعيين الرصيد المخزني المتاح من كبائن الشاور الأكريلك. سيقوم النظام بخصم العدد تلقائياً عند أي طلب للعملاء.</p>
+          <h2><span>📦</span> إدارة مخزون الكابينات (جرد وخصم فوري)</h2>
+          <p>أضف أنواع الكبائن وحدد الرصيد؛ أي عملية بيع أو خروج تخصم فوراً وتُسجَّل بالوجهة واللون والسعر</p>
+        </div>
+        <div class="panel-header-actions">
+          <button type="button" class="btn-add-prod btn-compact-pill" onclick="openAddProductModal('shower')">+ نوع كابينة</button>
+          <button type="button" class="btn-action btn-waybill-qr" onclick="openManualOrderModal()">📤 خروج كابينة</button>
         </div>
       </div>
 
-      <div class="calc-admin-box">
-        <div style="text-align:center; padding:30px;">
-          <h1 style="font-size:60px; color:var(--gold); margin-bottom:10px;" id="invStockCount">100</h1>
-          <p style="font-size:18px; color:var(--silver); font-weight:800; margin-bottom:30px;">وحدة / كبينة أكريلك متبقية في المخزن حالياً</p>
-          
-          <div style="display:flex; justify-content:center; gap:10px; align-items:center;">
-            <label style="font-weight:bold; color:var(--white);">تعديل الرصيد المخزني ليكون:</label>
-            <input type="number" id="invUpdateInput" style="padding:10px; border-radius:8px; border:1px solid var(--gold); background:rgba(255,255,255,0.1); color:var(--white); width:120px;" placeholder="رقم جديد">
-            <button class="btn-action" style="background:var(--gold); color:var(--navy); font-weight:bold;" onclick="updateInventoryStock()">حفظ الرصيد الجديد</button>
+      <div class="adm-inv-top">
+        <div class="calc-admin-box inv-general-card">
+          <div style="font-size:13px;color:var(--silver);font-weight:800;">الرصيد العام لكبائن الأكريلك</div>
+          <div class="inv-general-num" id="invStockCount">100</div>
+        </div>
+        <div class="calc-admin-box" style="display:flex;flex-direction:column;justify-content:center;gap:10px;">
+          <label for="invUpdateInput" style="font-weight:800;font-size:14px;color:var(--silver);">تحديث سريع للرصيد العام:</label>
+          <div class="flex-wrap-row">
+            <input type="number" id="invUpdateInput" inputmode="numeric" placeholder="أدخل الرصيد الجديد">
+            <button type="button" class="btn-action btn-gold-solid" onclick="updateInventoryStock()">💾 حفظ الرصيد</button>
           </div>
         </div>
+      </div>
+
+      <div class="admin-cat-filters">
+        <button type="button" class="btn-action active" onclick="filterInvGrid('all', this)">الكل</button>
+        <button type="button" class="btn-action" onclick="filterInvGrid('shower', this)">🚿 كبائن الشاور فقط</button>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>الصنف / الكابينة</th>
+              <th>الألوان والمقاسات</th>
+              <th>السعر</th>
+              <th>المتاح</th>
+              <th>التحكم والإخراج</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <h2><span>🚚</span> سجل الكابينات الخارجة (المنصرف)</h2>
+          <p>تتبع دقيق لكل كابينة خرجت: الوجهة، اللون، المقاس، الكمية، والسعر</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>البوليصة</th>
+              <th>الصنف</th>
+              <th>اللون</th>
+              <th>المقاسات</th>
+              <th>الكمية</th>
+              <th>السعر</th>
+              <th>رايحة فين</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="dispatchTableBody"></tbody>
+        </table>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: PRODUCTS & GALLERY -->
+  <!-- TAB 3: PRODUCTS & CATALOG -->
   <div class="tab-panel" id="tab_products">
     <div class="admin-panel">
       <div class="panel-header">
         <div class="panel-title">
-          <h2><span>🖼️</span> إدارة كتالوج المنتجات والصور المتعددة</h2>
-          <p>أضف أو تعدل المنتجات وصورها — الصور المضافة هنا تتقلب تلقائياً أمام العميل في الموقع الرئيسي</p>
+          <h2><span>🖼️</span> كتالوج المنتجات والكبائن</h2>
+          <p>إدارة المنتجات والألوان والمقاسات — كل تعديل يظهر فوراً للعملاء</p>
         </div>
-        <button class="btn-add-prod" onclick="openAddProductModal()">+ إضافة منتج وعرض صور جديد</button>
+        <div class="panel-header-actions">
+          <div class="view-mode-switch" role="group" aria-label="طريقة عرض المنتجات">
+            <button type="button" class="view-mode-btn active" id="admViewVert" onclick="setAdminProdView('vertical')">↕️ بالطول</button>
+            <button type="button" class="view-mode-btn" id="admViewHoriz" onclick="setAdminProdView('horizontal')">↔️ بالعرض</button>
+          </div>
+          <button type="button" class="btn-add-prod btn-compact-pill" onclick="openAddProductModal()">+ إضافة منتج</button>
+        </div>
       </div>
 
-      <div class="admin-cat-filters" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
-        <button class="btn-action active" onclick="filterAdminGrid('all', this)" style="border-radius:20px; font-weight:bold;">الكل</button>
-        <button class="btn-action" onclick="filterAdminGrid('shower', this)" style="border-radius:20px;">🚿 شاور</button>
-        <button class="btn-action" onclick="filterAdminGrid('aluminum', this)" style="border-radius:20px;">🏢 ألومنيوم</button>
-        <button class="btn-action" onclick="filterAdminGrid('shutter', this)" style="border-radius:20px;">🪟 شطر</button>
-        <button class="btn-action" onclick="filterAdminGrid('upvc', this)" style="border-radius:20px;">⬜ UPVC</button>
-        <button class="btn-action" onclick="filterAdminGrid('plisse', this)" style="border-radius:20px;">🕸️ بليسيه</button>
-        <button class="btn-action" onclick="filterAdminGrid('facades', this)" style="border-radius:20px;">🏙️ واجهات</button>
-        <button class="btn-action" onclick="filterAdminGrid('accordion', this)" style="border-radius:20px;">🚪 أكورديون</button>
-        <button class="btn-action" onclick="filterAdminGrid('montal', this)" style="border-radius:20px;">مومنتال</button>
+      <div class="admin-cat-filters">
+        <button type="button" class="btn-action active" onclick="filterAdminGrid('all', this)">الكل</button>
+        <button type="button" class="btn-action" onclick="filterAdminGrid('shower', this)">🚿 شاور</button>
+        <button type="button" class="btn-action" onclick="filterAdminGrid('aluminum', this)">🏢 ألومنيوم</button>
+        <button type="button" class="btn-action" onclick="filterAdminGrid('shutter', this)">🪟 شطر</button>
+        <button type="button" class="btn-action" onclick="filterAdminGrid('upvc', this)">⬜ UPVC</button>
+        <button type="button" class="btn-action" onclick="filterAdminGrid('plisse', this)">🕸️ بليسيه</button>
+        <button type="button" class="btn-action" onclick="filterAdminGrid('facades', this)">🏙️ واجهات</button>
+        <button type="button" class="btn-action" onclick="filterAdminGrid('accordion', this)">🚪 أكورديون</button>
+        <button type="button" class="btn-action" onclick="filterAdminGrid('montal', this)">مومنتال</button>
       </div>
 
-      <div class="products-admin-grid" id="productsAdminGrid">
-        <!-- Dynamically populated -->
+      <div class="products-admin-grid" id="productsAdminGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: MOVING SLIDER IMAGES -->
+  <div class="tab-panel" id="tab_slider">
+    <div class="admin-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <h2><span>🎞️</span> صور العرض المتحركة بالرئيسية</h2>
+          <p>ارفع صور أعمالك من الموبايل أو الكمبيوتر أو أضف روابط — تتحرك تلقائياً في واجهة الموقع</p>
+        </div>
+        <button type="button" class="btn-add-prod" onclick="saveSliderManager()">💾 حفظ ونشر الصور</button>
+      </div>
+
+      <div class="adm-dropzone">
+        <input type="file" id="sliderMultiUpload" accept="image/*" multiple style="display:none;" onchange="handleSliderMultiUpload(this)">
+        <div style="font-size:32px;">🖼️</div>
+        <div style="font-weight:800;font-size:15px;">اختَر عدة صور معاً لإضافتها للسلايدر المتحرك</div>
+        <button type="button" class="btn-add-prod" onclick="document.getElementById('sliderMultiUpload').click()">📤 اختيار صور من الجهاز</button>
+        <span id="sliderUploadStatus" style="font-size:13px;color:var(--gold-light);font-weight:700;"></span>
+      </div>
+
+      <div class="calc-admin-box">
+        <div class="mform-row" style="margin-bottom:0;">
+          <label for="sliderUrlInput">أو أضف رابط صورة مباشر:</label>
+          <div class="flex-wrap-row">
+            <input type="url" id="sliderUrlInput" placeholder="https://example.com/photo.jpg">
+            <button type="button" class="btn-action btn-gold-solid" onclick="addSliderUrl()">➕ إضافة</button>
+          </div>
+        </div>
+        <div class="hero-slides-grid" id="heroSlidesAdminGrid"></div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 3: ADMIN ADVANCED CALCULATOR ("وكمان في صفحة الادمن ضيف حاسبة اسعار") -->
+  <!-- TAB 5: ADMIN CALCULATOR -->
   <div class="tab-panel" id="tab_calculator">
     <div class="admin-panel">
       <div class="panel-header">
         <div class="panel-title">
-          <h2><span>🧮</span> حاسبة التكلفة المتقدمة وإصدار عروض الأسعار للأدمن</h2>
-          <p>أداة مخصصة لمهندسي ومندوبي مبيعات الأنوار لحساب التكلفة الدقيقة مع الهالك والإكسسوار والربح</p>
+          <h2><span>🧮</span> حاسبة التكلفة وعروض الأسعار</h2>
+          <p>احسب التكلفة الدقيقة مع الهالك والإكسسوار وأصدر بوليصة وعرض سعر فوري</p>
         </div>
       </div>
 
-      <div class="calc-admin-box">
-        <div class="mform-2col">
-          <div class="mform-row">
-            <label>نوع القطاع أو العمل الأساسي</label>
-            <select id="acProfile" onchange="calcAdminUpdate()">
-              <optgroup label="1. قسم الكبائن">
-                <option value="3800">كبائن شاور أكريلك فولدنج قابل للطي (3800 ج.م)</option>
-                <option value="4200">كبائن شاور بولسترين ألومنيوم معالج (4200 ج.م)</option>
-                <option value="5500">كبائن شاور سيكوريت 10مم مفصلي أو جرار (5500 ج.م)</option>
-              </optgroup>
-              <optgroup label="2. شيش حصير (شطر)">
-                <option value="1800">شطر شيش حصير شركة النيل ألومنيوم فوم (1800 ج.م/م²)</option>
-                <option value="1950">شطر شيش حصير مدار إكسترودد أمان عالي (1950 ج.م/م²)</option>
-              </optgroup>
-              <optgroup label="3. قسم الألومنيوم">
-                <option value="1600">ألومنيوم P.S كبير انزلاقي فاخر (1600 ج.م/م²)</option>
-                <option value="1350">ألومنيوم P.S صغير اقتصادي ومحكم (1350 ج.م/م²)</option>
-                <option value="1750">ألومنيوم تانجو Tango قطاع صوت وعزل (1750 ج.م/م²)</option>
-                <option value="1500">ألومنيوم VALVE فالف قطاع ممتاز (1500 ج.م/م²)</option>
-                <option value="1850">ألومنيوم جامبو Jumbo للفتحات العملاقة (1850 ج.م/م²)</option>
-                <option value="1650">ألومنيوم ألوميول Alumiul قطاع حديث (1650 ج.م/م²)</option>
-                <option value="1900">ألومنيوم فولكانو Volcano عازل حراري دبل (1900 ج.م/م²)</option>
-              </optgroup>
-              <optgroup label="4. قسم UPVC">
-                <option value="1700">نوافذ UPVC وين تك WinTech تركي (1700 ج.م/م²)</option>
-                <option value="1550">نوافذ UPVC قطاع ema ben مصري معتمد (1550 ج.م/م²)</option>
-              </optgroup>
-              <optgroup label="5. قسم البليسيه">
-                <option value="650">سلك بليسيه قابل للطي ومروحة للحماية من الحشرات (650 ج.م/م²)</option>
-              </optgroup>
-              <optgroup label="6. الواجهات والكيرتن وول">
-                <option value="950">هاندريل ستانلس 304 + زجاج سيكوريت 12مم (950 ج.م/م.ط)</option>
-                <option value="2200">واجهات كيرتن وول Curtain Wall ألومنيوم ستركتشر (2200 ج.م/م²)</option>
-              </optgroup>
-              <optgroup label="7. الأبواب الأكورديون">
-                <option value="1800">أبواب أكورديون جلد ألماني عالي التحمل للمساحات (1800 ج.م/باب)</option>
-              </optgroup>
-            </select>
-          </div>
-          <div class="mform-row">
-            <label>وحدة القياس</label>
-            <select id="acUnit" onchange="calcAdminUpdate()">
-              <option value="area">المتر المربع (م² - يتم ضرب العرض × الارتفاع)</option>
-              <option value="length">المتر الطولي / المحيط (م.ط)</option>
-              <option value="piece">بالقطعة / الباب</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="mform-2col">
-          <div class="mform-row"><label>العرض الدقيق (سم)</label><input type="number" id="acWidth" value="180" oninput="calcAdminUpdate()"></div>
-          <div class="mform-row"><label>الارتفاع الدقيق (سم)</label><input type="number" id="acHeight" value="220" oninput="calcAdminUpdate()"></div>
-        </div>
-
-        <div class="mform-2col">
-          <div class="mform-row">
-            <label>نسبة الهالك وقطعيات الألومنيوم والزجاج</label>
-            <select id="acWaste" onchange="calcAdminUpdate()">
-              <option value="1.05">5% (هالك طبيعي للقطعيات القياسية)</option>
-              <option value="1.10">10% (هالك متوسط للزوايا والأقواس)</option>
-              <option value="1.15">15% (هالك مرتفع للمقاسات غير المنتظمة)</option>
-            </select>
-          </div>
-          <div class="mform-row">
-            <label>تكلفة الإكسسوار والخردوات المقدرة (عجل، كوالين، مقابض ستانلس)</label>
-            <input type="number" id="acHardware" value="450" oninput="calcAdminUpdate()">
-          </div>
-        </div>
-
-        <div class="mform-2col">
-          <div class="mform-row">
-            <label>نسبة الربح أو الخصم الإضافي من الإدارة</label>
-            <select id="acMarkup" onchange="calcAdminUpdate()">
-              <option value="1">بدون تغيير في السعر القياسي (0%)</option>
-              <option value="1.15">+15% (هامش ربح وتوريد إضافي للمناطق البعيدة)</option>
-              <option value="1.25">+25% (هامش ربح أعمال مستعجلة وخاصة)</option>
-              <option value="0.9">-10% (خصم للكميات والمقاولين)</option>
-            </select>
-          </div>
-          <div class="mform-row">
-            <label>عدد الوحدات المطلوب تنفيذها</label>
-            <input type="number" id="acQty" value="1" min="1" oninput="calcAdminUpdate()">
-          </div>
-        </div>
-
-        <button class="btn-add-prod" style="width:100%;justify-content:center;padding:16px;font-size:18px;margin-top:10px;" onclick="calcAdminUpdate()">⚡ تحديث وحساب عرض السعر النهائي</button>
-
-        <!-- Result breakdown for Admin -->
-        <div class="calc-res-admin" id="acResultDiv">
-          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.2);padding-bottom:14px;margin-bottom:16px;">
-            <div>
-              <span style="font-size:13px;color:var(--silver);">إجمالي تكلفة وعرض سعر الأنوار التقديري:</span>
-              <div style="font-size:42px;font-weight:900;color:var(--gold);" id="acGrandTotal">0 ج.م</div>
+      <div class="adm-calc-grid">
+        <div class="calc-admin-box">
+          <div class="mform-2col">
+            <div class="mform-row">
+              <label for="acProfile">نوع القطاع / العمل</label>
+              <select id="acProfile" onchange="calcAdminUpdate()">
+                <optgroup label="1. قسم الكبائن">
+                  <option value="3800">كبائن شاور أكريلك فولدنج (3800 ج.م)</option>
+                  <option value="4200">كبائن شاور بولسترين (4200 ج.م)</option>
+                  <option value="5500">كبائن شاور سيكوريت 10مم (5500 ج.م)</option>
+                </optgroup>
+                <optgroup label="2. شيش حصير (شطر)">
+                  <option value="1800">شطر النيل ألومنيوم فوم (1800 ج.م/م²)</option>
+                  <option value="1950">شطر مدار إكسترودد (1950 ج.م/م²)</option>
+                </optgroup>
+                <optgroup label="3. قسم الألومنيوم">
+                  <option value="1600">ألومنيوم P.S كبير (1600 ج.م/م²)</option>
+                  <option value="1350">ألومنيوم P.S صغير (1350 ج.م/م²)</option>
+                  <option value="1750">ألومنيوم تانجو Tango (1750 ج.م/م²)</option>
+                  <option value="1500">ألومنيوم VALVE فالف (1500 ج.م/م²)</option>
+                  <option value="1850">ألومنيوم جامبو Jumbo (1850 ج.م/م²)</option>
+                  <option value="1650">ألومنيوم ألوميول (1650 ج.م/م²)</option>
+                  <option value="1900">ألومنيوم فولكانو عازل (1900 ج.م/م²)</option>
+                </optgroup>
+                <optgroup label="4. قسم UPVC">
+                  <option value="1700">نوافذ UPVC وين تك تركي (1700 ج.م/م²)</option>
+                  <option value="1550">نوافذ UPVC قطاع ema ben مصري (1550 ج.م/م²)</option>
+                </optgroup>
+                <optgroup label="5. قسم البليسيه">
+                  <option value="650">سلك بليسيه مروحة وطي (650 ج.م/م²)</option>
+                </optgroup>
+                <optgroup label="6. الواجهات والكيرتن وول">
+                  <option value="950">هاندريل ستانلس + سيكوريت 12مم (950 ج.م/م.ط)</option>
+                  <option value="2200">واجهات كيرتن وول (2200 ج.م/م²)</option>
+                </optgroup>
+                <optgroup label="7. الأبواب الأكورديون">
+                  <option value="1800">أبواب أكورديون جلد ألماني (1800 ج.م/باب)</option>
+                </optgroup>
+              </select>
             </div>
-            <button class="btn-action" style="background:white;color:var(--navy);font-size:15px;padding:12px 20px;" onclick="issueQuotationFromCalc()">✍️ إصدار بوليصة وعرض سعر بهذا الحساب</button>
+            <div class="mform-row">
+              <label for="acUnit">وحدة القياس</label>
+              <select id="acUnit" onchange="calcAdminUpdate()">
+                <option value="area">المتر المربع (م²)</option>
+                <option value="length">المتر الطولي (م.ط)</option>
+                <option value="piece">بالقطعة / الباب</option>
+              </select>
+            </div>
           </div>
-          <div id="acBreakdownTable" style="font-size:14px;line-height:2;"></div>
+
+          <div class="mform-2col adm-dims-2col">
+            <div class="mform-row"><label for="acWidth">العرض (سم)</label><input type="number" id="acWidth" inputmode="decimal" value="180" oninput="calcAdminUpdate()"></div>
+            <div class="mform-row"><label for="acHeight">الارتفاع (سم)</label><input type="number" id="acHeight" inputmode="decimal" value="220" oninput="calcAdminUpdate()"></div>
+          </div>
+
+          <div class="mform-2col adm-dims-2col">
+            <div class="mform-row">
+              <label for="acWaste">نسبة الهالك</label>
+              <select id="acWaste" onchange="calcAdminUpdate()">
+                <option value="1.05">5% هالك قياسي</option>
+                <option value="1.10">10% هالك متوسط</option>
+                <option value="1.15">15% هالك مرتفع</option>
+              </select>
+            </div>
+            <div class="mform-row"><label for="acHardware">الإكسسوار (ج.م)</label><input type="number" id="acHardware" inputmode="decimal" value="450" oninput="calcAdminUpdate()"></div>
+          </div>
+
+          <div class="mform-2col adm-dims-2col">
+            <div class="mform-row">
+              <label for="acMarkup">الربح / الخصم</label>
+              <select id="acMarkup" onchange="calcAdminUpdate()">
+                <option value="1">السعر القياسي (0%)</option>
+                <option value="1.15">+15% مناطق بعيدة</option>
+                <option value="1.25">+25% أعمال مستعجلة</option>
+                <option value="0.9">-10% خصم مقاولين</option>
+              </select>
+            </div>
+            <div class="mform-row"><label for="acQty">عدد الوحدات</label><input type="number" id="acQty" inputmode="numeric" value="1" min="1" oninput="calcAdminUpdate()"></div>
+          </div>
+
+          <button type="button" class="btn-add-prod" style="width:100%;justify-content:center;margin-top:14px;" onclick="calcAdminUpdate()">⚡ تحديث الحساب</button>
         </div>
+
+        <div class="calc-res-admin" id="acResultDiv">
+          <div style="font-size:13px;color:var(--silver);font-weight:700;">إجمالي عرض السعر التقديري:</div>
+          <div style="font-size:clamp(1.85rem,6vw,2.6rem);font-weight:900;color:var(--gold);margin:4px 0 12px;" id="acGrandTotal">0 ج.م</div>
+          <div id="acBreakdownTable" style="font-size:13.5px;line-height:1.9;border-top:1px solid var(--border);padding-top:12px;margin-bottom:16px;"></div>
+          <button type="button" class="btn-add-prod" style="width:100%;justify-content:center;" onclick="issueQuotationFromCalc()">✍️ إصدار بوليصة وعرض سعر (QR)</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 4: SITE SETTINGS -->
+  <!-- TAB 6: SITE SETTINGS (+ Sub-tabs for Activity Logs & Admins) -->
   <div class="tab-panel" id="tab_settings">
     <div class="admin-panel">
-      <div class="panel-header">
-        <div class="panel-title">
-          <h2><span>⚙️</span> إعدادات الموقع والنصوص الرئيسية</h2>
-          <p>تعديل العناوين والشروحات التي تظهر للعملاء في الصفحة الرئيسية (تُحفظ محلياً)</p>
-        </div>
-        <button class="btn-add-prod" onclick="saveSiteSettings()">💾 حفظ إعدادات الموقع</button>
+      <div class="adm-subtabs" role="tablist" aria-label="أقسام الإعدادات">
+        <button type="button" class="sub-tab-btn active" onclick="switchTab('settings')">⚙️ إعدادات الموقع والأسعار</button>
+        <button type="button" class="sub-tab-btn" onclick="switchTab('logs')" id="tab-btn-logs">👁️ سجل النشاطات</button>
+        <button type="button" class="sub-tab-btn" onclick="switchTab('admins')" id="tab-btn-admins">👥 إدارة المشرفين</button>
       </div>
 
-      <div class="calc-admin-box">
-        <h3 style="color:var(--gold); margin-bottom:14px; font-size:18px;">القسم الأول: خلفيات الشاشة الرئيسية (Hero Slider)</h3>
-        <p style="font-size:12px; color:var(--silver); margin-bottom:14px;">ضع روابط لـ 10 صور بحد أقصى لتتحرك خلف اسم الشركة (المدة 5 ثوانٍ لكل صورة). اترك الحقل فارغاً إذا لم تكن ترغب به.</p>
-        <div class="mform-2col">
-          <div class="mform-row">
-            <label>الصورة الأولى</label>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <input type="text" id="setHeroBg1" placeholder="رابط الصورة 1 (https://...)" style="flex:1;">
-              <input type="file" id="heroBgUpload1" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 1)">
-              <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:800;padding:10px;" onclick="document.getElementById('heroBgUpload1').click()">📤 رفع من الجهاز</button>
-            </div>
-            <span id="heroBgStatus1" style="font-size:11px;color:var(--gold);margin-top:4px;"></span>
-          </div>
-          <div class="mform-row">
-            <label>الصورة الثانية</label>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <input type="text" id="setHeroBg2" placeholder="رابط الصورة 2 (https://...)" style="flex:1;">
-              <input type="file" id="heroBgUpload2" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 2)">
-              <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:800;padding:10px;" onclick="document.getElementById('heroBgUpload2').click()">📤 رفع من الجهاز</button>
-            </div>
-            <span id="heroBgStatus2" style="font-size:11px;color:var(--gold);margin-top:4px;"></span>
-          </div>
-          <div class="mform-row">
-            <label>الصورة الثالثة</label>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <input type="text" id="setHeroBg3" placeholder="رابط الصورة 3 (https://...)" style="flex:1;">
-              <input type="file" id="heroBgUpload3" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 3)">
-              <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:800;padding:10px;" onclick="document.getElementById('heroBgUpload3').click()">📤 رفع من الجهاز</button>
-            </div>
-            <span id="heroBgStatus3" style="font-size:11px;color:var(--gold);margin-top:4px;"></span>
-          </div>
-          <div class="mform-row">
-            <label>الصورة الرابعة</label>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <input type="text" id="setHeroBg4" placeholder="رابط الصورة 4 (https://...)" style="flex:1;">
-              <input type="file" id="heroBgUpload4" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 4)">
-              <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:800;padding:10px;" onclick="document.getElementById('heroBgUpload4').click()">📤 رفع من الجهاز</button>
-            </div>
-            <span id="heroBgStatus4" style="font-size:11px;color:var(--gold);margin-top:4px;"></span>
-          </div>
-          <div class="mform-row">
-            <label>الصورة الخامسة</label>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <input type="text" id="setHeroBg5" placeholder="رابط الصورة 5" style="flex:1;">
-              <input type="file" id="heroBgUpload5" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 5)">
-              <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:800;padding:10px;" onclick="document.getElementById('heroBgUpload5').click()">📤 رفع من الجهاز</button>
-            </div>
-            <span id="heroBgStatus5" style="font-size:11px;color:var(--gold);margin-top:4px;"></span>
-          </div>
-          <div class="mform-row">
-            <label>الصورة السادسة</label>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <input type="text" id="setHeroBg6" placeholder="رابط الصورة 6" style="flex:1;">
-              <input type="file" id="heroBgUpload6" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 6)">
-              <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:800;padding:10px;" onclick="document.getElementById('heroBgUpload6').click()">📤 رفع من الجهاز</button>
-            </div>
-            <span id="heroBgStatus6" style="font-size:11px;color:var(--gold);margin-top:4px;"></span>
-          </div>
-          <div class="mform-row">
-            <label>الصورة السابعة</label>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <input type="text" id="setHeroBg7" placeholder="رابط الصورة 7" style="flex:1;">
-              <input type="file" id="heroBgUpload7" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 7)">
-              <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:800;padding:10px;" onclick="document.getElementById('heroBgUpload7').click()">📤 رفع من الجهاز</button>
-            </div>
-            <span id="heroBgStatus7" style="font-size:11px;color:var(--gold);margin-top:4px;"></span>
-          </div>
-          <div class="mform-row">
-            <label>الصورة الثامنة</label>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <input type="text" id="setHeroBg8" placeholder="رابط الصورة 8" style="flex:1;">
-              <input type="file" id="heroBgUpload8" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 8)">
-              <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:800;padding:10px;" onclick="document.getElementById('heroBgUpload8').click()">📤 رفع من الجهاز</button>
-            </div>
-            <span id="heroBgStatus8" style="font-size:11px;color:var(--gold);margin-top:4px;"></span>
-          </div>
-          <div class="mform-row">
-            <label>الصورة التاسعة</label>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <input type="text" id="setHeroBg9" placeholder="رابط الصورة 9" style="flex:1;">
-              <input type="file" id="heroBgUpload9" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 9)">
-              <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:800;padding:10px;" onclick="document.getElementById('heroBgUpload9').click()">📤 رفع من الجهاز</button>
-            </div>
-            <span id="heroBgStatus9" style="font-size:11px;color:var(--gold);margin-top:4px;"></span>
-          </div>
-          <div class="mform-row">
-            <label>الصورة العاشرة</label>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <input type="text" id="setHeroBg10" placeholder="رابط الصورة 10" style="flex:1;">
-              <input type="file" id="heroBgUpload10" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 10)">
-              <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:800;padding:10px;" onclick="document.getElementById('heroBgUpload10').click()">📤 رفع من الجهاز</button>
-            </div>
-            <span id="heroBgStatus10" style="font-size:11px;color:var(--gold);margin-top:4px;"></span>
-          </div>
+      <div class="panel-header">
+        <div class="panel-title">
+          <h2><span>⚙️</span> إعدادات الموقع والتسعير والعناوين</h2>
+          <p>نظّم نصوص الواجهة، تسعير الحاسبة، الأقسام، وأرقام التواصل</p>
         </div>
-        <div class="mform-row">
-          <label>الشرح أسفل العنوان</label>
-          <textarea id="setHeroDesc" rows="2" placeholder="نقدم لك أحدث تصميمات كبائن الشاور وقطاعات الألومنيوم..."></textarea>
-        </div>
+        <button type="button" class="btn-add-prod" onclick="saveSiteSettings()">💾 حفظ كافة الإعدادات</button>
+      </div>
 
-        <h3 style="color:var(--gold); margin-top:24px; margin-bottom:14px; font-size:18px;">القسم الثاني: نبذة عنا (من نحن)</h3>
-        <div class="mform-row">
-          <label>عنوان قسم من نحن</label>
-          <input type="text" id="setAboutTitle" placeholder="شركة الأنوار للتجارة والتوزيع (منذ 1998م)">
-        </div>
-        <div class="mform-row">
-          <label>تفاصيل وشرح الشركة</label>
-          <textarea id="setAboutDesc" rows="6" placeholder="تم تاسيس شركة الانوار سنة 1998م..."></textarea>
-        </div>
+      <div class="adm-acc-stack">
+        <details class="adm-acc" open>
+          <summary>📝 النصوص الرئيسية وعن الشركة</summary>
+          <div class="adm-acc-body">
+            <div class="mform-2col">
+              <div class="mform-row">
+                <label for="setHeroDesc">الشرح أسفل عنوان الموقع</label>
+                <textarea id="setHeroDesc" rows="3" placeholder="نقدم لك أحدث تصميمات كبائن الشاور وقطاعات الألومنيوم..."></textarea>
+              </div>
+              <div class="mform-row">
+                <label for="setAboutTitle">عنوان قسم «من نحن»</label>
+                <input type="text" id="setAboutTitle" placeholder="شركة الأنوار للتجارة والتوزيع (منذ 1998م)">
+                <label for="setAboutDesc" style="margin-top:10px;">تفاصيل وشرح الشركة (كل سطر نقطة)</label>
+                <textarea id="setAboutDesc" rows="3" placeholder="تم تأسيس شركة الأنوار سنة 1998م..."></textarea>
+              </div>
+            </div>
+          </div>
+        </details>
 
-        <h3 style="color:var(--gold); margin-top:24px; margin-bottom:14px; font-size:18px;">تعديل مسميات الأقسام السبعة</h3>
-        <p style="font-size:12px; color:var(--silver); margin-bottom:14px;">ملاحظة: لتغيير صور الأقسام، قم بإضافة منتج جديد للقسم وضع الصورة المفضلة كأول صورة له.</p>
-        <div class="mform-2col">
-          <div class="mform-row"><label>اسم القسم 1 (شاور)</label><input type="text" id="setCatShower" value="قسم الكبائن"></div>
-          <div class="mform-row"><label>اسم القسم 2 (شطر)</label><input type="text" id="setCatShutter" value="شيش حصير شطر"></div>
-          <div class="mform-row"><label>اسم القسم 3 (ألومنيوم)</label><input type="text" id="setCatAluminum" value="قسم الألومنيوم"></div>
-          <div class="mform-row"><label>اسم القسم 4 (UPVC)</label><input type="text" id="setCatUPVC" value="قسم UPVC"></div>
-          <div class="mform-row"><label>اسم القسم 5 (بليسيه)</label><input type="text" id="setCatPlisse" value="قسم البليسيه"></div>
-          <div class="mform-row"><label>اسم القسم 6 (واجهات)</label><input type="text" id="setCatFacades" value="الواجهات والهاندريل"></div>
-          <div class="mform-row"><label>اسم القسم 7 (أكورديون)</label><input type="text" id="setCatAccordion" value="الأبواب الأكورديون"></div>
-          <div class="mform-row"><label>اسم القسم 8 (مومنتال)</label><input type="text" id="setCatMontal" value="مومنتال كلاسيك"></div>
-        </div>
+        <details class="adm-acc" open>
+          <summary>💰 تسعير حاسبة التكلفة للعملاء (ج.م)</summary>
+          <div class="adm-acc-body">
+            <div class="adm-settings-grid">
+              <div class="mform-row"><label for="setPrcShower">سعر متر كبائن الشاور</label><input type="number" id="setPrcShower" inputmode="numeric" placeholder="4500"></div>
+              <div class="mform-row"><label for="setPrcShutter">سعر متر شيش الحصير</label><input type="number" id="setPrcShutter" inputmode="numeric" placeholder="1800"></div>
+              <div class="mform-row"><label for="setPrcAluminum">سعر متر الألومنيوم</label><input type="number" id="setPrcAluminum" inputmode="numeric" placeholder="1500"></div>
+              <div class="mform-row"><label for="setPrcUPVC">سعر متر UPVC</label><input type="number" id="setPrcUPVC" inputmode="numeric" placeholder="1650"></div>
+              <div class="mform-row"><label for="setPrcPlisse">سعر متر سلك البليسيه</label><input type="number" id="setPrcPlisse" inputmode="numeric" placeholder="650"></div>
+              <div class="mform-row"><label for="setPrcFacades">سعر متر الواجهات</label><input type="number" id="setPrcFacades" inputmode="numeric" placeholder="1400"></div>
+              <div class="mform-row"><label for="setPrcMontal">سعر متر مومنتال</label><input type="number" id="setPrcMontal" inputmode="numeric" placeholder="1450"></div>
+              <div class="mform-row"><label for="setPrcAccordion">سعر وحدة الأكورديون</label><input type="number" id="setPrcAccordion" inputmode="numeric" placeholder="1800"></div>
+            </div>
+          </div>
+        </details>
 
-        <h3 style="color:var(--gold); margin-top:24px; margin-bottom:14px; font-size:18px;">تسعير أقسام حاسبة التكلفة للعملاء</h3>
-        <p style="font-size:12px; color:var(--silver); margin-bottom:14px;">أدخل السعر التقديري للمتر المربع (أو القطعة للأكورديون) بالجنيه المصري لكل قسم. هذه الأسعار سيتم استخدامها في الحاسبة الموجودة في الصفحة الرئيسية للعملاء.</p>
-        <div class="mform-2col">
-          <div class="mform-row"><label>سعر متر كبائن الشاور</label><input type="number" id="setPrcShower" placeholder="مثال: 4500"></div>
-          <div class="mform-row"><label>سعر متر شيش الحصير</label><input type="number" id="setPrcShutter" placeholder="مثال: 1800"></div>
-          <div class="mform-row"><label>سعر متر قطاعات الألومنيوم</label><input type="number" id="setPrcAluminum" placeholder="مثال: 1500"></div>
-          <div class="mform-row"><label>سعر متر نوافذ وأبواب UPVC</label><input type="number" id="setPrcUPVC" placeholder="مثال: 1650"></div>
-          <div class="mform-row"><label>سعر متر سلك بليسيه</label><input type="number" id="setPrcPlisse" placeholder="مثال: 650"></div>
-          <div class="mform-row"><label>سعر متر الواجهات والهاندريل</label><input type="number" id="setPrcFacades" placeholder="مثال: 1400"></div>
-          <div class="mform-row"><label>سعر متر شبابيك مومنتال</label><input type="number" id="setPrcMontal" placeholder="مثال: 1450"></div>
-          <div class="mform-row"><label>سعر الوحدة (قطعة) للأكورديون</label><input type="number" id="setPrcAccordion" placeholder="مثال: 1800"></div>
-        </div>
-        <h3 style="color:var(--gold); margin-top:24px; margin-bottom:14px; font-size:18px;">الخريطة وعنوان الشركة</h3>
-        <p style="font-size:12px; color:var(--silver); margin-bottom:14px;">لإضافة مكانك بدقة: ابحث عن مكانك في جوجل ماب > اختر "مشاركة" > ثم "تضمين خريطة" > انسخ الكود أو الرابط وضعه هنا. أو يمكنك ببساطة كتابة اسم المكان.</p>
-        <div class="mform-row">
-          <label>رابط تضمين الخريطة (Embed URL) أو اسم المكان</label>
-          <input type="text" id="setMapAddress" placeholder="مثال: زهراء المعادي أو https://www.google.com/maps/embed?...">
-        </div>
+        <details class="adm-acc">
+          <summary>🏷️ مسميات الأقسام الثمانية بالواجهة</summary>
+          <div class="adm-acc-body">
+            <div class="adm-settings-grid">
+              <div class="mform-row"><label for="setCatShower">القسم 1 (شاور)</label><input type="text" id="setCatShower" value="قسم الكبائن"></div>
+              <div class="mform-row"><label for="setCatShutter">القسم 2 (شطر)</label><input type="text" id="setCatShutter" value="شيش حصير شطر"></div>
+              <div class="mform-row"><label for="setCatAluminum">القسم 3 (ألومنيوم)</label><input type="text" id="setCatAluminum" value="قسم الألومنيوم"></div>
+              <div class="mform-row"><label for="setCatUPVC">القسم 4 (UPVC)</label><input type="text" id="setCatUPVC" value="قسم UPVC"></div>
+              <div class="mform-row"><label for="setCatPlisse">القسم 5 (بليسيه)</label><input type="text" id="setCatPlisse" value="قسم البليسيه"></div>
+              <div class="mform-row"><label for="setCatFacades">القسم 6 (واجهات)</label><input type="text" id="setCatFacades" value="الواجهات والهاندريل"></div>
+              <div class="mform-row"><label for="setCatAccordion">القسم 7 (أكورديون)</label><input type="text" id="setCatAccordion" value="الأبواب الأكورديون"></div>
+              <div class="mform-row"><label for="setCatMontal">القسم 8 (مومنتال)</label><input type="text" id="setCatMontal" value="مومنتال كلاسيك"></div>
+            </div>
+          </div>
+        </details>
 
-        <h3 style="color:var(--gold); margin-top:24px; margin-bottom:14px; font-size:18px;">روابط التواصل الاجتماعي وأرقام الهواتف</h3>
-        <div class="mform-2col">
-          <div class="mform-row">
-            <label>رقم هاتف متابعة الطلبات والشكاوى</label>
-            <input type="text" id="setComplaintPhone" placeholder="01121740271">
+        <details class="adm-acc">
+          <summary>📍 الخريطة وأرقام التواصل والسوشيال</summary>
+          <div class="adm-acc-body">
+            <div class="mform-row">
+              <label for="setMapAddress">عنوان المقر أو رابط خريطة جوجل (Embed URL)</label>
+              <input type="text" id="setMapAddress" placeholder="زهراء المعادي، القاهرة">
+            </div>
+            <div class="adm-settings-grid">
+              <div class="mform-row"><label for="setComplaintPhone">هاتف الطلبات والشكاوى</label><input type="tel" id="setComplaintPhone" inputmode="tel" placeholder="01121740271"></div>
+              <div class="mform-row"><label for="setSocialWa">رقم واتساب (مع كود الدولة)</label><input type="tel" id="setSocialWa" inputmode="tel" placeholder="201121740271"></div>
+              <div class="mform-row"><label for="setSocialFb">رابط فيسبوك</label><input type="url" id="setSocialFb" placeholder="https://facebook.com/..."></div>
+              <div class="mform-row"><label for="setSocialInsta">رابط إنستجرام</label><input type="url" id="setSocialInsta" placeholder="https://instagram.com/..."></div>
+              <div class="mform-row"><label for="setSocialTiktok">رابط تيك توك</label><input type="url" id="setSocialTiktok" placeholder="https://tiktok.com/..."></div>
+            </div>
           </div>
-          <div class="mform-row">
-            <label>رابط صفحة فيسبوك</label>
-            <input type="text" id="setSocialFb" placeholder="https://facebook.com/...">
+        </details>
+
+        <details class="adm-acc">
+          <summary>🖼️ روابط صور الهيرو المتقدمة (1 - 10) — بديل تبويب الصور</summary>
+          <div class="adm-acc-body">
+            <div class="mform-2col">
+              <div class="mform-row"><label>الصورة 1</label><div class="flex-wrap-row"><input type="text" id="setHeroBg1" placeholder="رابط الصورة 1"><input type="file" id="heroBgUpload1" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 1)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload1').click()">📤 رفع</button></div><span id="heroBgStatus1" style="font-size:12px;color:var(--gold);display:block;"></span></div>
+              <div class="mform-row"><label>الصورة 2</label><div class="flex-wrap-row"><input type="text" id="setHeroBg2" placeholder="رابط الصورة 2"><input type="file" id="heroBgUpload2" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 2)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload2').click()">📤 رفع</button></div><span id="heroBgStatus2" style="font-size:12px;color:var(--gold);display:block;"></span></div>
+              <div class="mform-row"><label>الصورة 3</label><div class="flex-wrap-row"><input type="text" id="setHeroBg3" placeholder="رابط الصورة 3"><input type="file" id="heroBgUpload3" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 3)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload3').click()">📤 رفع</button></div><span id="heroBgStatus3" style="font-size:12px;color:var(--gold);display:block;"></span></div>
+              <div class="mform-row"><label>الصورة 4</label><div class="flex-wrap-row"><input type="text" id="setHeroBg4" placeholder="رابط الصورة 4"><input type="file" id="heroBgUpload4" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 4)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload4').click()">📤 رفع</button></div><span id="heroBgStatus4" style="font-size:12px;color:var(--gold);display:block;"></span></div>
+              <div class="mform-row"><label>الصورة 5</label><div class="flex-wrap-row"><input type="text" id="setHeroBg5" placeholder="رابط الصورة 5"><input type="file" id="heroBgUpload5" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 5)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload5').click()">📤 رفع</button></div><span id="heroBgStatus5" style="font-size:12px;color:var(--gold);display:block;"></span></div>
+              <div class="mform-row"><label>الصورة 6</label><div class="flex-wrap-row"><input type="text" id="setHeroBg6" placeholder="رابط الصورة 6"><input type="file" id="heroBgUpload6" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 6)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload6').click()">📤 رفع</button></div><span id="heroBgStatus6" style="font-size:12px;color:var(--gold);display:block;"></span></div>
+              <div class="mform-row"><label>الصورة 7</label><div class="flex-wrap-row"><input type="text" id="setHeroBg7" placeholder="رابط الصورة 7"><input type="file" id="heroBgUpload7" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 7)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload7').click()">📤 رفع</button></div><span id="heroBgStatus7" style="font-size:12px;color:var(--gold);display:block;"></span></div>
+              <div class="mform-row"><label>الصورة 8</label><div class="flex-wrap-row"><input type="text" id="setHeroBg8" placeholder="رابط الصورة 8"><input type="file" id="heroBgUpload8" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 8)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload8').click()">📤 رفع</button></div><span id="heroBgStatus8" style="font-size:12px;color:var(--gold);display:block;"></span></div>
+              <div class="mform-row"><label>الصورة 9</label><div class="flex-wrap-row"><input type="text" id="setHeroBg9" placeholder="رابط الصورة 9"><input type="file" id="heroBgUpload9" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 9)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload9').click()">📤 رفع</button></div><span id="heroBgStatus9" style="font-size:12px;color:var(--gold);display:block;"></span></div>
+              <div class="mform-row"><label>الصورة 10</label><div class="flex-wrap-row"><input type="text" id="setHeroBg10" placeholder="رابط الصورة 10"><input type="file" id="heroBgUpload10" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 10)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload10').click()">📤 رفع</button></div><span id="heroBgStatus10" style="font-size:12px;color:var(--gold);display:block;"></span></div>
+            </div>
           </div>
-          <div class="mform-row">
-            <label>رابط انستجرام</label>
-            <input type="text" id="setSocialInsta" placeholder="https://instagram.com/...">
-          </div>
-          <div class="mform-row">
-            <label>رابط تيك توك</label>
-            <input type="text" id="setSocialTiktok" placeholder="https://tiktok.com/...">
-          </div>
-          <div class="mform-row">
-            <label>رقم واتساب للتواصل السريع (مع كود الدولة)</label>
-            <input type="text" id="setSocialWa" placeholder="201000000000">
-          </div>
-        </div>
+        </details>
       </div>
     </div>
   </div>
 
-  <!-- TAB 5: ACTIVITY LOGS -->
+  <!-- SUB-TAB: ACTIVITY LOGS -->
   <div class="tab-panel" id="tab_logs">
     <div class="admin-panel">
-      <div class="panel-header">
-        <h2 style="margin:0; font-size:20px; color:var(--dark);">👁️ سجل النشاطات (Activity Logs)</h2>
-        <p style="margin:5px 0 0; color:var(--silver); font-size:14px;">مراقبة تحركات المشرفين على لوحة التحكم (خاص بالمدير العام فقط)</p>
+      <div class="adm-subtabs" role="tablist" aria-label="أقسام الإعدادات">
+        <button type="button" class="sub-tab-btn" onclick="switchTab('settings')">⚙️ إعدادات الموقع والأسعار</button>
+        <button type="button" class="sub-tab-btn active" onclick="switchTab('logs')">👁️ سجل النشاطات</button>
+        <button type="button" class="sub-tab-btn" onclick="switchTab('admins')">👥 إدارة المشرفين</button>
       </div>
-      <div class="table-responsive" style="margin-top: 20px;">
+      <div class="panel-header">
+        <div class="panel-title">
+          <h2><span>👁️</span> سجل النشاطات والمراقبة</h2>
+          <p>مراقبة تحركات المشرفين عند الاتصال السحابي (خاص بالمدير العام)</p>
+        </div>
+      </div>
+      <div class="table-responsive">
         <table class="admin-table">
           <thead>
             <tr>
@@ -853,33 +557,39 @@ body.light-mode select option { background-color: #ffffff; color: #1a1a2e; }
             </tr>
           </thead>
           <tbody id="activityLogsTableBody">
-            <tr><td colspan="4" style="text-align:center; padding:30px; color:var(--silver);">جاري التحميل...</td></tr>
+            <tr><td colspan="4" style="text-align:center;padding:30px;color:var(--muted);">يتم تفعيل السجل عند الربط السحابي وتسجيل الدخول.</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </div>
 
-  <!-- TAB 6: ADMINS MANAGEMENT -->
+  <!-- SUB-TAB: ADMINS MANAGEMENT -->
   <div class="tab-panel" id="tab_admins">
     <div class="admin-panel">
-      <div class="panel-header">
-        <h2 style="margin:0; font-size:20px; color:var(--dark);">👥 إدارة المشرفين</h2>
-        <p style="margin:5px 0 0; color:var(--silver); font-size:14px;">إنشاء وتعديل وحظر حسابات المشرفين (خاص بالمدير العام فقط)</p>
+      <div class="adm-subtabs" role="tablist" aria-label="أقسام الإعدادات">
+        <button type="button" class="sub-tab-btn" onclick="switchTab('settings')">⚙️ إعدادات الموقع والأسعار</button>
+        <button type="button" class="sub-tab-btn" onclick="switchTab('logs')">👁️ سجل النشاطات</button>
+        <button type="button" class="sub-tab-btn active" onclick="switchTab('admins')">👥 إدارة المشرفين</button>
       </div>
-      
-      <!-- Create New Admin Form -->
-      <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 20px; border-radius: 8px; margin-top: 20px;">
-        <h3 style="color:var(--gold); margin-top:0; margin-bottom:15px;" data-i18n="➕ إضافة مشرف جديد">➕ إضافة مشرف جديد</h3>
-        <div class="mform-row" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:0;">
-          <input type="email" id="newAdminEmail" placeholder="الإيميل الجديد" style="flex:1; min-width:250px;">
-          <input type="password" id="newAdminPassword" placeholder="كلمة المرور (6 أحرف على الأقل)" style="flex:1; min-width:250px;">
-          <button id="createNewAdminBtn" class="btn-action" style="padding:12px 25px; background:var(--gold); color:var(--navy); font-weight:bold; border:none; border-radius:6px; cursor:pointer;" data-i18n="إضافة">إضافة</button>
+      <div class="panel-header">
+        <div class="panel-title">
+          <h2><span>👥</span> إدارة المشرفين والصلاحيات</h2>
+          <p>إضافة وتعديل وحظر حسابات المشرفين عند الاتصال السحابي (خاص بالمدير العام)</p>
         </div>
-        <div id="createAdminMsg" style="margin-top: 10px; display: none; font-weight: bold; font-size: 14px;"></div>
       </div>
 
-      <div class="table-responsive" style="margin-top: 30px;">
+      <div class="calc-admin-box" style="margin-bottom:18px;">
+        <h3 style="color:var(--gold);margin-bottom:12px;font-size:16px;" data-i18n="➕ إضافة مشرف جديد">➕ إضافة مشرف جديد</h3>
+        <div class="flex-wrap-row">
+          <input type="email" id="newAdminEmail" inputmode="email" placeholder="الإيميل الجديد">
+          <input type="password" id="newAdminPassword" placeholder="كلمة المرور (6 أحرف على الأقل)">
+          <button type="button" id="createNewAdminBtn" class="btn-action btn-gold-solid" data-i18n="إضافة">إضافة</button>
+        </div>
+        <div id="createAdminMsg" style="margin-top:10px;display:none;font-weight:bold;font-size:14px;"></div>
+      </div>
+
+      <div class="table-responsive">
         <table class="admin-table">
           <thead>
             <tr>
@@ -890,7 +600,7 @@ body.light-mode select option { background-color: #ffffff; color: #1a1a2e; }
             </tr>
           </thead>
           <tbody id="adminsTableBody">
-            <tr><td colspan="4" style="text-align:center; padding:30px; color:var(--silver);">جاري التحميل...</td></tr>
+            <tr><td colspan="4" style="text-align:center;padding:30px;color:var(--muted);">تُعرض حسابات المشرفين عند الاتصال السحابي.</td></tr>
           </tbody>
         </table>
       </div>
@@ -900,128 +610,140 @@ body.light-mode select option { background-color: #ffffff; color: #1a1a2e; }
   </main>
 </div>
 
-<!-- ── MANUAL ORDER MODAL ──────────────────────────────── -->
-<div class="modal-overlay" id="manualOrderModal">
-  <div class="modal-content" style="max-width: 600px;">
-    <button class="modal-close" onclick="closeManualOrderModal()">✕</button>
-    <h2 id="momTitle" style="margin-bottom: 24px; color:var(--gold); font-size:22px;">➕ تسجيل طلب لعميل خارجي يدوي</h2>
-    
+<!-- ── MANUAL ORDER / DISPATCH MODAL ────────────────────── -->
+<div class="modal-overlay" id="manualOrderModal" role="dialog" aria-modal="true" aria-labelledby="momTitle">
+  <div class="modal-content">
+    <button type="button" class="modal-close" aria-label="إغلاق" onclick="closeManualOrderModal()">✕</button>
+    <h2 id="momTitle" style="margin-bottom:16px;color:var(--gold);font-size:19px;">➕ تسجيل طلب / إخراج كابينة</h2>
+
     <div class="mform-2col">
-      <div class="mform-row"><label>اسم العميل *</label><input type="text" id="momName" placeholder="الاسم ثلاثي"></div>
-      <div class="mform-row"><label>رقم هاتف العميل *</label><input type="text" id="momPhone" placeholder="01xxxxxxxxx"></div>
+      <div class="mform-row"><label for="momName">اسم العميل / المستلم *</label><input type="text" id="momName" autocomplete="name" placeholder="الاسم ثلاثي"></div>
+      <div class="mform-row"><label for="momPhone">رقم هاتف العميل *</label><input type="tel" id="momPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
     </div>
-    
-    <div class="mform-row"><label>العنوان الكامل (المحافظة والمنطقة) *</label><input type="text" id="momAddress" placeholder="مثال: القاهرة - المعادي - شارع 9"></div>
-    
+
     <div class="mform-2col">
+      <div class="mform-row"><label for="momGov">رايحة فين (المحافظة) *</label><input type="text" id="momGov" placeholder="القاهرة / الجيزة / الإسكندرية"></div>
+      <div class="mform-row"><label for="momAddress">العنوان بالتفصيل *</label><input type="text" id="momAddress" autocomplete="street-address" placeholder="المنطقة - الشارع - العقار"></div>
+    </div>
+
+    <div class="mform-2col">
+      <div class="mform-row"><label for="momProduct">الصنف / نوع الكابينة *</label><select id="momProduct" onchange="onMomProductChange()"></select></div>
       <div class="mform-row">
-        <label>المنتج المطلوب *</label>
-        <select id="momProduct">
-          <option value="كبينة شاور أكريلك">كبينة شاور أكريلك (يخصم من المخزن)</option>
-          <option value="كبينة شاور سيكوريت">كبينة شاور سيكوريت 10مم</option>
-          <option value="قطاعات ألومنيوم (شبابيك/أبواب)">قطاعات ألومنيوم (شبابيك/أبواب)</option>
-          <option value="شيش حصير شطر">شيش حصير شطر</option>
-          <option value="أخرى (سيتم توضيحه في الملاحظات)">منتج آخر</option>
+        <label for="momColor">اللون (لون إيه) *</label>
+        <select id="momColor" onchange="document.getElementById('momCustomColor').style.display = this.value === 'لون خاص' ? 'block' : 'none';">
+          <option value="أبيض">أبيض</option><option value="أسود مط">أسود مط</option><option value="فضي ألومنيوم">فضي ألومنيوم</option><option value="فاميه">فاميه</option><option value="شفاف">شفاف</option><option value="خشبي">خشبي</option><option value="لون خاص">لون خاص</option>
         </select>
+        <input type="text" id="momCustomColor" placeholder="اكتب اللون المطلوب" style="margin-top:8px;display:none;">
       </div>
-      <div class="mform-row"><label>الكمية المطلوبة *</label><input type="number" id="momQty" value="1" min="1"></div>
     </div>
 
-    <div class="mform-2col">
-      <div class="mform-row"><label>المقاس التقديري (مثال: 150x190)</label><input type="text" id="momDims" placeholder="150 عرض x 190 ارتفاع"></div>
-      <div class="mform-row"><label>السعر النهائي للطلب (ج.م) *</label><input type="number" id="momPrice" placeholder="مثال: 4500"></div>
+    <div class="mform-2col adm-dims-2col">
+      <div class="mform-row"><label for="momQty">الكمية المخصومة *</label><input type="number" id="momQty" inputmode="numeric" value="1" min="1" oninput="onMomQtyChange()"></div>
+      <div class="mform-row"><label for="momPrice">السعر النهائي (ج.م) *</label><input type="number" id="momPrice" inputmode="decimal" placeholder="4500"></div>
     </div>
-    
-    <div class="mform-row"><label>ملاحظات إضافية أو تفاصيل المنتج</label><textarea id="momNotes" rows="2" placeholder="ملاحظات حول التركيب أو تفاصيل التشطيب..."></textarea></div>
 
-    <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px;">
-      <button class="btn-action" onclick="closeManualOrderModal()">إلغاء</button>
-      <button class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:900;" onclick="submitManualOrder()">✅ تسجيل الطلب وإصدار بوليصة</button>
+    <div class="mform-row"><label for="momDims">المقاسات (عرض × طول × ارتفاع سم) *</label><input type="text" id="momDims" placeholder="90 × 90 × 190 سم"></div>
+    <div class="mform-row"><label for="momNotes">ملاحظات التركيب (اختياري)</label><textarea id="momNotes" rows="2" placeholder="تفاصيل التركيب أو التشطيب..."></textarea></div>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:16px;">
+      <button type="button" class="btn-action" onclick="closeManualOrderModal()">إلغاء</button>
+      <button type="button" class="btn-add-prod" onclick="submitManualOrder()">✅ خصم وإصدار بوليصة</button>
     </div>
   </div>
 </div>
 
 <!-- ── PRODUCT ADD/EDIT MODAL ──────────────────────────── -->
-<div class="modal-overlay" id="productModal">
+<div class="modal-overlay" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
   <div class="modal-content">
-    <button class="modal-close" onclick="closeProductModal()">✕</button>
-    <h3 style="font-size:22px;font-weight:900;color:var(--white);margin-bottom:4px;" id="pmTitle">إضافة منتج وعرض صور جديد</h3>
-    <p style="font-size:13px;color:var(--silver);margin-bottom:22px;">المنتج الذي تضيفه هنا سيظهر للعميل في الموقع ويتقلب بين الصور تلقائياً</p>
-    
+    <button type="button" class="modal-close" aria-label="إغلاق" onclick="closeProductModal()">✕</button>
+    <h3 style="font-size:19px;font-weight:900;color:var(--gold-light);margin-bottom:4px;" id="pmTitle">إضافة منتج / نوع كابينة جديد</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">المنتج المضاف هنا يظهر فوراً في الكتالوج مع المخزون التلقائي</p>
+
     <input type="hidden" id="pmId">
     <div class="mform-2col">
-      <div class="mform-row"><label>اسم المنتج بالعربي *</label><input type="text" id="pmNameAr" placeholder="مثال: شبابيك مومنتال جامبو عازل"></div>
-      <div class="mform-row"><label>الاسم بالإنجليزية (اختياري)</label><input type="text" id="pmNameEn" placeholder="Super Jumbo Montal"></div>
+      <div class="mform-row"><label for="pmNameAr">اسم المنتج / الكابينة بالعربي *</label><input type="text" id="pmNameAr" placeholder="كبينة شاور سيكوريت 10مم"></div>
+      <div class="mform-row"><label for="pmNameEn">الاسم بالإنجليزية (اختياري)</label><input type="text" id="pmNameEn" placeholder="Corner Securit Cabin"></div>
     </div>
 
     <div class="mform-2col">
       <div class="mform-row">
-        <label>الفئة / القسم *</label>
-        <select id="pmCat" onchange="document.getElementById('pmPriceBox').style.display = this.value === 'shower' ? 'flex' : 'none'">
-          <option value="shower">قسم الكبائن (شاور أكريلك فولدنج / بولسترين / سيكوريت)</option>
-          <option value="shutter">شيش حصير شطر (شركة النيل / شطر مدار)</option>
-          <option value="aluminum">قسم الألومنيوم (P.S / تانجو / VALVE / جامبو / ألوميول / فولكانو)</option>
-          <option value="upvc">قسم UPVC (وين تك تركي / ema ben مصري)</option>
-          <option value="plisse">قسم البليسيه (سلك بليسيه مروحة وطي للحماية)</option>
-          <option value="facades">الواجهات والهاندريل (هاندريل ستانلس / كيرتن وول)</option>
-          <option value="accordion">الأبواب الأكورديون (جلد ألماني عالي التحمل)</option>
-          <option value="montal">مومنتال وشبابيك (كلاسيك وجامبو)</option>
+        <label for="pmCat">الفئة / القسم *</label>
+        <select id="pmCat">
+          <option value="shower">قسم الكبائن (فولدنج / بولسترين / سيكوريت)</option>
+          <option value="shutter">شيش حصير شطر</option>
+          <option value="aluminum">قسم الألومنيوم</option>
+          <option value="upvc">قسم UPVC</option>
+          <option value="plisse">قسم البليسيه</option>
+          <option value="facades">الواجهات والهاندريل</option>
+          <option value="accordion">الأبواب الأكورديون</option>
+          <option value="montal">مومنتال وشبابيك</option>
         </select>
       </div>
-      <div class="mform-row"><label>الشارة / البادج (اختياري)</label><input type="text" id="pmBadge" placeholder="الأكثر طلباً / فولدنج / عرض خاص"></div>
+      <div class="mform-row"><label for="pmBadge">الشارة / البادج</label><input type="text" id="pmBadge" placeholder="الأكثر طلباً / فولدنج"></div>
     </div>
 
-    <div class="mform-2col" id="pmPriceBox">
-      <div class="mform-row"><label>السعر الأساسي المبدئي (ج.م) *</label><input type="number" id="pmPrice" placeholder="1350"></div>
+    <div class="mform-2col adm-dims-2col" id="pmPriceBox">
+      <div class="mform-row"><label for="pmPrice">السعر (ج.م) *</label><input type="number" id="pmPrice" inputmode="decimal" placeholder="4500"></div>
       <div class="mform-row">
-        <label>وحدة السعر *</label>
+        <label for="pmUnit">وحدة السعر *</label>
         <select id="pmUnit">
+          <option value="قطعة">قطعة / كبينة</option>
           <option value="م²">متر مربع (م²)</option>
-          <option value="قطعة">قطعة / كبينة / باب</option>
           <option value="م.ط">متر طولي (م.ط)</option>
           <option value="كجم">كيلو جرام (كجم)</option>
         </select>
       </div>
     </div>
 
-    <div class="mform-row"><label>وصف المنتج وتفاصيله</label><textarea id="pmDesc" rows="3" placeholder="اكتب مواصفات الألومنيوم أو الزجاج السيكوريت..."></textarea></div>
-    
-    <div class="mform-row"><label>المميزات والمواصفات (افصل بين كل ميزة بفاصلة ،)</label><input type="text" id="pmFeats" placeholder="مثال: سماكة 1.8 مم ، زجاج دبل عازل ، كاوتش أتربة"></div>
+    <div class="mform-2col adm-dims-2col">
+      <div class="mform-row"><label for="pmStock">الرصيد بالمخزن</label><input type="number" id="pmStock" inputmode="numeric" min="0" placeholder="20"></div>
+      <div class="mform-row"><label for="pmDims">المقاسات القياسية</label><input type="text" id="pmDims" placeholder="90 × 90 × 190 سم"></div>
+    </div>
+
+    <div class="mform-row"><label for="pmColors">الألوان المتاحة (افصل بفاصلة ،)</label><input type="text" id="pmColors" placeholder="أبيض ، أسود مط ، فضي ، فاميه ، شفاف"></div>
+
+    <div class="mform-row" style="display:flex;align-items:center;gap:10px;">
+      <input type="checkbox" id="pmShowPrice" checked style="width:22px;height:22px;min-height:0;">
+      <label for="pmShowPrice" style="margin:0;cursor:pointer;">إظهار السعر على كارت المنتج للعملاء</label>
+    </div>
+
+    <div class="mform-row"><label for="pmDesc">الوصف والتفاصيل</label><textarea id="pmDesc" rows="2" placeholder="مواصفات الألومنيوم أو الزجاج السيكوريت..."></textarea></div>
+    <div class="mform-row"><label for="pmFeats">المميزات (افصل بفاصلة ،)</label><input type="text" id="pmFeats" placeholder="سماكة 10مم ، إكسسوار ستانلس 304"></div>
 
     <div class="mform-row">
-      <label>صور المنتج (يتم عرضها تلقائياً للعميل)</label>
-      <textarea id="pmImages" rows="4" style="display:none;"></textarea>
-      
-      <div style="margin-top:12px; background:rgba(255,255,255,0.04); padding:14px; border-radius:10px; border:1px solid rgba(255,255,255,0.1);">
-        <label style="color:var(--gold); font-size:13px; margin-bottom:8px; display:block;">ارفع صور من جهازك مباشرة (يتم ضغطها وتخزينها تلقائياً):</label>
+      <label>صور المنتج</label>
+      <textarea id="pmImages" rows="3" style="display:none;"></textarea>
+      <div class="calc-admin-box">
         <input type="file" id="pmUploadInput" accept="image/*" multiple style="display:none;" onchange="handleLocalImageUpload(this, 'pmImages')">
-        <button type="button" class="btn-action" style="background:var(--gold); color:var(--navy); font-weight:800;" onclick="document.getElementById('pmUploadInput').click()">📤 اختيار صور من الجهاز</button>
-        <span id="pmUploadStatus" style="font-size:12px; color:var(--silver); margin-right:10px;"></span>
-        <div id="pmImagesPreview" style="display:flex;gap:12px;margin-top:15px;flex-wrap:wrap;"></div>
+        <div class="flex-wrap-row">
+          <button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('pmUploadInput').click()">📤 اختيار صور من الجهاز</button>
+          <span id="pmUploadStatus" style="font-size:12.5px;color:var(--silver);"></span>
+        </div>
+        <div id="pmImagesPreview" style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;"></div>
       </div>
     </div>
 
-    <div style="display:flex;gap:12px;margin-top:24px;">
-      <button class="btn-add-prod" style="flex:1;justify-content:center;padding:15px;font-size:17px;" onclick="saveProduct()">💾 حفظ المنتج في الكتالوج الآن</button>
-      <button class="btn-action" style="padding:15px 24px;" onclick="closeProductModal()">إلغاء</button>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+      <button type="button" class="btn-add-prod" style="flex:1 1 200px;justify-content:center;" onclick="saveProduct()">💾 حفظ المنتج والمخزون</button>
+      <button type="button" class="btn-action" onclick="closeProductModal()">إلغاء</button>
     </div>
   </div>
 </div>
 
-<!-- WAYBILL / RECEIPT MODAL WITH QR CODE FOR ADMIN ("ويطلع للعميل بوليصية باسم الشركة وفيها qr كود") -->
-<div class="modal-overlay" id="adminWaybillModal">
+<!-- WAYBILL / RECEIPT MODAL WITH QR CODE -->
+<div class="modal-overlay" id="adminWaybillModal" role="dialog" aria-modal="true" aria-label="بوليصة الشحن والمعاينة">
   <div class="waybill-modal">
     <div class="waybill-header">
       <div class="anwar-logo-top">
         <div class="anwar-logo-side en">
-          <div class="red-title" style="font-size:18px;">Al-Anwar</div>
-          <div class="sub-text" style="font-size:10px;">Trading and Distribution Company</div>
+          <div class="red-title" style="font-size:17px;">Al-Anwar</div>
+          <div class="sub-text" style="font-size:10px;">Trading & Distribution</div>
         </div>
-        <div class="anwar-emblem-wrap" style="width:48px;height:54px;">
-          <img src="images/logo_emblem_center_exact.png" alt="الشعار الرسمي" style="max-height:100%; width:auto;">
+        <div class="anwar-emblem-wrap" style="width:46px;height:52px;background:#fff;">
+          <img src="images/logo_emblem_center_exact.png" alt="الشعار الرسمي" width="46" height="52">
         </div>
         <div class="anwar-logo-side ar">
-          <div class="red-title" style="font-size:18px;">شركة الأنوار</div>
+          <div class="red-title" style="font-size:17px;">شركة الأنوار</div>
           <div class="sub-text" style="font-size:10px;">للتجارة و التوزيع</div>
         </div>
       </div>
@@ -1036,14 +758,15 @@ body.light-mode select option { background-color: #ffffff; color: #1a1a2e; }
       <div class="waybill-details-box">
         <div class="waybill-row"><span class="lbl">اسم العميل:</span><span class="val" id="awbName">---</span></div>
         <div class="waybill-row"><span class="lbl">رقم الهاتف / وتساب:</span><span class="val" id="awbPhone">---</span></div>
-        <div class="waybill-row"><span class="lbl">المحافظة / المنطقة:</span><span class="val" id="awbGov">---</span></div>
+        <div class="waybill-row"><span class="lbl">العنوان (رايحة فين):</span><span class="val" id="awbGov">---</span></div>
         <div class="waybill-row"><span class="lbl">المنتج المطلوب:</span><span class="val" id="awbProduct">---</span></div>
+        <div class="waybill-row"><span class="lbl">اللون المطلوب:</span><span class="val" id="awbColor">---</span></div>
         <div class="waybill-row"><span class="lbl">الأبعاد المقترحة:</span><span class="val" id="awbDims">---</span></div>
         <div class="waybill-row"><span class="lbl">ملاحظات العميل:</span><span class="val" id="awbNotes">لا يوجد</span></div>
       </div>
       <div class="waybill-qr-box">
         <div id="qrcodeAdmin"></div>
-        <span>امسح الرمز للتحقق من الطلب وبيانات العميل في نظام الأنوار</span>
+        <span>امسح الرمز للتحقق من الطلب في نظام الأنوار</span>
       </div>
     </div>
 
@@ -1053,21 +776,30 @@ body.light-mode select option { background-color: #ffffff; color: #1a1a2e; }
         <div class="waybill-total-price" id="awbPrice">0 ج.م</div>
       </div>
       <div class="waybill-actions">
-        <button class="btn-print" onclick="window.print()">🖨️ طباعة البوليصة مباشرة / حفظ PDF</button>
-        <button class="btn-close-modal" onclick="closeAdminWaybillModal()">إغلاق</button>
+        <button type="button" class="btn-print" onclick="window.print()">🖨️ طباعة / PDF</button>
+        <button type="button" class="btn-close-modal" onclick="closeAdminWaybillModal()">إغلاق</button>
       </div>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="firebase_admin.js"></script>
 <script>
-document.getElementById('sidebarToggleBtn').addEventListener('click', () => {
-  const sb = document.getElementById('adminSidebar');
-  sb.style.display = (sb.style.display === 'none' || sb.style.display === '') ? 'block' : 'none';
-});
+if (location.protocol !== 'file:') {
+  var fbMod = document.createElement('script');
+  fbMod.type = 'module';
+  fbMod.src = 'firebase_admin.js';
+  fbMod.onerror = function () {
+    var sp = document.getElementById('auth-loading-spinner');
+    var fm = document.getElementById('auth-form-container');
+    if (sp) sp.style.display = 'none';
+    if (fm) fm.style.display = 'block';
+  };
+  document.body.appendChild(fbMod);
+}
+</script>
+<script>
 
 // ── SYNCHRONIZED STORAGE KEYS ─────────────────────────────
 const STORAGE_KEY_PRODUCTS = 'alanwar_products_v2';
@@ -1116,40 +848,109 @@ const PRESET_GALLERIES = {
   ]
 };
 
+let heroSlidesList = [];
+
+function getDefaultProductsFallback() {
+  return [
+    {
+      id: 'prod_shower_1',
+      name_ar: 'كبينة شاور أكريلك فولدنج (Folding Acrylic)',
+      name_en: 'Folding Acrylic Shower Cabin',
+      category: 'shower',
+      description: 'كبائن شاور أكريلك فولدنج قابلة للطي الذكي، مثالية للحمامات والمساحات المدمجة مع إطار ألومنيوم معالج ضد الصدأ.',
+      base_price: 3800,
+      price_unit: 'قطعة',
+      show_price: true,
+      stock: 20,
+      colors: ['أبيض', 'أسود مط', 'فضي ألومنيوم', 'فاميه'],
+      dimensions: '90 × 90 × 190 سم',
+      badge: 'فولدنج طي ذكي',
+      features: ['أكريلك 4مم عالي المتانة', 'نظام فولدنج قابل للطي', 'قطاعات ألومنيوم مانعة للصدأ'],
+      images: PRESET_GALLERIES.shower.slice()
+    },
+    {
+      id: 'prod_shower_2',
+      name_ar: 'كبينة شاور بولسترين عصري مقاوم للكسر',
+      name_en: 'Polystyrene Shower Cabin',
+      category: 'shower',
+      description: 'كبائن شاور بولسترين بتصاميم زخرفية أنيقة ومقاومة فائقة للكسر والصدمات.',
+      base_price: 4200,
+      price_unit: 'قطعة',
+      show_price: true,
+      stock: 20,
+      colors: ['أبيض', 'أسود مط', 'فضي ألومنيوم', 'خشبي'],
+      dimensions: '100 × 100 × 190 سم',
+      badge: 'مقاوم للكسر',
+      features: ['ألواح بولسترين مزخرفة', 'تحمل للصدمات والحرارة', 'سهولة فائقة في التنظيف'],
+      images: PRESET_GALLERIES.shower.slice(0, 2)
+    },
+    {
+      id: 'prod_shower_3',
+      name_ar: 'كبينة شاور زجاج سيكوريت 10مم (مفصلي وجرار)',
+      name_en: 'Securit 10mm Glass Shower Cabin',
+      category: 'shower',
+      description: 'زجاج سيكوريت مقسى 10مم مع مقابض ومفصلات ستانلس ستيل 304 أصلي مقاوم للصدأ.',
+      base_price: 5400,
+      price_unit: 'قطعة',
+      show_price: true,
+      stock: 20,
+      colors: ['شفاف', 'فاميه', 'مصنفر ليزر', 'أسود مط'],
+      dimensions: '120 × 90 × 195 سم',
+      badge: 'فخامة ملكية',
+      features: ['زجاج 10مم سيكوريت مقسى', 'إكسسوار ستانلس ستيل 304', 'تفصيل على المقاس بالليزر'],
+      images: PRESET_GALLERIES.shower.slice(0, 3)
+    }
+  ];
+}
+
 function getStoredProducts() {
   const saved = localStorage.getItem(STORAGE_KEY_PRODUCTS);
-  return saved ? JSON.parse(saved) : [];
+  try { return saved ? JSON.parse(saved) : []; } catch (e) { return []; }
 }
 
 function getStoredOrders() {
   const saved = localStorage.getItem(STORAGE_KEY_ORDERS);
-  return saved ? JSON.parse(saved) : [];
+  try { return saved ? JSON.parse(saved) : []; } catch (e) { return []; }
 }
 
 function saveStoredProducts(prods) {
-  localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(prods));
+  try {
+    localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(prods));
+    return true;
+  } catch (e) {
+    showToast('❌ مساحة التخزين ممتلئة! احذف بعض الصور الكبيرة وحاول مرة أخرى');
+    return false;
+  }
 }
 
 function saveStoredOrders(orders) {
-  localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+  try {
+    localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+    return true;
+  } catch (e) {
+    showToast('❌ تعذر حفظ الطلب في المتصفح');
+    return false;
+  }
 }
 
-// ── SITE SETTINGS ─────────────────────────────────────────
+// ── SITE SETTINGS & SLIDER MANAGER ────────────────────────
 const STORAGE_KEY_SETTINGS = 'alanwar_settings_v2';
 function loadSiteSettings() {
   const saved = localStorage.getItem(STORAGE_KEY_SETTINGS);
   if (saved) {
     const s = JSON.parse(saved);
-    document.getElementById('setHeroBg1').value = s.heroBg1 || '';
-    document.getElementById('setHeroBg2').value = s.heroBg2 || '';
-    document.getElementById('setHeroBg3').value = s.heroBg3 || '';
-    document.getElementById('setHeroBg4').value = s.heroBg4 || '';
-    document.getElementById('setHeroBg5').value = s.heroBg5 || '';
-    document.getElementById('setHeroBg6').value = s.heroBg6 || '';
-    document.getElementById('setHeroBg7').value = s.heroBg7 || '';
-    document.getElementById('setHeroBg8').value = s.heroBg8 || '';
-    document.getElementById('setHeroBg9').value = s.heroBg9 || '';
-    document.getElementById('setHeroBg10').value = s.heroBg10 || '';
+    heroSlidesList = [];
+    if (Array.isArray(s.heroSlides) && s.heroSlides.length) {
+      heroSlidesList = s.heroSlides.filter(Boolean);
+    } else {
+      for (let i = 1; i <= 10; i++) {
+        if (s['heroBg' + i]) heroSlidesList.push(s['heroBg' + i]);
+      }
+    }
+    for (let i = 1; i <= 10; i++) {
+      const el = document.getElementById('setHeroBg' + i);
+      if (el) el.value = s['heroBg' + i] || '';
+    }
     document.getElementById('setHeroDesc').value = s.heroDesc || 'نقدم لك أحدث تصميمات كبائن الشاور وقطاعات الألومنيوم...';
     document.getElementById('setAboutTitle').value = s.aboutTitle || 'شركة الأنوار للتجارة والتوزيع (منذ 1998م)';
     document.getElementById('setAboutDesc').value = s.aboutDesc || 'تم تاسيس شركة الانوار سنة 1998م\nنحن متخصصون في جميع انواع السيكوريت و جميع قطاعات كبائن الشاور والالمومنيوم وشيش حصير(شطر) وجميع قطاعات UPVC وسيلك البلساي ومتخصصون في صناعات وتركيبات قطاعات الالوميل.\nكما ان شركة الانوار تعطي ضمان علي جميع المنتجات الخاصة بها بشهادة ضمان من الشركة.\nخدمة ما بعد البيع والتركيب والتسليم.\nكما ان شركة الانوار تتيح التعاقد مع الشركات الكبري.\nويكون معرض شركة الانوار داخل محافظة القاهرة بمنطقة زهراء المعادي.';
@@ -1162,13 +963,13 @@ function loadSiteSettings() {
     document.getElementById('setCatAccordion').value = s.catAccordion || 'الأبواب الأكورديون';
     document.getElementById('setCatMontal').value = s.catMontal || 'مومنتال كلاسيك';
     document.getElementById('setMapAddress').value = s.mapAddress || 'زهراء المعادي، القاهرة';
-    
+
     document.getElementById('setComplaintPhone').value = s.complaintPhone || '01121740271';
     document.getElementById('setSocialFb').value = s.socialFb || '#';
     document.getElementById('setSocialInsta').value = s.socialInsta || '#';
     document.getElementById('setSocialTiktok').value = s.socialTiktok || '#';
     document.getElementById('setSocialWa').value = s.socialWa || '201121740271';
-    
+
     document.getElementById('setPrcShower').value = s.prcShower || '4500';
     document.getElementById('setPrcShutter').value = s.prcShutter || '1800';
     document.getElementById('setPrcAluminum').value = s.prcAluminum || '1500';
@@ -1177,6 +978,97 @@ function loadSiteSettings() {
     document.getElementById('setPrcFacades').value = s.prcFacades || '1400';
     document.getElementById('setPrcMontal').value = s.prcMontal || '1450';
     document.getElementById('setPrcAccordion').value = s.prcAccordion || '1800';
+  }
+  renderSliderManager();
+}
+window.loadSiteSettings = loadSiteSettings;
+
+function renderSliderManager() {
+  const grid = document.getElementById('heroSlidesAdminGrid');
+  if (!grid) return;
+  if (!heroSlidesList.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--silver);border:1px dashed rgba(255,255,255,0.2);border-radius:14px;">لم تضف صور مخصصة بعد (تظهر الصور الافتراضية في الرئيسية). اضغط «اختيار صور» لإضافة صورك فوراً.</div>';
+    return;
+  }
+  grid.innerHTML = heroSlidesList.map((url, idx) => `
+    <div class="hero-slide-card">
+      <img src="${url}" alt="صورة عرض ${idx + 1}" loading="lazy">
+      <div class="hero-slide-card-foot">
+        <span style="font-size:13px;font-weight:800;color:var(--gold);">شريحة #${idx + 1}</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-action" aria-label="تقديم الصورة" onclick="moveHeroSlide(${idx}, -1)">↑</button>
+          <button type="button" class="btn-action" aria-label="تأخير الصورة" onclick="moveHeroSlide(${idx}, 1)">↓</button>
+          <button type="button" class="btn-action" aria-label="حذف الصورة" style="background:rgba(239,68,68,0.18);color:#fca5a5;" onclick="deleteHeroSlide(${idx})">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function handleSliderMultiUpload(input) {
+  if (!input.files || !input.files.length) return;
+  const st = document.getElementById('sliderUploadStatus');
+  st.textContent = `⏳ جاري ضغط ${input.files.length} صورة...`;
+  let added = 0;
+  for (let i = 0; i < input.files.length; i++) {
+    const f = input.files[i];
+    if (!f.type.startsWith('image/')) continue;
+    try {
+      const b64 = await compressImageToBase64(f, 1200, 0.72);
+      heroSlidesList.push(b64);
+      added++;
+    } catch (e) {}
+  }
+  input.value = '';
+  st.textContent = added ? `✅ تمت إضافة ${added} صورة` : '❌ لم يتم قبول أي صورة';
+  renderSliderManager();
+  saveSliderManager();
+}
+
+function addSliderUrl() {
+  const inp = document.getElementById('sliderUrlInput');
+  const url = inp.value.trim();
+  if (!url) return showToast('⚠️ اكتب رابط الصورة أولاً');
+  heroSlidesList.push(url);
+  inp.value = '';
+  renderSliderManager();
+  saveSliderManager();
+}
+
+function moveHeroSlide(idx, dir) {
+  const target = idx + dir;
+  if (target < 0 || target >= heroSlidesList.length) return;
+  const tmp = heroSlidesList[idx];
+  heroSlidesList[idx] = heroSlidesList[target];
+  heroSlidesList[target] = tmp;
+  renderSliderManager();
+  saveSliderManager();
+}
+
+function deleteHeroSlide(idx) {
+  heroSlidesList.splice(idx, 1);
+  renderSliderManager();
+  saveSliderManager();
+}
+
+function syncSettingsBgFieldsFromList() {
+  for (let i = 1; i <= 10; i++) {
+    const el = document.getElementById('setHeroBg' + i);
+    if (el) el.value = heroSlidesList[i - 1] || '';
+  }
+}
+
+function saveSliderManager() {
+  syncSettingsBgFieldsFromList();
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}'); } catch (e) {}
+  s.heroSlides = heroSlidesList.slice();
+  for (let i = 1; i <= 10; i++) s['heroBg' + i] = heroSlidesList[i - 1] || '';
+  try {
+    localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(s));
+    showToast('✅ تم حفظ الصور المتحركة وستظهر فوراً في الصفحة الرئيسية');
+  } catch (e) {
+    showToast('❌ المساحة امتلأت! احذف صورة أو قلل العدد');
   }
 }
 
@@ -1187,8 +1079,15 @@ function saveSiteSettings() {
     if (match) mapVal = match[1];
   } else if (mapVal.startsWith('http') && !mapVal.includes('embed') && !mapVal.includes('output=')) {
     alert("عفواً! الروابط العادية المنسوخة (مثل maps.app.goo.gl) لا تظهر في الموقع.\n\nالطريقة الصحيحة:\n1. من جوجل ماب اختر 'مشاركة' (Share).\n2. اختر 'تضمين خريطة' (Embed a map).\n3. اضغط على 'نسخ محتوى HTML' والصقه هنا.\n\nأو بكل بساطة: اكتب اسم المنطقة فقط ككلمات وسيقوم النظام ببرمجتها تلقائياً.");
-    return; // Do not save
+    return;
   }
+
+  const manualSlides = [];
+  for (let i = 1; i <= 10; i++) {
+    const v = document.getElementById('setHeroBg' + i).value.trim();
+    if (v) manualSlides.push(v);
+  }
+  if (manualSlides.length) heroSlidesList = manualSlides;
 
   const s = {
     heroBg1: document.getElementById('setHeroBg1').value,
@@ -1201,6 +1100,7 @@ function saveSiteSettings() {
     heroBg8: document.getElementById('setHeroBg8').value,
     heroBg9: document.getElementById('setHeroBg9').value,
     heroBg10: document.getElementById('setHeroBg10').value,
+    heroSlides: heroSlidesList.slice(),
     heroDesc: document.getElementById('setHeroDesc').value,
     aboutTitle: document.getElementById('setAboutTitle').value,
     aboutDesc: document.getElementById('setAboutDesc').value,
@@ -1227,8 +1127,13 @@ function saveSiteSettings() {
     prcMontal: document.getElementById('setPrcMontal').value,
     prcAccordion: document.getElementById('setPrcAccordion').value
   };
-  localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(s));
-  showToast('✅ تم حفظ إعدادات الموقع. ستظهر التعديلات فوراً للعملاء.');
+  try {
+    localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(s));
+    renderSliderManager();
+    showToast('✅ تم حفظ إعدادات الموقع. ستظهر التعديلات فوراً للعملاء.');
+  } catch (e) {
+    showToast('❌ المساحة امتلأت! قلل حجم أو عدد الصور');
+  }
 }
 
 // ── STATE ─────────────────────────────────────────────────
@@ -1246,15 +1151,20 @@ function loadDashboardData() {
   allProducts = getStoredProducts();
   allOrders = getStoredOrders();
 
-  // If no products in storage yet, trigger default ones from index.html scheme
   if (!allProducts.length) {
-    setPresetImages('shower'); 
+    allProducts = getDefaultProductsFallback();
+    saveStoredProducts(allProducts);
   }
 
+  window.allProducts = allProducts;
+  window.allOrders = allOrders;
   updateKPIs();
   renderOrdersTable();
   renderProductsGrid();
+  renderInventoryTable();
+  renderDispatchTable();
 }
+window.loadDashboardData = loadDashboardData;
 
 function updateKPIs() {
   document.getElementById('kpiOrdersCount').textContent = allOrders.length;
@@ -1262,7 +1172,9 @@ function updateKPIs() {
   document.getElementById('kpiNewOrders').textContent = newCount;
   document.getElementById('kpiProductsCount').textContent = allProducts.length;
 
-  const totalRev = allOrders.reduce((acc, o) => acc + (Number(o.estimated_price) || 0), 0);
+  const totalRev = allOrders
+    .filter(o => o.status !== 'cancelled')
+    .reduce((acc, o) => acc + (Number(o.estimated_price) || 0), 0);
   document.getElementById('kpiTotalRevenue').textContent = totalRev.toLocaleString() + ' ج.م';
 }
 
@@ -1270,17 +1182,18 @@ function updateKPIs() {
 function switchTab(tabId) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  
-  const activeBtn = document.querySelector(`button[onclick*="'${tabId}'"]`);
-  if(activeBtn) activeBtn.classList.add('active');
-  
+
+  const sidebarTabId = (tabId === 'logs' || tabId === 'admins') ? 'settings' : tabId;
+  const activeBtn = document.querySelector(`.tab-btn[onclick*="switchTab('${sidebarTabId}')"]`);
+  if (activeBtn) activeBtn.classList.add('active');
+
   const activePanel = document.getElementById(`tab_${tabId}`);
-  if(activePanel) activePanel.classList.add('active');
+  if (activePanel) activePanel.classList.add('active');
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// ── RENDER ORDERS & WAYBILLS TABLE ("يسمع ف موقع الادمن ويطلع بوليصية باسم الشركة")
+// ── RENDER ORDERS & WAYBILLS TABLE ────────────────────────
 function renderOrdersTable() {
   const tbody = document.getElementById('ordersTableBody');
   if (!allOrders.length) {
@@ -1289,59 +1202,90 @@ function renderOrdersTable() {
   }
 
   tbody.innerHTML = allOrders.map((o, idx) => {
-    const statusMap = {
-      new: { label: '🆕 طلب جديد', class: 'status-new' },
-      contacted: { label: '📞 تم التواصل والمعاينة', class: 'status-contacted' },
-      in_production: { label: '⚙️ قيد التصنيع في المصنع', class: 'status-production' },
-      delivered: { label: '✅ تم التسليم والتركيب', class: 'status-delivered' },
-      cancelled: { label: '❌ ملغي', class: 'status-cancelled' }
-    };
-    const st = statusMap[o.status] || statusMap.new;
-    const dims = (o.width_cm && o.height_cm) ? `${o.width_cm} × ${o.height_cm} سم` + (o.length_cm ? ` (طول: ${o.length_cm})` : '') : 'مقاس المعاينة';
+    const dims = (o.width_cm && o.height_cm)
+      ? `${o.width_cm}${o.length_cm ? '×' + o.length_cm : ''}×${o.height_cm} سم`
+      : (o.width_cm || 'مقاس المعاينة');
+    const dest = o.full_address || o.governorate || 'غير محدد';
+    const qtyTxt = o.quantity ? `الكمية: ${o.quantity}` : 'الكمية: 1';
+    const colorTxt = o.color ? `اللون: ${o.color}` : 'اللون: حسب المعاينة';
 
     return `
     <tr>
-      <td style="font-weight:900;color:var(--gold);font-family:'Inter',sans-serif;">${o.order_number || ('ANW-' + (idx+100))}</td>
+      <td style="font-weight:900;color:var(--gold);font-family:'Inter',sans-serif;">${o.order_number || ('ANW-' + (idx + 100))}</td>
       <td>
-        <div style="font-weight:800;color:var(--white);">${o.customer_name}</div>
-        <div style="font-size:12px;color:var(--silver);font-family:'Inter',sans-serif;">${o.customer_phone}</div>
+        <div style="font-weight:800;">${o.customer_name}</div>
+        <div style="font-size:13px;color:var(--silver);font-family:'Inter',sans-serif;direction:ltr;text-align:start;">${o.customer_phone}</div>
       </td>
-      <td>${o.governorate || 'القاهرة'}</td>
       <td>
-        <div style="font-weight:800;color:var(--white);">${o.product_name}</div>
-        <div style="font-size:12px;color:var(--silver);">${dims}</div>
+        <div style="font-weight:700;">${o.governorate || '—'}</div>
+        <div style="font-size:13px;color:var(--silver);">${dest}</div>
+      </td>
+      <td>
+        <div style="font-weight:800;">${o.product_name}</div>
+        <div style="font-size:13px;color:var(--silver);">${colorTxt} | ${dims} | ${qtyTxt}</div>
       </td>
       <td style="font-weight:900;color:var(--gold);">${o.estimated_price ? Number(o.estimated_price).toLocaleString() + ' ج.م' : 'تحدد بالمعاينة'}</td>
-      <td style="font-size:12px;color:var(--silver);">${o.created_at_ar || 'اليوم'}</td>
+      <td style="font-size:13px;color:var(--silver);">${o.created_at_ar || 'اليوم'}</td>
       <td>
-        <select onchange="changeOrderStatus(${idx}, this.value)" style="background:var(--navy-dark);color:var(--white);border:1px solid var(--silver);padding:5px 8px;border-radius:6px;font-size:12px;font-weight:700;">
-          <option value="new" ${o.status==='new'?'selected':''}>🆕 طلب جديد</option>
-          <option value="contacted" ${o.status==='contacted'?'selected':''}>📞 تم التواصل</option>
-          <option value="in_production" ${o.status==='in_production'?'selected':''}>⚙️ قيد التصنيع</option>
-          <option value="delivered" ${o.status==='delivered'?'selected':''}>✅ تم التركيب</option>
-          <option value="cancelled" ${o.status==='cancelled'?'selected':''}>❌ ملغي</option>
+        <select onchange="changeOrderStatus(${idx}, this.value)" aria-label="حالة الطلب" style="background:var(--navy-dark);color:#fff;border:1px solid var(--silver);padding:6px 10px;border-radius:8px;font-size:14px;font-weight:700;">
+          <option value="new" ${o.status === 'new' ? 'selected' : ''}>🆕 طلب جديد</option>
+          <option value="contacted" ${o.status === 'contacted' ? 'selected' : ''}>📞 تم التواصل</option>
+          <option value="in_production" ${o.status === 'in_production' ? 'selected' : ''}>⚙️ قيد التصنيع</option>
+          <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>✅ تم التركيب</option>
+          <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>❌ ملغي</option>
         </select>
       </td>
       <td>
         <div class="order-actions">
-          <button class="btn-action btn-waybill-qr" onclick="openAdminWaybillModal(${idx})">📄 بوليصة الشحن (QR)</button>
-          <button class="btn-action btn-wa" onclick="openWaChat('${o.customer_phone}', '${o.customer_name}', '${o.order_number}', '${o.product_name}')">💬 وتساب</button>
-          <button class="btn-action" style="background:rgba(239,68,68,0.15);color:#EF4444;" onclick="deleteOrder(${idx})">🗑️</button>
+          <button type="button" class="btn-action btn-waybill-qr" onclick="openAdminWaybillModal(${idx})">📄 بوليصة (QR)</button>
+          <button type="button" class="btn-action btn-wa" onclick="openWaChat('${o.customer_phone}', '${o.customer_name}', '${o.order_number}', '${o.product_name}')">💬 وتساب</button>
+          <button type="button" class="btn-action" aria-label="حذف الطلب" style="background:rgba(239,68,68,0.18);color:#fca5a5;" onclick="deleteOrder(${idx})">🗑️</button>
         </div>
       </td>
     </tr>`;
   }).join('');
 }
 
+function adjustProductStockByOrder(o, delta) {
+  if (!o) return true;
+  const qty = Number(o.stock_deducted || o.quantity || 1);
+  let target = o.product_id
+    ? allProducts.find(p => p.id === o.product_id)
+    : allProducts.find(p => p.name_ar === o.product_name);
+  if (target && target.stock !== undefined && target.stock !== null && target.stock !== '') {
+    const cur = Number(target.stock);
+    if (delta < 0 && cur < qty) {
+      showToast(`❌ المخزون الحالي من "${target.name_ar}" (${cur}) لا يكفي لإعادة تفعيل الطلب`);
+      return false;
+    }
+    target.stock = Math.max(0, cur + (delta * qty));
+    saveStoredProducts(allProducts);
+  }
+  return true;
+}
+
 function changeOrderStatus(idx, newStatus) {
-  allOrders[idx].status = newStatus;
+  const o = allOrders[idx];
+  if (!o) return;
+  const prev = o.status;
+  if (prev !== 'cancelled' && newStatus === 'cancelled') {
+    adjustProductStockByOrder(o, +1);
+  } else if (prev === 'cancelled' && newStatus !== 'cancelled') {
+    if (!adjustProductStockByOrder(o, -1)) { renderOrdersTable(); return; }
+  }
+  o.status = newStatus;
   saveStoredOrders(allOrders);
   updateKPIs();
-  showToast('✅ تم تحديث حالة الطلب بنجاح');
+  renderInventoryTable();
+  renderDispatchTable();
+  renderProductsGrid();
+  showToast('✅ تم تحديث حالة الطلب وتحديث المخزون');
 }
 
 function deleteOrder(idx) {
   if (confirm('هل أنت متأكد من حذف هذا الطلب من السجل؟')) {
+    const o = allOrders[idx];
+    if (o && o.status !== 'cancelled') adjustProductStockByOrder(o, +1);
     allOrders.splice(idx, 1);
     saveStoredOrders(allOrders);
     loadDashboardData();
@@ -1350,13 +1294,14 @@ function deleteOrder(idx) {
 }
 
 function openWaChat(phone, name, orderRef, prod) {
-  let cleanPhone = phone.replace(/\D/g, '');
+  let firstPhone = String(phone || '').split('|')[0];
+  let cleanPhone = firstPhone.replace(/\D/g, '');
   if (cleanPhone.startsWith('01')) cleanPhone = '2' + cleanPhone;
   const text = encodeURIComponent(`مرحباً أستاذ/ة ${name}، نتواصل معكم من شركة الأنوار للألومنيوم والزجاج بخصوص طلب المعاينة رقم (${orderRef}) لمنتج (${prod}). متى يكون الوقت المفضل لمعاينة المقاسات؟`);
   window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank');
 }
 
-// ── ADMIN WAYBILL MODAL WITH QR CODE ("يطلع للعميل بوليصية باسم الشركة وفيها qr كود")
+// ── ADMIN WAYBILL MODAL WITH QR CODE ──────────────────────
 function openAdminWaybillModal(idx) {
   const o = allOrders[idx];
   if (!o) return;
@@ -1365,37 +1310,65 @@ function openAdminWaybillModal(idx) {
   document.getElementById('awbDate').textContent = 'تاريخ الإصدار: ' + (o.created_at_ar || 'اليوم');
   document.getElementById('awbName').textContent = o.customer_name;
   document.getElementById('awbPhone').textContent = o.customer_phone;
-  document.getElementById('awbGov').textContent = o.governorate || 'القاهرة';
-  document.getElementById('awbProduct').textContent = o.product_name;
-  document.getElementById('awbDims').textContent = (o.width_cm && o.height_cm) ? `${o.width_cm} × ${o.height_cm} سم` + (o.length_cm ? ` (طول: ${o.length_cm})` : '') : 'تُحدد بالمعاينة الليزر';
+  document.getElementById('awbGov').textContent = o.full_address || o.governorate || 'القاهرة';
+  document.getElementById('awbProduct').textContent = o.product_name + (o.quantity ? ` (الكمية: ${o.quantity})` : '');
+  const awbColor = document.getElementById('awbColor');
+  if (awbColor) awbColor.textContent = o.color || 'حسب المعاينة';
+  document.getElementById('awbDims').textContent = (o.width_cm && o.height_cm)
+    ? `${o.width_cm}${o.length_cm ? ' × ' + o.length_cm : ''} × ${o.height_cm} سم`
+    : (o.width_cm || 'تُحدد بالمعاينة الليزر');
   document.getElementById('awbNotes').textContent = o.notes || 'لا يوجد';
   document.getElementById('awbPrice').textContent = o.estimated_price ? `${Number(o.estimated_price).toLocaleString()} ج.م` : 'تُحدد بعد المعاينة';
 
-  // Generate QR code encoding all details
   const qrDiv = document.getElementById('qrcodeAdmin');
   qrDiv.innerHTML = '';
-  const qrData = `بوليصة الأنوار للألومنيوم والزجاج\nرقم البوليصة: ${o.order_number}\nالعميل: ${o.customer_name}\nالتليفون: ${o.customer_phone}\nالمنتج: ${o.product_name}\nالسعر المقدر: ${o.estimated_price ? o.estimated_price + ' ج.م' : 'بعد المعاينة'}\nالتاريخ: ${o.created_at_ar || 'اليوم'}`;
-  
-  new QRCode(qrDiv, {
-    text: qrData,
-    width: 150,
-    height: 150,
-    colorDark: "#0D1F3C",
-    colorLight: "#FFFFFF",
-    correctLevel: QRCode.CorrectLevel.M
-  });
+  if (typeof QRCode !== 'undefined') {
+    const shortQrData = [
+      'AL-ANWAR',
+      o.order_number,
+      o.customer_name || '-',
+      o.customer_phone || '-',
+      o.governorate || '-',
+      `${o.product_name || '-'} (${o.color || '-'}) x${o.quantity || 1}`,
+      o.estimated_price ? (o.estimated_price + ' EGP') : 'Preview',
+      o.created_at_ar || ''
+    ].join('\n');
+    try {
+      new QRCode(qrDiv, {
+        text: shortQrData, width: 150, height: 150, colorDark: "#0D1F3C", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.L
+      });
+    } catch (qrErr) {
+      qrDiv.innerHTML = '';
+      new QRCode(qrDiv, {
+        text: `${o.order_number} | ${o.customer_phone || ''} | ${o.estimated_price || 0}`,
+        width: 150, height: 150, colorDark: "#0D1F3C", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.L
+      });
+    }
+  }
 
   document.getElementById('adminWaybillModal').classList.add('open');
 }
 
 function closeAdminWaybillModal() { document.getElementById('adminWaybillModal').classList.remove('open'); }
 
+function setAdminProdView(mode) {
+  const g = document.getElementById('productsAdminGrid');
+  const v = document.getElementById('admViewVert');
+  const h = document.getElementById('admViewHoriz');
+  if (!g) return;
+  const isHoriz = mode === 'horizontal';
+  g.classList.toggle('is-horiz', isHoriz);
+  if (v) v.classList.toggle('active', !isHoriz);
+  if (h) h.classList.toggle('active', isHoriz);
+}
+window.setAdminProdView = setAdminProdView;
+
 // ── RENDER PRODUCTS GRID IN ADMIN ─────────────────────────
 let currentAdminGridFilter = 'all';
 function filterAdminGrid(cat, btnElement) {
   currentAdminGridFilter = cat;
-  if(btnElement) {
-    document.querySelectorAll('.admin-cat-filters .btn-action').forEach(b => b.classList.remove('active'));
+  if (btnElement) {
+    document.querySelectorAll('#tab_products .admin-cat-filters .btn-action').forEach(b => b.classList.remove('active'));
     btnElement.classList.add('active');
   }
   renderProductsGrid();
@@ -1404,67 +1377,74 @@ function filterAdminGrid(cat, btnElement) {
 function renderProductsGrid() {
   const grid = document.getElementById('productsAdminGrid');
   let prodsToShow = currentAdminGridFilter === 'all' ? allProducts : allProducts.filter(p => p.category === currentAdminGridFilter);
-  
+
   if (!prodsToShow.length) {
     grid.innerHTML = '<div style="text-align:center;color:var(--silver);padding:40px;grid-column:1/-1;">لا توجد منتجات مضافة في هذا القسم. اضغط على (+ إضافة منتج وعرض صور جديد) للبدء.</div>';
     return;
   }
 
   const catNames = {
-    shower: '🚿 كبائن شاور',
-    shutter: '🪟 شيش حصير شطر',
-    aluminum: '🏢 ألومنيوم وقطاعات',
-    upvc: '⬜ قطاعات UPVC',
-    plisse: '🕸️ سلك بليسيه',
-    facades: '🏙️ واجهات وهاندريل',
-    accordion: '🚪 أبواب أكورديون',
-    montal: 'مومنتال كلاسيك'
+    shower: '🚿 كبائن شاور', shutter: '🪟 شيش حصير شطر', aluminum: '🏢 ألومنيوم وقطاعات',
+    upvc: '⬜ قطاعات UPVC', plisse: '🕸️ سلك بليسيه', facades: '🏙️ واجهات وهاندريل',
+    accordion: '🚪 أبواب أكورديون', montal: 'مومنتال كلاسيك'
   };
 
   grid.innerHTML = prodsToShow.map((p) => {
     const originalIdx = allProducts.indexOf(p);
-    const imgs = Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images||'[]') : []);
+    const imgs = Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images || '[]') : []);
     const thumb = imgs.length ? imgs[0] : 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=80';
+    const hasStock = p.stock !== undefined && p.stock !== null && p.stock !== '';
+    const stockTag = hasStock ? `<span style="font-size:12px;background:${Number(p.stock) > 0 ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'};color:${Number(p.stock) > 0 ? '#34D399' : '#fca5a5'};padding:3px 10px;border-radius:12px;font-weight:800;">📦 المخزون: ${p.stock}</span>` : '';
+    const showPrice = p.category === 'shower' || p.show_price === true;
 
     return `
     <div class="prod-admin-card">
       <div class="prod-admin-img">
-        <img src="${thumb}" alt="${p.name_ar}">
+        <img src="${thumb}" alt="${p.name_ar}" width="400" height="300" loading="lazy">
         <span class="prod-img-count">📷 ${imgs.length} صور في السلايدر</span>
       </div>
       <div class="prod-admin-body">
         <div>
-          <span style="font-size:11px;background:rgba(201,168,76,0.2);color:var(--gold);padding:3px 10px;border-radius:12px;font-weight:800;">${catNames[p.category]||'عام'}</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span style="font-size:12px;background:rgba(201,168,76,0.2);color:var(--gold);padding:3px 10px;border-radius:12px;font-weight:800;">${catNames[p.category] || 'عام'}</span>
+            ${stockTag}
+          </div>
           <h4 style="margin-top:8px;">${p.name_ar}</h4>
           <p>${p.description || 'بدون وصف إضافي'}</p>
+          ${(p.dimensions || (Array.isArray(p.colors) && p.colors.length)) ? `<p style="font-size:12.5px;color:var(--gold-light);">${p.dimensions ? '📐 ' + p.dimensions : ''} ${Array.isArray(p.colors) && p.colors.length ? ' | 🎨 ' + p.colors.join('، ') : ''}</p>` : ''}
         </div>
         <div class="prod-admin-footer">
-          <div class="prod-price" style="${p.category === 'shower' ? '' : 'display:none;'}">${Number(p.base_price).toLocaleString()} <span style="font-size:12px;color:var(--silver);">ج.م / ${p.price_unit}</span></div>
-          <div style="display:flex;gap:6px; ${p.category !== 'shower' ? 'width:100%; justify-content:flex-end;' : ''}">
-            <button class="btn-action" onclick="editProduct(${originalIdx})">✏️ تعديل</button>
-            <button class="btn-action" style="background:rgba(239,68,68,0.15);color:#EF4444;" onclick="deleteProduct(${originalIdx})">🗑️</button>
+          <div class="prod-price" style="${showPrice ? '' : 'display:none;'}">${Number(p.base_price).toLocaleString()} <span style="font-size:12px;color:var(--silver);">ج.م / ${p.price_unit}</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px; ${!showPrice ? 'width:100%; justify-content:flex-end;' : ''}">
+            <button type="button" class="btn-action" onclick="editProduct(${originalIdx})">✏️ تعديل</button>
+            <button type="button" class="btn-action" aria-label="حذف المنتج" style="background:rgba(239,68,68,0.18);color:#fca5a5;" onclick="deleteProduct(${originalIdx})">🗑️</button>
           </div>
         </div>
       </div>
     </div>`;
   }).join('');
 }
+window.renderProductsGrid = renderProductsGrid;
 
 // ── ADD / EDIT PRODUCT MODAL & GALLERY ────────────────────
-function openAddProductModal() {
-  document.getElementById('pmTitle').textContent = 'إضافة منتج وعرض صور جديد';
+function openAddProductModal(defaultCat) {
+  document.getElementById('pmTitle').textContent = 'إضافة منتج / نوع كابينة جديد';
   document.getElementById('pmId').value = '';
   document.getElementById('pmNameAr').value = '';
   document.getElementById('pmNameEn').value = '';
-  document.getElementById('pmCat').value = 'shower';
+  document.getElementById('pmCat').value = defaultCat || 'shower';
   document.getElementById('pmBadge').value = '';
-  document.getElementById('pmPrice').value = '1500';
-  document.getElementById('pmUnit').value = 'م²';
+  document.getElementById('pmPrice').value = '4500';
+  document.getElementById('pmUnit').value = (defaultCat || 'shower') === 'shower' ? 'قطعة' : 'م²';
+  document.getElementById('pmStock').value = '20';
+  document.getElementById('pmDims').value = '90 × 90 × 190 سم';
+  document.getElementById('pmColors').value = 'أبيض ، أسود مط ، فضي ألومنيوم ، فاميه ، شفاف';
+  document.getElementById('pmShowPrice').checked = true;
   document.getElementById('pmDesc').value = '';
   document.getElementById('pmFeats').value = 'زجاج سيكوريت 10مم ، إكسسوار ستانلس 304 عالي المتانة ، مانع تسريب مياه';
   document.getElementById('pmImages').value = '';
   document.getElementById('pmImagesPreview').innerHTML = '';
-  document.getElementById('pmPriceBox').style.display = 'flex';
+  document.getElementById('pmPriceBox').style.display = 'grid';
   document.getElementById('productModal').classList.add('open');
 }
 
@@ -1483,9 +1463,9 @@ async function handleHeroBgUpload(input, index) {
       statusEl.textContent = '❌ يرجى اختيار ملف صورة صحيح';
       return;
     }
-    const base64 = await compressImageToBase64(file);
+    const base64 = await compressImageToBase64(file, 1200, 0.74);
     document.getElementById('setHeroBg' + index).value = base64;
-    statusEl.textContent = '✅ تم إرفاق الصورة بنجاح (مضغوطة محلياً)';
+    statusEl.textContent = '✅ تم إرفاق الصورة بنجاح (اضغط حفظ)';
   } catch (e) {
     console.error(e);
     statusEl.textContent = '❌ حدث خطأ أثناء ضغط الصورة';
@@ -1496,30 +1476,25 @@ async function handleLocalImageUpload(input, targetTextAreaId) {
   if (!input.files || !input.files.length) return;
   const statusEl = document.getElementById('pmUploadStatus');
   const targetArea = document.getElementById(targetTextAreaId);
-  
   statusEl.textContent = `جاري رفع وضغط ${input.files.length} صورة...`;
-  
+
   let currentVal = targetArea.value.trim();
   let addedCount = 0;
 
   for (let i = 0; i < input.files.length; i++) {
     const file = input.files[i];
     if (!file.type.startsWith('image/')) continue;
-    
     try {
-      const base64 = await compressImageToBase64(file);
+      const base64 = await compressImageToBase64(file, 900, 0.74);
       currentVal += (currentVal ? '\n' : '') + base64;
       addedCount++;
-    } catch (e) {
-      console.error('Error compressing image:', e);
-    }
+    } catch (e) { console.error('Error compressing image:', e); }
   }
-  
+
   targetArea.value = currentVal;
   statusEl.textContent = `✅ تم رفع وإضافة ${addedCount} صورة بنجاح`;
-  input.value = ''; // reset
-  
-  renderImagePreviews(); // Render the newly added thumbnails
+  input.value = '';
+  renderImagePreviews();
   setTimeout(() => { statusEl.textContent = ''; }, 4000);
 }
 
@@ -1528,52 +1503,34 @@ function renderImagePreviews() {
   const textarea = document.getElementById('pmImages');
   container.innerHTML = '';
   const lines = textarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  
+
   lines.forEach((imgUrl, index) => {
     const wrapper = document.createElement('div');
-    wrapper.style.position = 'relative';
-    wrapper.style.width = '80px';
-    wrapper.style.height = '80px';
-    wrapper.style.borderRadius = '8px';
-    wrapper.style.overflow = 'hidden';
-    wrapper.style.border = '2px solid rgba(255,255,255,0.1)';
-    
+    wrapper.style.cssText = 'position:relative;width:88px;height:88px;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,0.16);';
+
     const img = document.createElement('img');
-    img.src = imgUrl;
-    img.style.width = '100%';
-    img.style.height = '100%';
-    img.style.objectFit = 'cover';
-    
+    img.src = imgUrl; img.alt = 'معاينة صورة ' + (index + 1);
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+
     const delBtn = document.createElement('button');
-    delBtn.innerHTML = '🗑️';
-    delBtn.style.position = 'absolute';
-    delBtn.style.top = '2px';
-    delBtn.style.right = '2px';
-    delBtn.style.background = 'rgba(0,0,0,0.7)';
-    delBtn.style.color = '#fff';
-    delBtn.style.border = 'none';
-    delBtn.style.borderRadius = '50%';
-    delBtn.style.width = '24px';
-    delBtn.style.height = '24px';
-    delBtn.style.fontSize = '12px';
-    delBtn.style.cursor = 'pointer';
-    delBtn.style.display = 'flex';
-    delBtn.style.alignItems = 'center';
-    delBtn.style.justifyContent = 'center';
-    
+    delBtn.type = 'button'; delBtn.innerHTML = '🗑️';
+    delBtn.setAttribute('aria-label', 'حذف الصورة');
+    delBtn.style.cssText = 'position:absolute;top:2px;inset-inline-end:2px;background:rgba(0,0,0,0.75);color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;';
     delBtn.onclick = () => {
       lines.splice(index, 1);
       textarea.value = lines.join('\n');
       renderImagePreviews();
     };
-    
+
     wrapper.appendChild(img);
     wrapper.appendChild(delBtn);
     container.appendChild(wrapper);
   });
 }
 
-function compressImageToBase64(file) {
+function compressImageToBase64(file, maxSize, quality) {
+  const MAX_DIM = maxSize || 900;
+  const Q = quality || 0.74;
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -1582,25 +1539,15 @@ function compressImageToBase64(file) {
       img.src = event.target.result;
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 1000;
-        const MAX_HEIGHT = 1000;
-        let width = img.width;
-        let height = img.height;
-
+        let width = img.width, height = img.height;
         if (width > height) {
-          if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+          if (width > MAX_DIM) { height = Math.round(height * MAX_DIM / width); width = MAX_DIM; }
         } else {
-          if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
+          if (height > MAX_DIM) { width = Math.round(width * MAX_DIM / height); height = MAX_DIM; }
         }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-        
-        // compress to WebP or JPEG 80%
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-        resolve(dataUrl);
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', Q));
       };
       img.onerror = error => reject(error);
     };
@@ -1615,19 +1562,23 @@ function editProduct(idx) {
   document.getElementById('pmId').value = p.id;
   document.getElementById('pmNameAr').value = p.name_ar || '';
   document.getElementById('pmNameEn').value = p.name_en || '';
-  document.getElementById('pmCat').value = p.category || 'montal';
+  document.getElementById('pmCat').value = p.category || 'shower';
   document.getElementById('pmBadge').value = p.badge || '';
   document.getElementById('pmPrice').value = p.base_price || 1000;
-  document.getElementById('pmUnit').value = p.price_unit || 'م²';
-  document.getElementById('pmPriceBox').style.display = (p.category === 'shower') ? 'flex' : 'none';
+  document.getElementById('pmUnit').value = p.price_unit || 'قطعة';
+  document.getElementById('pmStock').value = (p.stock !== undefined && p.stock !== null) ? p.stock : '';
+  document.getElementById('pmDims').value = p.dimensions || '';
+  document.getElementById('pmColors').value = Array.isArray(p.colors) ? p.colors.join(' ، ') : (p.colors || '');
+  document.getElementById('pmShowPrice').checked = p.category === 'shower' || p.show_price === true;
+  document.getElementById('pmPriceBox').style.display = 'grid';
   document.getElementById('pmDesc').value = p.description || '';
-  
+
   const feats = Array.isArray(p.features) ? p.features.join(' ، ') : '';
   document.getElementById('pmFeats').value = feats;
-  
+
   const imgs = Array.isArray(p.images) ? p.images.join('\n') : '';
   document.getElementById('pmImages').value = imgs;
-  
+
   document.getElementById('productModal').classList.add('open');
   renderImagePreviews();
 }
@@ -1636,19 +1587,16 @@ function saveProduct() {
   const nameAr = document.getElementById('pmNameAr').value.trim();
   const cat = document.getElementById('pmCat').value;
   const price = parseFloat(document.getElementById('pmPrice').value) || 0;
-  if (!nameAr) {
-    showToast('⚠️ يرجى كتابة اسم المنتج بالعربي');
-    return;
-  }
-  if (cat === 'shower' && !price) {
-    showToast('⚠️ يرجى إدخال السعر المبدئي لقسم الشاور');
-    return;
-  }
+  const stockRaw = document.getElementById('pmStock').value.trim();
+  const stockVal = stockRaw === '' ? '' : Math.max(0, parseInt(stockRaw, 10) || 0);
+  if (!nameAr) return showToast('⚠️ يرجى كتابة اسم المنتج بالعربي');
+  if (cat === 'shower' && !price) return showToast('⚠️ يرجى إدخال السعر المبدئي لقسم الشاور');
 
-  const id = document.getElementById('pmId').value || ('prod_' + Date.now());
+  const id = document.getElementById('pmId').value || ('prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
   const featsRaw = document.getElementById('pmFeats').value;
   const features = featsRaw ? featsRaw.split(/[،,]/).map(s => s.trim()).filter(Boolean) : [];
-
+  const colorsRaw = document.getElementById('pmColors').value;
+  const colors = colorsRaw ? colorsRaw.split(/[،,]/).map(s => s.trim()).filter(Boolean) : [];
   const imgsRaw = document.getElementById('pmImages').value;
   const images = imgsRaw ? imgsRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
 
@@ -1660,22 +1608,23 @@ function saveProduct() {
     badge: document.getElementById('pmBadge').value.trim(),
     base_price: price,
     price_unit: document.getElementById('pmUnit').value,
+    show_price: document.getElementById('pmShowPrice').checked,
+    stock: stockVal,
+    dimensions: document.getElementById('pmDims').value.trim(),
+    colors: colors,
     description: document.getElementById('pmDesc').value.trim(),
     features: features,
     images: images
   };
 
   const existingIdx = allProducts.findIndex(p => p.id === id);
-  if (existingIdx >= 0) {
-    allProducts[existingIdx] = prodObj;
-  } else {
-    allProducts.unshift(prodObj);
-  }
+  if (existingIdx >= 0) allProducts[existingIdx] = prodObj;
+  else allProducts.unshift(prodObj);
 
-  saveStoredProducts(allProducts);
+  if (!saveStoredProducts(allProducts)) return;
   closeProductModal();
   loadDashboardData();
-  showToast('💾 تم حفظ المنتج والصور بنجاح ويظهر الآن في الموقع الرئيسي');
+  showToast('💾 تم حفظ المنتج والصور والمخزون بنجاح ويظهر الآن للعملاء');
 }
 
 function deleteProduct(idx) {
@@ -1732,17 +1681,22 @@ function issueQuotationFromCalc() {
   const grandTotal = document.getElementById('acGrandTotal').textContent;
   const w = document.getElementById('acWidth').value;
   const h = document.getElementById('acHeight').value;
-  
+
   const tempOrder = {
+    id: 'quo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     order_number: 'QUO-' + Date.now().toString().slice(-6),
     customer_name: 'عرض سعر فوري (عميل الإدارة)',
     customer_phone: 'غير مسجل',
     governorate: 'المقر / المعرض',
+    full_address: 'المقر / المعرض',
     product_name: selProfileText,
+    color: 'حسب الاتفاق',
+    quantity: parseInt(document.getElementById('acQty').value, 10) || 1,
     width_cm: w,
     height_cm: h,
     notes: 'عرض سعر صادر من حاسبة الإدارة المتقدمة للأنوار. يشمل الهالك والإكسسوار والتركيب.',
-    estimated_price: parseInt(grandTotal.replace(/\D/g, '')) || 0,
+    estimated_price: parseInt(grandTotal.replace(/\D/g, ''), 10) || 0,
+    status: 'new',
     created_at_ar: new Date().toLocaleDateString('ar-EG')
   };
 
@@ -1754,32 +1708,155 @@ function issueQuotationFromCalc() {
   showToast('📄 تم إصدار بوليصة وعرض السعر بالـ QR Code فوراً');
 }
 
-// ── INVENTORY & MANUAL ORDERS ─────────────────────────────
+// ── INVENTORY PER PRODUCT/CABIN & DISPATCH LOG ────────────
+let currentInvFilter = 'all';
+function filterInvGrid(cat, btn) {
+  currentInvFilter = cat;
+  if (btn) {
+    document.querySelectorAll('#tab_inventory .admin-cat-filters .btn-action').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  renderInventoryTable();
+}
+
+function renderInventoryTable() {
+  const tbody = document.getElementById('inventoryTableBody');
+  if (!tbody) return;
+  const list = currentInvFilter === 'all' ? allProducts : allProducts.filter(p => p.category === currentInvFilter);
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--silver);">لا توجد أصناف مضافة في المخزون.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map((p) => {
+    const idx = allProducts.indexOf(p);
+    const hasStock = p.stock !== undefined && p.stock !== null && p.stock !== '';
+    const st = hasStock ? Number(p.stock) : 'غير محدد';
+    const stColor = !hasStock ? 'var(--silver)' : (st <= 0 ? '#fca5a5' : (st <= 4 ? '#FBBF24' : '#34D399'));
+    const cols = Array.isArray(p.colors) && p.colors.length ? p.colors.join('، ') : 'حسب الطلب';
+    return `
+    <tr>
+      <td>
+        <div style="font-weight:800;">${p.name_ar}</div>
+        <div style="font-size:12.5px;color:var(--silver);">${p.badge || p.category}</div>
+      </td>
+      <td>
+        <div style="font-size:13px;">🎨 ${cols}</div>
+        <div style="font-size:12.5px;color:var(--silver);">📐 ${p.dimensions || 'مقاس خاص'}</div>
+      </td>
+      <td style="font-weight:900;color:var(--gold);">${Number(p.base_price || 0).toLocaleString()} ج.م</td>
+      <td style="font-weight:900;font-size:18px;color:${stColor};">${st}</td>
+      <td>
+        <div class="inv-row-actions">
+          <button type="button" class="btn-action" aria-label="إنقاص الرصيد" onclick="adjustProductStock(${idx}, -1)">−</button>
+          <button type="button" class="btn-action" aria-label="زيادة الرصيد" onclick="adjustProductStock(${idx}, 1)">+</button>
+          <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:900;" onclick="openManualOrderModal('${p.id}')">📤 إخراج / بيع</button>
+          <button type="button" class="btn-action" onclick="editProduct(${idx})">✏️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function adjustProductStock(idx, delta) {
+  const p = allProducts[idx];
+  if (!p) return;
+  const cur = (p.stock !== undefined && p.stock !== null && p.stock !== '') ? Number(p.stock) : 20;
+  p.stock = Math.max(0, cur + delta);
+  saveStoredProducts(allProducts);
+  renderInventoryTable();
+  renderProductsGrid();
+  showToast(`✅ تم تحديث مخزون "${p.name_ar}" إلى ${p.stock}`);
+}
+
+function renderDispatchTable() {
+  const tbody = document.getElementById('dispatchTableBody');
+  if (!tbody) return;
+  if (!allOrders.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--silver);">لا توجد عمليات خروج مسجلة بعد.</td></tr>';
+    return;
+  }
+  const stLabel = { new: '🆕 جديد', contacted: '📞 تم التواصل', in_production: '⚙️ تصنيع', delivered: '✅ تم التسليم', cancelled: '❌ ملغي' };
+  tbody.innerHTML = allOrders.map((o) => {
+    const dims = (o.width_cm && o.height_cm)
+      ? `${o.width_cm}${o.length_cm ? '×' + o.length_cm : ''}×${o.height_cm} سم`
+      : (o.width_cm || 'مقاس المعاينة');
+    const dest = o.full_address || o.governorate || '—';
+    return `
+    <tr>
+      <td style="font-weight:900;color:var(--gold);">${o.order_number || '—'}</td>
+      <td style="font-weight:800;">${o.product_name}</td>
+      <td>${o.color || 'حسب المعاينة'}</td>
+      <td>${dims}</td>
+      <td style="font-weight:800;">${o.quantity || 1}</td>
+      <td style="font-weight:900;color:var(--gold);">${o.estimated_price ? Number(o.estimated_price).toLocaleString() + ' ج.م' : '—'}</td>
+      <td><b>${o.customer_name}</b> — ${dest}</td>
+      <td>${stLabel[o.status] || o.status}</td>
+    </tr>`;
+  }).join('');
+}
+
 function loadInventory() {
   let stock = localStorage.getItem('anwar_acrylic_stock');
-  if (stock === null) stock = 100; // default
-  stock = parseInt(stock) || 0;
+  if (stock === null) stock = 100;
+  stock = parseInt(stock, 10) || 0;
   document.getElementById('invStockCount').textContent = stock;
   document.getElementById('invUpdateInput').value = stock;
 }
+window.loadInventory = loadInventory;
 
 function updateInventoryStock() {
-  const newVal = parseInt(document.getElementById('invUpdateInput').value);
+  const newVal = parseInt(document.getElementById('invUpdateInput').value, 10);
   if (isNaN(newVal) || newVal < 0) return showToast('⚠️ يرجى إدخال رقم صحيح للرصيد');
   localStorage.setItem('anwar_acrylic_stock', newVal);
   document.getElementById('invStockCount').textContent = newVal;
   showToast('✅ تم تحديث رصيد كبائن الشاور الأكريلك بنجاح');
 }
 
-function openManualOrderModal() {
+function populateMomProducts(preselectId) {
+  const sel = document.getElementById('momProduct');
+  if (!sel) return;
+  let opts = allProducts.map(p => {
+    const hasSt = p.stock !== undefined && p.stock !== null && p.stock !== '';
+    const stInfo = hasSt ? ` (متاح: ${p.stock})` : '';
+    return `<option value="${p.id}">${p.name_ar}${stInfo}</option>`;
+  }).join('');
+  opts += '<option value="__other__">منتج آخر / تفصيل خاص</option>';
+  sel.innerHTML = opts;
+  if (preselectId && Array.from(sel.options).some(o => o.value === preselectId)) sel.value = preselectId;
+  onMomProductChange();
+}
+
+function onMomProductChange() {
+  const sel = document.getElementById('momProduct');
+  const p = allProducts.find(x => x.id === sel.value);
+  const colSel = document.getElementById('momColor');
+  const qty = Math.max(1, parseInt(document.getElementById('momQty').value, 10) || 1);
+  if (p) {
+    const cols = Array.isArray(p.colors) && p.colors.length ? p.colors : ['أبيض', 'أسود مط', 'فضي ألومنيوم', 'فاميه', 'شفاف'];
+    colSel.innerHTML = cols.map(c => `<option value="${c}">${c}</option>`).join('') + '<option value="لون خاص">لون خاص</option>';
+    document.getElementById('momCustomColor').style.display = 'none';
+    if (p.dimensions) document.getElementById('momDims').value = p.dimensions;
+    if (p.base_price) document.getElementById('momPrice').value = Number(p.base_price) * qty;
+  }
+}
+
+function onMomQtyChange() {
+  const sel = document.getElementById('momProduct');
+  const p = allProducts.find(x => x.id === sel.value);
+  const qty = Math.max(1, parseInt(document.getElementById('momQty').value, 10) || 1);
+  if (p && p.base_price) document.getElementById('momPrice').value = Number(p.base_price) * qty;
+}
+
+function openManualOrderModal(preselectProductId) {
   document.getElementById('momName').value = '';
   document.getElementById('momPhone').value = '';
+  document.getElementById('momGov').value = '';
   document.getElementById('momAddress').value = '';
-  document.getElementById('momProduct').value = 'كبينة شاور أكريلك';
   document.getElementById('momQty').value = '1';
   document.getElementById('momDims').value = '';
   document.getElementById('momPrice').value = '';
   document.getElementById('momNotes').value = '';
+  populateMomProducts(preselectProductId);
   document.getElementById('manualOrderModal').classList.add('open');
 }
 
@@ -1790,56 +1867,79 @@ function closeManualOrderModal() {
 function submitManualOrder() {
   const name = document.getElementById('momName').value.trim();
   const phone = document.getElementById('momPhone').value.trim();
+  const gov = document.getElementById('momGov').value.trim();
   const address = document.getElementById('momAddress').value.trim();
-  const prod = document.getElementById('momProduct').value;
-  const qty = parseInt(document.getElementById('momQty').value) || 1;
+  const prodId = document.getElementById('momProduct').value;
+  const prodObj = allProducts.find(x => x.id === prodId);
+  const prodName = prodObj ? prodObj.name_ar : (document.getElementById('momNotes').value.trim() || 'منتج خاص');
+  const colSel = document.getElementById('momColor').value;
+  const color = colSel === 'لون خاص' ? (document.getElementById('momCustomColor').value.trim() || 'لون خاص') : colSel;
+  const qty = Math.max(1, parseInt(document.getElementById('momQty').value, 10) || 1);
   const dims = document.getElementById('momDims').value.trim();
-  const price = parseInt(document.getElementById('momPrice').value) || 0;
+  const price = parseInt(document.getElementById('momPrice').value, 10) || 0;
   const notes = document.getElementById('momNotes').value.trim();
 
-  if (!name || !phone || !address || !price) {
-    return showToast('⚠️ يرجى تعبئة الحقول الأساسية: الاسم، الهاتف، العنوان، السعر');
+  if (!name || !phone || !gov || !address || !color || !dims || !price) {
+    return showToast('⚠️ تأكد من كتابة: الاسم، الهاتف، رايحة فين، اللون، المقاسات، والسعر');
   }
 
-  // Deduct from inventory if Acrylic
-  if (prod.includes('أكريلك') || prod.includes('أكريليك')) {
-    let stock = parseInt(localStorage.getItem('anwar_acrylic_stock'));
+  let stockDeducted = 0;
+  if (prodObj && prodObj.stock !== undefined && prodObj.stock !== null && prodObj.stock !== '') {
+    const cur = Number(prodObj.stock);
+    if (cur < qty) {
+      return showToast(`❌ الرصيد المتاح من "${prodObj.name_ar}" هو ${cur} فقط`);
+    }
+    prodObj.stock = cur - qty;
+    stockDeducted = qty;
+    saveStoredProducts(allProducts);
+  }
+
+  if (prodName.includes('أكريلك') || prodName.includes('اكريلك')) {
+    let stock = parseInt(localStorage.getItem('anwar_acrylic_stock'), 10);
     if (isNaN(stock)) stock = 100;
     if (stock < qty) {
-      return showToast(`❌ لا يمكن إتمام الطلب، الرصيد المخزني المتبقي هو ${stock} فقط`);
+      return showToast(`❌ الرصيد العام المتاح هو ${stock} فقط`);
     }
-    stock -= qty;
-    localStorage.setItem('anwar_acrylic_stock', stock);
-    loadInventory(); // Update UI
+    localStorage.setItem('anwar_acrylic_stock', stock - qty);
+    loadInventory();
   }
 
   const order = {
-    id: 'ord_' + Date.now(),
+    id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     order_number: 'ANW-' + Math.floor(100000 + Math.random() * 900000),
     customer_name: name,
     customer_phone: phone,
-    full_address: address,
-    product_name: prod,
+    governorate: gov,
+    full_address: `${gov} — ${address}`,
+    product_id: prodObj ? prodObj.id : '',
+    product_name: prodName,
+    color: color,
     quantity: qty,
-    width_cm: dims || 'غير محدد',
-    notes: 'مضاف يدوياً من الإدارة | ' + notes,
+    stock_deducted: stockDeducted,
+    width_cm: dims,
+    notes: 'صادر من الإدارة | ' + (notes || '—'),
     estimated_price: price,
     status: 'new',
+    created_at: new Date().toISOString(),
     created_at_ar: new Date().toLocaleDateString('ar-EG')
   };
 
-  let allOrders = getStoredOrders();
+  allOrders = getStoredOrders();
   allOrders.unshift(order);
   saveStoredOrders(allOrders);
 
   closeManualOrderModal();
   loadDashboardData();
   switchTab('orders');
-  showToast('🎉 تم تسجيل طلب العميل وخصم المخزون وإصدار بوليصة بنجاح');
-  
-  // Show the newly created Waybill
-  setTimeout(() => openAdminWaybillModal(0), 500);
+  showToast('🎉 تم تسجيل خروج الصنف وخصمه من المخزون وإصدار البوليصة');
+  setTimeout(() => openAdminWaybillModal(0), 350);
 }
+
+window.addEventListener('storage', (e) => {
+  if (e.key === STORAGE_KEY_ORDERS || e.key === STORAGE_KEY_PRODUCTS) loadDashboardData();
+  if (e.key === 'anwar_acrylic_stock') loadInventory();
+  if (e.key === STORAGE_KEY_SETTINGS) loadSiteSettings();
+});
 
 // ── TOAST ─────────────────────────────────────────────────
 function showToast(msg) {
@@ -2347,17 +2447,19 @@ document.addEventListener("DOMContentLoaded", () => {
   if(acts) {
     // Theme Toggle
     const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
     themeBtn.className = 'btn-site-link';
+    themeBtn.setAttribute('aria-label', 'تبديل الوضع الليلي والنهاري');
     themeBtn.style.background = 'transparent';
-    themeBtn.style.width = '40px';
-    themeBtn.style.height = '40px';
+    themeBtn.style.width = '44px';
+    themeBtn.style.height = '44px';
     themeBtn.style.padding = '0';
     themeBtn.style.justifyContent = 'center';
     themeBtn.style.fontSize = '20px';
     themeBtn.style.borderRadius = '50%';
     const currentTheme = localStorage.getItem('adminTheme') || 'dark';
     if (currentTheme === 'light') document.body.classList.add('light-mode');
-    themeBtn.innerHTML = currentTheme === 'light' ? '🌍' : '🌑';
+    themeBtn.innerHTML = currentTheme === 'light' ? '🌙' : '☀️';
     themeBtn.onclick = () => {
       themeBtn.classList.remove('flip-3d');
       void themeBtn.offsetWidth; // trigger reflow
@@ -2366,22 +2468,24 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => {
         const isLight = document.body.classList.toggle('light-mode');
         localStorage.setItem('adminTheme', isLight ? 'light' : 'dark');
-        themeBtn.innerHTML = isLight ? '🌍' : '🌑';
+        themeBtn.innerHTML = isLight ? '🌙' : '☀️';
       }, 150); // change icon midway through flip
     };
     acts.prepend(themeBtn);
 
     // Lang Toggle
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.id = 'langToggleBtn';
     btn.className = 'btn-site-link';
+    btn.setAttribute('aria-label', 'تبديل اللغة عربي أو إنجليزي');
     btn.style.background = 'var(--steel)';
-    btn.style.width = '40px';
-    btn.style.height = '40px';
+    btn.style.width = '44px';
+    btn.style.height = '44px';
     btn.style.padding = '0';
     btn.style.justifyContent = 'center';
     btn.style.fontWeight = '900';
-    btn.style.fontSize = '16px';
+    btn.style.fontSize = '15px';
     btn.onclick = toggleAdminLang;
     // Set lang toggle button text based on current language
     btn.innerHTML = currentAdminLang === 'en' ? 'AR' : 'EN';
@@ -2402,5 +2506,6 @@ document.addEventListener("DOMContentLoaded", () => {
   applyPageLang();
 });
 </script>
+<script src="admin-responsive.js" defer></script>
 </body>
 </html>

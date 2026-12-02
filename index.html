@@ -2,14 +2,20 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1628">
+<link rel="icon" type="image/png" href="images/logo_emblem_center_exact.png">
+<link rel="apple-touch-icon" href="images/logo_emblem_center_exact.png">
+<link rel="manifest" href="manifest.json">
 <title>شركة الأنوار | Al-Anwar – للتجارة والتوزيع وللأعمال الزجاجية والألومنيوم</title>
 <!-- Google Fonts: Cairo, Tajawal, Outfit, Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <!-- Supabase SDK -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <!-- QRCode.js SDK -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 :root {
   --navy: #0A1628;
@@ -39,7 +45,6 @@ body {
   font-family: 'Cairo', 'Tajawal', sans-serif;
   background: var(--bg-page);
   color: var(--text-main);
-  overflow-x: hidden;
   line-height: 1.7;
 }
 body::before {
@@ -114,11 +119,11 @@ nav {
   .btn-nav-admin { display: none; }
 }
 
-/* ── ARCHITECTURAL HERO SECTION (ENTERPRISE MINIMALIST) ───────────────────────── */
+/* ── ARCHITECTURAL HERO SECTION ───────────────────────── */
 .hero {
-  min-height: 100vh;
+  min-height: 100vh; min-height: 100dvh;
   background: #0a1628;
-  padding: 140px 5% 100px;
+  padding: 120px 5% 100px;
   position: relative; overflow: hidden;
   display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
 }
@@ -609,28 +614,8 @@ footer a:hover { text-decoration: underline; }
   100% { left: 200%; }
 }
 select option { background: var(--navy); color: var(--white); } 
-/* MOBILE RESPONSIVE FIXES */
-@media (max-width: 900px) {
-  .hero-content-grid { grid-template-columns: 1fr !important; text-align: center; gap: 30px !important; }
-  .hero-text h1 { font-size: 32px !important; line-height: 1.4 !important; }
-  .hero-stats { justify-content: center; flex-wrap: wrap; }
-  .sec-header h2 { font-size: 28px !important; }
-  .calc-workstation { grid-template-columns: 1fr !important; padding: 20px !important; border-radius: 16px !important; }
-  .products-grid { grid-template-columns: 1fr !important; padding: 0 15px; }
-  .why-grid { grid-template-columns: 1fr !important; padding: 0 15px; }
-  .order-studio-wrap { padding: 24px 15px !important; border-radius: 16px !important; margin: 0 15px !important; }
-  .footer-links { text-align: center; }
-  .top-bar { flex-direction: column; gap: 10px; text-align: center; padding: 10px !important; }
-  header { flex-direction: column; gap: 15px; padding: 15px !important; }
-  .logo-box { flex-direction: column; text-align: center; }
-  .header-actions { width: 100%; justify-content: center; flex-wrap: wrap; }
-  .btn-calculate-main { width: 100%; justify-content: center; font-size: 14px !important; padding: 12px 20px !important; }
-  .btn-site-link { font-size: 13px !important; padding: 8px 12px !important; }
-  .oform-2col, .waybill-body-grid { grid-template-columns: 1fr !important; }
-  .prod-info-grid { grid-template-columns: 1fr !important; padding: 15px !important; }
-  .prod-info-box { padding: 15px !important; width: 95% !important; margin: 20px auto; }
-}
 </style>
+<link rel="stylesheet" href="responsive.css">
 </head>
 <body>
 
@@ -670,6 +655,11 @@ select option { background: var(--navy); color: var(--white); }
       <a href="#calculator" class="hero-btn-primary shimmer-btn">🧮 حاسبة التكلفة الفورية</a>
       <a href="#products" class="hero-btn-secondary">تصفح الكتالوج والأعمال</a>
     </div>
+    <div class="hero-slider-controls" id="heroSliderControls" hidden>
+      <button type="button" class="hero-ctrl-btn" id="heroPrevBtn" onclick="stepHeroSlide(-1)" aria-label="الصورة السابقة">›</button>
+      <div class="hero-ctrl-dots" id="heroCtrlDots"></div>
+      <button type="button" class="hero-ctrl-btn" id="heroNextBtn" onclick="stepHeroSlide(1)" aria-label="الصورة التالية">‹</button>
+    </div>
   </div>
 </section>
 
@@ -696,7 +686,7 @@ select option { background: var(--navy); color: var(--white); }
       <div class="quick-track-box">
         <label>🔍 التتبع المباشر لطلبك</label>
         <div class="track-input-group">
-          <input type="text" id="heroTrackInput" placeholder="رقم الهاتف أو البوليصة">
+          <input type="text" id="heroTrackInput" inputmode="search" enterkeyhint="search" placeholder="رقم الهاتف أو البوليصة">
           <button class="btn-track" onclick="quickTrackOrder()">تتبع</button>
         </div>
       </div>
@@ -729,42 +719,42 @@ select option { background: var(--navy); color: var(--white); }
   </div>
 
   <div class="cat-tabs-grid reveal">
-    <div class="cat-tab-card active" onclick="filterProducts(null, this)">
+    <div class="cat-tab-card active" role="button" tabindex="0" onclick="filterProducts(null, this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts(null,this);}">
       <span class="cat-tab-icon">🌟</span>
       <h3>جميع المنتجات</h3>
       <p>الكتالوج الكامل (7 أقسام)</p>
     </div>
-    <div class="cat-tab-card" onclick="filterProducts('shower', this)">
+    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('shower', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('shower',this);}">
       <span class="cat-tab-icon">🚿</span>
       <h3 id="dynCatShower">قسم الكبائن</h3>
       <p>أكريلك فولدنج، بولسترين، سيكوريت</p>
     </div>
-    <div class="cat-tab-card" onclick="filterProducts('shutter', this)">
+    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('shutter', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('shutter',this);}">
       <span class="cat-tab-icon">🪟</span>
       <h3 id="dynCatShutter">شيش حصير (شطر)</h3>
       <p>شطر شركة النيل + شطر مدار</p>
     </div>
-    <div class="cat-tab-card" onclick="filterProducts('aluminum', this)">
+    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('aluminum', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('aluminum',this);}">
       <span class="cat-tab-icon">🏢</span>
       <h3 id="dynCatAluminum">قسم الألومنيوم</h3>
       <p>P.S كبير وصغير، تانجو، VALVE، جامبو</p>
     </div>
-    <div class="cat-tab-card" onclick="filterProducts('upvc', this)">
+    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('upvc', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('upvc',this);}">
       <span class="cat-tab-icon">⬜</span>
       <h3 id="dynCatUPVC">قسم UPVC</h3>
       <p>وين تك تركي، ema ben مصري</p>
     </div>
-    <div class="cat-tab-card" onclick="filterProducts('plisse', this)">
+    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('plisse', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('plisse',this);}">
       <span class="cat-tab-icon">🕸️</span>
       <h3 id="dynCatPlisse">قسم البليسيه</h3>
       <p>سلك بليسيه مروحة وطي للمساحات</p>
     </div>
-    <div class="cat-tab-card" onclick="filterProducts('facades', this)">
+    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('facades', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('facades',this);}">
       <span class="cat-tab-icon">🏙️</span>
       <h3 id="dynCatFacades">الواجهات والهاندريل</h3>
       <p>هاندريل ستانلس سيكوريت، كيرتن وول</p>
     </div>
-    <div class="cat-tab-card" onclick="filterProducts('accordion', this)">
+    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('accordion', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('accordion',this);}">
       <span class="cat-tab-icon">🚪</span>
       <h3 id="dynCatAccordion">الأبواب الأكورديون</h3>
       <p>جلد ألماني عالي التحمل والطي</p>
@@ -772,9 +762,18 @@ select option { background: var(--navy); color: var(--white); }
   </div>
 </section>
 
-<section class="products-section section" style="padding-top:20px;">
-  <div class="products-grid" id="productsGrid">
-    <!-- Rendered dynamically via JS -->
+<section class="products-section section" style="padding-top:8px;">
+  <div class="catalog-bar">
+    <span class="catalog-count" id="catalogCount">جاري التحميل...</span>
+    <div class="view-mode-switch" role="group" aria-label="طريقة عرض المنتجات">
+      <button type="button" class="view-mode-btn" id="idxViewVert" onclick="setCatalogLayout('vertical')">↕️ بالطول</button>
+      <button type="button" class="view-mode-btn active" id="idxViewHoriz" onclick="setCatalogLayout('horizontal')">↔️ بالعرض</button>
+    </div>
+  </div>
+  <div class="products-grid" id="productsGrid" aria-live="polite">
+    <div class="skeleton-card"><div class="skeleton-shimmer" style="aspect-ratio:4/3;"></div><div style="padding:18px;display:grid;gap:10px;"><div class="skeleton-shimmer" style="height:22px;width:70%;border-radius:8px;"></div><div class="skeleton-shimmer" style="height:14px;width:90%;border-radius:6px;"></div><div class="skeleton-shimmer" style="height:44px;border-radius:12px;margin-top:12px;"></div></div></div>
+    <div class="skeleton-card"><div class="skeleton-shimmer" style="aspect-ratio:4/3;"></div><div style="padding:18px;display:grid;gap:10px;"><div class="skeleton-shimmer" style="height:22px;width:65%;border-radius:8px;"></div><div class="skeleton-shimmer" style="height:14px;width:85%;border-radius:6px;"></div><div class="skeleton-shimmer" style="height:44px;border-radius:12px;margin-top:12px;"></div></div></div>
+    <div class="skeleton-card"><div class="skeleton-shimmer" style="aspect-ratio:4/3;"></div><div style="padding:18px;display:grid;gap:10px;"><div class="skeleton-shimmer" style="height:22px;width:75%;border-radius:8px;"></div><div class="skeleton-shimmer" style="height:14px;width:88%;border-radius:6px;"></div><div class="skeleton-shimmer" style="height:44px;border-radius:12px;margin-top:12px;"></div></div></div>
   </div>
 </section>
 
@@ -789,48 +788,58 @@ select option { background: var(--navy); color: var(--white); }
   <div class="calc-workstation reveal">
     <div class="calc-form-box">
       <div class="form-row">
-        <label>1. اختر نوع العمل المطلوب</label>
+        <label for="calcProduct">1. اختر نوع العمل المطلوب</label>
         <select id="calcProduct" onchange="updateCalcProduct()">
           <option value="shower">قسم الكبائن (شاور فولدنج / بولسترين / سيكوريت)</option>
+          <option value="shutter">شيش حصير شطر (شركة النيل / شطر مدار)</option>
+          <option value="aluminum">قطاعات ألومنيوم (P.S / تانجو / VALVE / جامبو / ألوميول)</option>
+          <option value="upvc">نوافذ وأبواب UPVC (وين تك تركي / ema ben مصري)</option>
+          <option value="plisse">سلك بليسيه مروحة وطي للحماية</option>
+          <option value="facades">الواجهات الكيرتن وول والهاندريل</option>
+          <option value="accordion">الأبواب الأكورديون جلد ألماني</option>
+          <option value="montal">مومنتال وشبابيك ألومنيوم</option>
         </select>
       </div>
 
       <div class="form-row">
         <label>2. الأبعاد والمقاسات التقديرية (بالسنتيمتر)</label>
-        <div class="dims-grid" style="grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));">
+        <div class="dims-grid">
           <div>
-            <span class="sub-label">العرض (سم)</span>
-            <input type="number" id="calcW" placeholder="150" min="1" value="150">
+            <label for="calcW" class="sub-label">العرض (سم)</label>
+            <input type="number" id="calcW" inputmode="decimal" placeholder="150" min="1" value="150">
           </div>
           <div>
-            <span class="sub-label">الطول (سم)</span>
-            <input type="number" id="calcL" placeholder="0" min="0" value="">
+            <label for="calcL" class="sub-label">الطول (سم)</label>
+            <input type="number" id="calcL" inputmode="decimal" placeholder="0" min="0" value="">
           </div>
           <div>
-            <span class="sub-label">الارتفاع (سم)</span>
+            <label for="calcH" class="sub-label">الارتفاع (سم)</label>
             <select id="calcH">
               <option value="190">190 سم</option>
+              <option value="180">180 سم</option>
+              <option value="200">200 سم</option>
+              <option value="220">220 سم</option>
               <option value="150">150 سم</option>
+              <option value="120">120 سم</option>
+              <option value="100">100 سم</option>
             </select>
           </div>
         </div>
       </div>
 
-      <div class="dims-grid">
-        <div class="form-row">
-          <label>3. الكمية ونوع الخدمة</label>
-          <div style="display:flex; gap:10px;">
-            <input type="number" id="calcQty" value="1" min="1" style="width: 80px;">
-            <select id="calcServiceType" style="flex:1;">
-              <option value="توريد وتركيب">توريد وتركيب</option>
-              <option value="شحن فقط">شحن فقط</option>
-              <option value="استلام من المعرض">استلام من المعرض</option>
-            </select>
-          </div>
+      <div class="form-row">
+        <label for="calcQty">3. الكمية ونوع الخدمة</label>
+        <div class="qty-svc-row">
+          <input type="number" id="calcQty" inputmode="numeric" value="1" min="1" aria-label="الكمية">
+          <select id="calcServiceType" aria-label="نوع الخدمة">
+            <option value="توريد وتركيب">توريد وتركيب</option>
+            <option value="شحن فقط">شحن فقط</option>
+            <option value="استلام من المعرض">استلام من المعرض</option>
+          </select>
         </div>
       </div>
 
-      <button class="btn-calculate-main shimmer-btn" onclick="calculatePrice()">⚡ احسب السعر التقديري الآن ←</button>
+      <button type="button" class="btn-calculate-main shimmer-btn" onclick="calculatePrice()">⚡ احسب السعر التقديري الآن ←</button>
     </div>
 
     <div>
@@ -857,50 +866,65 @@ select option { background: var(--navy); color: var(--white); }
 
   <div class="order-studio-wrap reveal">
     <div id="orderFormBody">
-      <div class="oform-row"><label>الاسم الكامل (ثلاثي) *</label><input type="text" id="oName" placeholder="الاسم ثلاثي"></div>
-      <div class="oform-2col">
-        <div class="oform-row"><label>رقم هاتف محمول (أساسي) *</label><input type="tel" id="oPhone1" placeholder="01xxxxxxxxx" pattern="^01[0-9]{9}$" title="يجب أن يبدأ بـ 01 ويتكون من 11 رقم"></div>
-        <div class="oform-row"><label>رقم هاتف بديل (أرضي أو محمول) *</label><input type="tel" id="oPhone2" placeholder="رقم إضافي"></div>
+      <div class="oform-personal-grid">
+        <div class="oform-row span-name"><label for="oName">الاسم الكامل (ثلاثي) *</label><input type="text" id="oName" autocomplete="name" enterkeyhint="next" placeholder="الاسم ثلاثي"><div class="field-err" id="err_oName"></div></div>
+        <div class="oform-row"><label for="oPhone1">موبايل أساسي *</label><input type="tel" id="oPhone1" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="01xxxxxxxxx" pattern="^01[0-9]{9}$" title="يجب أن يبدأ بـ 01 ويتكون من 11 رقم"><div class="field-err" id="err_oPhone1"></div></div>
+        <div class="oform-row"><label for="oPhone2">رقم بديل *</label><input type="tel" id="oPhone2" inputmode="tel" autocomplete="tel-national" enterkeyhint="next" placeholder="رقم إضافي"><div class="field-err" id="err_oPhone2"></div></div>
       </div>
 
-      <div class="oform-2col">
+      <div class="oform-product-grid">
         <div class="oform-row">
-          <label>المنتج المطلوب *</label>
-          <select id="oProduct">
+          <label for="oProduct">المنتج / الكابينة *</label>
+          <select id="oProduct" onchange="onOrderProductChange()">
             <option value="">-- اختار المنتج --</option>
-            <option value="كبينة شاور فولدنج">1. كبينة شاور فولدنج (قسم الكبائن)</option>
           </select>
+          <div class="order-prod-info" id="oProductInfo" hidden></div>
+          <div class="field-err" id="err_oProduct"></div>
         </div>
         <div class="oform-row">
-          <label>الكمية ونوع الخدمة *</label>
-          <div style="display:flex; gap:10px;">
-            <input type="number" id="oQty" value="1" min="1" placeholder="الكمية" style="width: 80px;">
-            <select id="oServiceType" style="flex:1;" onchange="updateGovsByService()">
-              <option value="" selected>-- اختر نوع الخدمة أولاً --</option>
+          <label for="oColor">اللون المطلوب *</label>
+          <select id="oColor" onchange="onOrderColorChange()">
+            <option value="">-- اختر اللون --</option>
+            <option value="أبيض">أبيض</option>
+            <option value="أسود مط">أسود مط</option>
+            <option value="فضي ألومنيوم">فضي ألومنيوم</option>
+            <option value="فاميه">فاميه</option>
+            <option value="شفاف">شفاف</option>
+            <option value="خشبي">خشبي</option>
+            <option value="لون خاص">لون خاص (اكتبه بالأسفل)</option>
+          </select>
+          <input type="text" id="oCustomColor" placeholder="اكتب اللون المطلوب" style="margin-top:6px;display:none;">
+          <div class="field-err" id="err_oColor"></div>
+        </div>
+        <div class="oform-row span-qty-svc">
+          <label for="oQty">الكمية ونوع الخدمة *</label>
+          <div class="qty-svc-row">
+            <input type="number" id="oQty" inputmode="numeric" value="1" min="1" placeholder="1" aria-label="الكمية" oninput="onOrderQtyOrSizeChange()">
+            <select id="oServiceType" onchange="updateGovsByService()" aria-label="نوع الخدمة">
+              <option value="" selected>-- نوع الخدمة --</option>
               <option value="توريد وتركيب">توريد وتركيب</option>
               <option value="شحن فقط">شحن فقط</option>
               <option value="استلام من المعرض">استلام من المعرض</option>
             </select>
           </div>
-          <div style="font-size:12px; color:#475569; margin-top:8px; line-height:1.5; background: #f1f5f9; padding: 8px; border-radius: 6px; border-right: 3px solid var(--gold);">
-            💡 <b>ملاحظة:</b> التوريد والتركيب متاح بمحافظات محددة، بينما <b>الشحن فقط</b> و<b>الاستلام</b> متاح لجميع المحافظات.
-          </div>
+          <div class="field-err" id="err_oServiceType"></div>
         </div>
       </div>
+
+      <div class="oform-note-inline">💡 <b>ملاحظة:</b> التوريد والتركيب لمحافظات محددة، بينما <b>الشحن</b> و<b>الاستلام</b> لكل المحافظات.</div>
       
-      <div class="oform-row" style="margin-top: 10px; padding-top: 15px; border-top: 1px dashed #cbd5e1;">
-        <label style="display: flex; justify-content: space-between; align-items: center;">العنوان بالتفصيل * 
-          <button type="button" onclick="getLocationGPS()" style="background: var(--gold); color: var(--navy); border: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Cairo'; font-size: 13px;">📍 تحديد موقعي تلقائياً (GPS)</button>
-        </label>
+      <div class="oform-gps-bar">
+        <span class="gps-bar-title">📍 العنوان (رايحة فين) *</span>
+        <button type="button" class="btn-gps" onclick="getLocationGPS()">📍 تحديد موقعي (GPS)</button>
         <input type="hidden" id="oGPSLink" value="">
-        <span id="gpsStatusText" style="font-size: 12px; color: green; display: none; margin-bottom: 10px;">تم التقاط الموقع بنجاح ✓</span>
+        <span id="gpsStatusText" style="font-size: 12.5px; font-weight:700; color: #15803d; display: none; width:100%;">تم التقاط الموقع بنجاح ✓</span>
       </div>
 
-      <div class="oform-2col">
+      <div class="oform-addr-grid">
         <div class="oform-row">
-          <label>المحافظة *</label>
+          <label for="oGov">المحافظة *</label>
           <select id="oGov" onchange="updateDistricts()">
-            <option value="">-- اختر المحافظة --</option>
+            <option value="">-- المحافظة --</option>
             <option value="القاهرة">القاهرة (العاصمة)</option><option value="الجيزة">الجيزة</option><option value="الإسكندرية">الإسكندرية</option>
             <option value="القليوبية">القليوبية (بنها)</option><option value="المنوفية">المنوفية</option><option value="الشرقية">الشرقية</option>
             <option value="الدقهلية">الدقهلية (المنصورة)</option><option value="البحيرة">البحيرة</option><option value="كفر الشيخ">كفر الشيخ</option>
@@ -910,38 +934,39 @@ select option { background: var(--navy); color: var(--white); }
             <option value="السويس">السويس</option><option value="بورسعيد">بورسعيد</option><option value="الإسماعيلية">الإسماعيلية</option>
             <option value="دمياط">دمياط</option><option value="مطروح">مطروح (الساحل الشمالي)</option>
           </select>
+          <div class="field-err" id="err_oGov"></div>
         </div>
         <div class="oform-row">
-          <label>المنطقة / الحي *</label>
+          <label for="oDistrict">المنطقة / الحي *</label>
           <select id="oDistrict">
-            <option value="">-- يرجى اختيار المحافظة أولاً --</option>
+            <option value="">-- اختر المحافظة أولاً --</option>
           </select>
+          <div class="field-err" id="err_oDistrict"></div>
         </div>
+        <div class="oform-row"><label for="oStreet">الشارع *</label><input type="text" id="oStreet" autocomplete="address-line1" placeholder="اسم الشارع"><div class="field-err" id="err_oStreet"></div></div>
+        <div class="oform-row"><label for="oHouse">رقم البيت *</label><input type="text" id="oHouse" placeholder="رقم العقار"><div class="field-err" id="err_oHouse"></div></div>
+        <div class="oform-row"><label for="oFloor">الدور / الشقة *</label><input type="text" id="oFloor" placeholder="الدور والشقة"><div class="field-err" id="err_oFloor"></div></div>
+        <div class="oform-row"><label for="oLandmark">علامة مميزة</label><input type="text" id="oLandmark" placeholder="اختياري"></div>
       </div>
 
-      <div class="oform-2col">
-        <div class="oform-row"><label>اسم الشارع *</label><input type="text" id="oStreet" placeholder="اسم الشارع"></div>
-        <div class="oform-row"><label>رقم البيت *</label><input type="text" id="oHouse" placeholder="رقم العقار"></div>
-      </div>
-
-      <div class="oform-2col">
-        <div class="oform-row"><label>الدور / الشقة *</label><input type="text" id="oFloor" placeholder="رقم الدور ورقم الشقة"></div>
-        <div class="oform-row"><label>علامة مميزة (اختياري)</label><input type="text" id="oLandmark" placeholder="لتسهيل الوصول"></div>
-      </div>
-
-      <div class="oform-2col" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
-        <div class="oform-row"><label>العرض المقترح (سم)</label><input type="number" id="oWidth" placeholder="مثال: 150"></div>
-        <div class="oform-row"><label>الطول المقترح (سم)</label><input type="number" id="oLength" placeholder="اختياري: 80"></div>
+      <div class="oform-3col">
+        <div class="oform-row"><label for="oWidth">العرض (سم)</label><input type="number" id="oWidth" inputmode="decimal" placeholder="150"></div>
+        <div class="oform-row"><label for="oLength">الطول (سم)</label><input type="number" id="oLength" inputmode="decimal" placeholder="80"></div>
         <div class="oform-row">
-          <label>الارتفاع المقترح (سم)</label>
+          <label for="oHeight">الارتفاع (سم)</label>
           <select id="oHeight">
             <option value="190">190 سم</option>
+            <option value="180">180 سم</option>
+            <option value="200">200 سم</option>
+            <option value="220">220 سم</option>
             <option value="150">150 سم</option>
+            <option value="120">120 سم</option>
+            <option value="100">100 سم</option>
           </select>
         </div>
       </div>
-      <div class="oform-row"><label>ملاحظات إضافية (اللون، ميعاد المعاينة المفضل، تفاصيل خاصة...)</label><textarea id="oNotes" rows="3" placeholder="اكتب أي تفاصيل أو استفسارات إضافية للمهندس..."></textarea></div>
-      <button class="btn-submit-order shimmer-btn" id="submitBtn" onclick="submitOrder()">✅ تسجيل الطلب وإصدار بوليصة المعاينة الرسمية الآن</button>
+      <div class="oform-row"><label for="oNotes">ملاحظات إضافية (اختياري)</label><textarea id="oNotes" rows="2" placeholder="تفاصيل المقاس، ميعاد المعاينة المفضل، أو أي استفسار..."></textarea></div>
+      <button type="button" class="btn-submit-order shimmer-btn" id="submitBtn" onclick="submitOrder()">✅ تسجيل الطلب وإصدار بوليصة المعاينة الرسمية الآن</button>
     </div>
 
     <div class="success-card" id="successMsg">
@@ -949,8 +974,9 @@ select option { background: var(--navy); color: var(--white); }
       <h3>تم تسجيل طلبك وإصدار البوليصة الرسمية بنجاح!</h3>
       <div class="order-badge-id" id="orderRefDisplay"></div>
       <p>تم حفظ بيانات الطلب وإشعار المكتب الفني لشركة الأنوار. يمكنك الآن عرض وطباعة بوليصة طلبك الرسمية المزودة برمز الاستجابة السريعة (QR Code) لتقديمها للمهندس عند رفع المقاسات.</p>
-      <div>
-        <button class="btn-open-waybill" onclick="openWaybillModal()">📄 عرض وطباعة البوليصة الرسمية مع QR Code</button>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+        <button type="button" class="btn-open-waybill" onclick="openWaybillModal()">📄 عرض وطباعة البوليصة الرسمية مع QR Code</button>
+        <a id="successWaBtn" class="btn-open-waybill" style="background:#1F9D55;color:#fff;text-decoration:none;" href="#" target="_blank" rel="noopener">💬 إرسال تفاصيل الطلب على واتساب</a>
       </div>
     </div>
   </div>
@@ -961,14 +987,17 @@ select option { background: var(--navy); color: var(--white); }
   <div class="sec-header reveal">
     <span class="sec-eyebrow">About Al-Anwar · معلومات عن شركة الأنوار</span>
     <h2 id="dynAboutTitle">شركة الأنوار للتجارة والتوزيع (منذ 1998م)</h2>
-    <div id="dynAboutDesc" style="text-align: right; max-width: 900px; margin: 0 auto; line-height: 1.8;">
-      <div class="reveal left" style="transition-delay: 0.1s; margin-bottom: 8px;">تم تاسيس شركة الانوار سنة 1998م</div>
-      <div class="reveal left" style="transition-delay: 0.2s; margin-bottom: 8px;">نحن متخصصون في جميع انواع السيكوريت و جميع قطاعات كبائن الشاور والالمومنيوم وشيش حصير(شطر) وجميع قطاعات UPVC وسيلك البلساي ومتخصصون في صناعات وتركيبات قطاعات الالوميل.</div>
-      <div class="reveal left" style="transition-delay: 0.3s; margin-bottom: 8px;">كما ان شركة الانوار تعطي ضمان علي جميع المنتجات الخاصة بها بشهادة ضمان من الشركة.</div>
-      <div class="reveal left" style="transition-delay: 0.4s; margin-bottom: 8px;">خدمة ما بعد البيع والتركيب والتسليم.</div>
-      <div class="reveal left" style="transition-delay: 0.5s; margin-bottom: 8px;">كما ان شركة الانوار تتيح التعاقد مع الشركات الكبري.</div>
-      <div class="reveal left" style="transition-delay: 0.6s; margin-bottom: 8px;">ويكون معرض شركة الانوار داخل محافظة القاهرة بمنطقة زهراء المعادي.</div>
-    </div>
+    <details class="anwar-acc about-acc">
+      <summary>📖 تعرّف على تخصصات الشركة والضمان ومقر المعرض</summary>
+      <div class="acc-body">
+        <div id="dynAboutDesc">
+          <div>تم تأسيس شركة الأنوار سنة 1998م</div>
+          <div>متخصصون في جميع أنواع الزجاج السيكوريت وقطاعات كبائن الشاور والألومنيوم وشيش الحصير (شطر) وقطاعات UPVC وسلك البليسيه وتركيبات الألوميل.</div>
+          <div>شهادة ضمان معتمدة على جميع المنتجات مع خدمة ما بعد البيع والتركيب والتعاقد مع الشركات الكبرى.</div>
+          <div>معرض شركة الأنوار في محافظة القاهرة — منطقة زهراء المعادي.</div>
+        </div>
+      </div>
+    </details>
   </div>
 
   <div class="why-grid grid-stagger">
@@ -993,10 +1022,25 @@ select option { background: var(--navy); color: var(--white); }
       <p>فنيون ومهندسون بخبرة تتجاوز 20 عاماً، مع الالتزام الصارم بالمواعيد المحددة في التعاقد والضمان الشامل.</p>
     </div>
   </div>
+
+  <div class="faq-acc-wrap reveal" aria-label="أسئلة شائعة وضمان الأنوار">
+    <details class="anwar-acc">
+      <summary>🛡️ كيف يتم تفعيل شهادة ضمان شركة الأنوار؟</summary>
+      <div class="acc-body">يتم إصدار بوليصة رسمية برقم مرجعي ورمز QR Code فور تسجيل الطلب، ويحصل العميل على شهادة ضمان معتمدة من شركة الأنوار عند التركيب والتسليم تغطي جودة القطاعات والإكسسوارات.</div>
+    </details>
+    <details class="anwar-acc">
+      <summary>📐 كيف تتم معاينة المقاسات والألوان قبل التنفيذ؟</summary>
+      <div class="acc-body">بعد تسجيل طلبك، يتواصل معك مهندس المعاينة لتأكيد اللون المطلوب ورفع المقاسات بالليزر بدقة تامة قبل بدء التصنيع أو الخصم النهائي للتكلفة.</div>
+    </details>
+    <details class="anwar-acc">
+      <summary>🚚 ما هي مناطق التغطية والشحن والتركيب؟</summary>
+      <div class="acc-body">التوريد والتركيب متاح داخل القاهرة والجيزة والإسكندرية ومحافظات الدلتا والقناة ومطروح، كما تتوفر خدمة الشحن فقط أو الاستلام المباشر من معرضنا بزهراء المعادي لجميع المحافظات.</div>
+    </details>
+  </div>
 </section>
 
 <!-- ── WAYBILL / RECEIPT MODAL ────────────────────────── -->
-<div class="waybill-overlay" id="waybillModal">
+<div class="waybill-overlay" id="waybillModal" role="dialog" aria-modal="true" aria-label="بوليصة الطلب الرسمية">
   <div class="waybill-modal">
     <div class="waybill-header">
       <div class="anwar-logo-top">
@@ -1005,7 +1049,7 @@ select option { background: var(--navy); color: var(--white); }
           <div class="sub-text" style="font-size:10px;">Trading and Distribution Company</div>
         </div>
         <div class="anwar-emblem-wrap">
-          <img src="images/logo_emblem_center_exact.png" alt="الشعار الرسمي">
+          <img src="images/logo_emblem_center_exact.png" alt="الشعار الرسمي" width="52" height="58">
         </div>
         <div class="anwar-logo-side ar">
           <div class="red-title" style="font-size:18px;">شركة الأنوار</div>
@@ -1023,8 +1067,9 @@ select option { background: var(--navy); color: var(--white); }
       <div class="waybill-details-box">
         <div class="waybill-row"><span class="lbl">اسم العميل:</span><span class="val" id="wbName">---</span></div>
         <div class="waybill-row"><span class="lbl">رقم الهاتف / وتساب:</span><span class="val" id="wbPhone">---</span></div>
-        <div class="waybill-row"><span class="lbl">المحافظة / المنطقة:</span><span class="val" id="wbGov">---</span></div>
+        <div class="waybill-row"><span class="lbl">العنوان (رايحة فين):</span><span class="val" id="wbGov">---</span></div>
         <div class="waybill-row"><span class="lbl">المنتج المطلوب:</span><span class="val" id="wbProduct">---</span></div>
+        <div class="waybill-row"><span class="lbl">اللون المطلوب:</span><span class="val" id="wbColor">---</span></div>
         <div class="waybill-row"><span class="lbl">الأبعاد المقترحة:</span><span class="val" id="wbDims">---</span></div>
         <div class="waybill-row"><span class="lbl">ملاحظات العميل:</span><span class="val" id="wbNotes">لا يوجد</span></div>
       </div>
@@ -1040,22 +1085,22 @@ select option { background: var(--navy); color: var(--white); }
         <div class="waybill-total-price" id="wbPrice">0 ج.م</div>
       </div>
       <div class="waybill-actions">
-        <button class="btn-print" onclick="window.print()">🖨️ طباعة البوليصة / PDF</button>
-        <button class="btn-close-modal" onclick="closeWaybillModal()">إغلاق</button>
+        <button type="button" class="btn-print" onclick="window.print()">🖨️ طباعة البوليصة / PDF</button>
+        <button type="button" class="btn-close-modal" onclick="closeWaybillModal()">إغلاق</button>
       </div>
     </div>
   </div>
 </div>
 
 <!-- ── MAP LOCATION SECTION ────────────────────────────── -->
-<section class="section" id="location" style="background:var(--card-bg); padding: 40px 5%; border-top: 1px solid #E2E8F0;">
+<section class="section" id="location" style="background:var(--card-bg); border-top: 1px solid #E2E8F0;">
   <div class="sec-header reveal" style="margin-bottom: 30px;">
     <span class="sec-eyebrow">Our Location · موقعنا</span>
     <h2>عنوان شركة الأنوار</h2>
     <p>شرفنا بزيارتك في مقرنا الرئيسي</p>
   </div>
-  <div class="reveal" style="max-width: 1400px; margin: 0 auto; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); border: 2px solid var(--gold); height: 400px;">
-    <iframe id="dynMapIframe" width="100%" height="100%" frameborder="0" style="border:0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=زهراء المعادي، القاهرة&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+  <div class="reveal map-frame-wrap">
+    <iframe id="dynMapIframe" title="خريطة موقع شركة الأنوار" width="100%" height="100%" style="border:0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=زهراء المعادي، القاهرة&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
   </div>
 </section>
 
@@ -1064,53 +1109,54 @@ select option { background: var(--navy); color: var(--white); }
   <div class="footer-logo">الأنوار | AL-ANWAR</div>
   <p>متخصصون في الألومنيوم — الزجاج السيكوريت — كبائن الشاور — واجهات المحلات — هاندريل الستانلس</p>
   
-  <div style="margin: 20px 0; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px dashed var(--gold); max-width: 600px; margin-left: auto; margin-right: auto;">
+  <div style="margin: 20px auto; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px dashed var(--gold); max-width: 600px;">
     <p style="font-size: 16px; font-weight: bold; color: var(--gold); margin-bottom: 5px;">هذا الرقم خاص بمتابعة الطلبات والتاكيدات والشكاوي</p>
     <a href="tel:01121740271" id="dynComplaintPhone" style="font-size: 24px; font-weight: 900; color: var(--white); text-decoration: none; display: block; direction: ltr;">01121740271</a>
   </div>
 
-  <div class="social-links" style="display: flex; justify-content: center; gap: 20px; margin-bottom: 20px;">
-    <a href="#" id="dynSocialFb" target="_blank" style="color: var(--white); font-size: 24px; text-decoration: none; width: 40px; height: 40px; background: #1877F2; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="فيسبوك">
-      <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+  <div class="social-links" style="display: flex; justify-content: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap;">
+    <a href="#" id="dynSocialFb" target="_blank" rel="noopener" aria-label="فيسبوك شركة الأنوار" style="color: var(--white); font-size: 24px; text-decoration: none; width: 44px; height: 44px; background: #1877F2; display: flex; align-items: center; justify-content: center; border-radius: 50%;" title="فيسبوك">
+      <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
     </a>
-    <a href="#" id="dynSocialInsta" target="_blank" style="color: var(--white); font-size: 24px; text-decoration: none; width: 40px; height: 40px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="إنستجرام">
-      <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4s1.791-4 4-4 4 1.79 4 4-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    <a href="#" id="dynSocialInsta" target="_blank" rel="noopener" aria-label="إنستجرام شركة الأنوار" style="color: var(--white); font-size: 24px; text-decoration: none; width: 44px; height: 44px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); display: flex; align-items: center; justify-content: center; border-radius: 50%;" title="إنستجرام">
+      <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4s1.791-4 4-4 4 1.79 4 4-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
     </a>
-    <a href="#" id="dynSocialTiktok" target="_blank" style="color: var(--white); font-size: 24px; text-decoration: none; width: 40px; height: 40px; background: #000000; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: transform 0.3s; border: 1px solid #333;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="تيك توك">
-      <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+    <a href="#" id="dynSocialTiktok" target="_blank" rel="noopener" aria-label="تيك توك شركة الأنوار" style="color: var(--white); font-size: 24px; text-decoration: none; width: 44px; height: 44px; background: #000000; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid #333;" title="تيك توك">
+      <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
     </a>
-    <a href="#" id="dynSocialWa" target="_blank" style="color: var(--white); font-size: 24px; text-decoration: none; width: 40px; height: 40px; background: #25D366; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="واتساب">
-      <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.888-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.88-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.347-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.876 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+    <a href="https://wa.me/201121740271" id="dynSocialWa" target="_blank" rel="noopener" aria-label="واتساب شركة الأنوار" style="color: var(--white); font-size: 24px; text-decoration: none; width: 44px; height: 44px; background: #1F9D55; display: flex; align-items: center; justify-content: center; border-radius: 50%;" title="واتساب">
+      <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.888-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.88-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.347-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.876 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
     </a>
   </div>
 
   <p style="margin-top:10px;">للتواصل مع الإدارة والمكتب الفني: <a href="tel:01121740271">01121740271</a> | <a href="mailto:alanwarcompany862@gmail.com">alanwarcompany862@gmail.com</a></p>
-  <p style="margin-top:16px;font-size:13px;opacity:.65;">© 2026 Al-Anwar Aluminum & Glass Portal. All Rights Reserved. | <a href="admin.html">دخول لوحة التحكم الإدارية</a></p>
+  <p style="margin-top:16px;font-size:13px;opacity:.8;">© 2026 Al-Anwar Aluminum & Glass Portal. All Rights Reserved.</p>
 </footer>
 
 <!-- ── PRODUCT INFO & GALLERY SLIDESHOW MODAL (`لما العميل يدوس عليه يطلعلو معلومات عن المنتج`) ── -->
-<div class="prod-info-modal" id="productInfoModal">
+<div class="prod-info-modal" id="productInfoModal" role="dialog" aria-modal="true" aria-labelledby="pimNameAr">
   <div class="prod-info-box">
     <div class="prod-info-header">
       <h3 id="pimTitle"><span>🏷️</span> <span id="pimNameAr">تفاصيل المنتج والمواصفات</span></h3>
       <div style="display:flex;align-items:center;gap:12px;">
         <span class="cat-badge" id="pimCatBadge">قسم الكبائن</span>
-        <button class="viewer-close" style="position:static;width:38px;height:38px;" onclick="closeProductInfoModal()">✕</button>
+        <button type="button" class="viewer-close" aria-label="إغلاق نافذة المنتج" style="position:static;width:44px;height:44px;" onclick="closeProductInfoModal()">✕</button>
       </div>
     </div>
     <div class="prod-info-grid">
       <div class="prod-slider-main" id="pimSliderMain">
         <div class="prod-slider-imgs" id="pimSliderTrack"></div>
-        <button class="prod-slider-nav prev" onclick="slidePim(-1)">›</button>
-        <button class="prod-slider-nav next" onclick="slidePim(1)">‹</button>
+        <button type="button" class="prod-slider-nav prev" aria-label="الصورة السابقة" onclick="slidePim(-1)">›</button>
+        <button type="button" class="prod-slider-nav next" aria-label="الصورة التالية" onclick="slidePim(1)">‹</button>
         <div class="prod-slider-actions">
           <div class="prod-slider-dots" id="pimSliderDots"></div>
-          <button style="background:rgba(201,168,76,0.9);color:var(--navy);font-weight:900;border:none;padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;" onclick="openPimFullscreen()">🔍 تكبير الصورة بالشاشة الكاملة</button>
+          <button type="button" style="background:rgba(201,168,76,0.95);color:var(--navy);font-weight:900;border:none;padding:8px 14px;border-radius:20px;font-size:12.5px;cursor:pointer;" onclick="openPimFullscreen()">🔍 تكبير الصورة</button>
         </div>
       </div>
       <div class="prod-info-details">
         <h4 id="pimTitleSide">اسم المنتج</h4>
         <span class="en-sub" id="pimNameEnSide">English Name</span>
+        <div id="pimStockRow" style="margin-bottom:12px;"></div>
         <div class="prod-info-pricebox">
           <div>
             <span class="lbl">السعر التقديري الشامل للتوريد والتركيب:</span>
@@ -1118,13 +1164,14 @@ select option { background: var(--navy); color: var(--white); }
           </div>
           <div class="unit" id="pimPriceUnit">ج.م / م²</div>
         </div>
+        <div id="pimSpecsMeta" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
         <div style="font-size:14px;font-weight:800;color:var(--navy);margin-bottom:6px;">✦ نبذة وتفاصيل المنتج المعمارية:</div>
         <p id="pimDesc">الوصف يظهر هنا</p>
         <div style="font-size:14px;font-weight:800;color:var(--navy);margin-bottom:8px;">✅ قائمة المميزات والمواصفات الفنية:</div>
         <div class="prod-info-feats" id="pimFeats"></div>
         <div class="prod-info-btns">
-          <button class="btn-info-calc" id="pimBtnCalc"><span>⚡</span> احسب تكلفة هذا المنتج بالأبعاد في الحاسبة ←</button>
-          <button class="btn-info-order" id="pimBtnOrder"><span>📋</span> اطلب بوليصة معاينة رسمية لهذا المنتج الآن ←</button>
+          <button type="button" class="btn-info-calc" id="pimBtnCalc"><span>⚡</span> احسب تكلفة هذا المنتج بالأبعاد في الحاسبة ←</button>
+          <button type="button" class="btn-info-order" id="pimBtnOrder"><span>📋</span> اطلب بوليصة معاينة رسمية لهذا المنتج الآن ←</button>
         </div>
       </div>
     </div>
@@ -1132,17 +1179,17 @@ select option { background: var(--navy); color: var(--white); }
 </div>
 
 <!-- Full-screen image viewer -->
-<div class="img-viewer" id="imgViewer">
-  <button class="viewer-close" onclick="closeViewer()">✕</button>
-  <img id="viewerImg" src="" alt="">
+<div class="img-viewer" id="imgViewer" role="dialog" aria-modal="true" aria-label="عارض الصور">
+  <button type="button" class="viewer-close" aria-label="إغلاق عارض الصور" onclick="closeViewer()">✕</button>
+  <img id="viewerImg" src="" alt="صورة مكبرة للمنتج">
   <div class="viewer-nav">
-    <button onclick="viewerNav(-1)">→ الصورة السابقة</button>
-    <button onclick="viewerNav(1)">الصورة التالية ←</button>
+    <button type="button" onclick="viewerNav(-1)">→ الصورة السابقة</button>
+    <button type="button" onclick="viewerNav(1)">الصورة التالية ←</button>
   </div>
   <div class="viewer-counter" id="viewerCounter"></div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 // ── DATA STORE LAYER & SYNCHRONIZATION ─────────────────────────
@@ -1172,6 +1219,10 @@ const DEFAULT_PRODUCTS = [
     description: 'كبائن شاور أكريلك فولدنج قابلة للطي الذكي، مثالية للحمامات والمساحات المدمجة مع إطار ألومنيوم معالج ضد الصدأ وانسيابية تامة في الحركة وحماية كاملة لبخار الماء.',
     base_price: 3800,
     price_unit: 'قطعة',
+    show_price: true,
+    stock: 20,
+    colors: ['أبيض', 'أسود مط', 'فضي ألومنيوم', 'فاميه'],
+    dimensions: '90 × 90 × 190 سم',
     badge: 'فولدنج طي ذكي',
     features: ['أكريلك 4مم عالي المتانة', 'نظام فولدنج قابل للطي', 'قطاعات ألومنيوم مانعة للصدأ', 'عزل كامل لبخار الماء'],
     images: [
@@ -1189,6 +1240,10 @@ const DEFAULT_PRODUCTS = [
     description: 'كبائن شاور بولسترين بتصاميم زخرفية أنيقة ومقاومة فائقة للكسر والصدمات مع زوايا مغلقة لمنع تسرب مياه الاستحمام وسهولة تامة في التنظيف اليومي.',
     base_price: 4200,
     price_unit: 'قطعة',
+    show_price: true,
+    stock: 20,
+    colors: ['أبيض', 'أسود مط', 'فضي ألومنيوم', 'خشبي'],
+    dimensions: '100 × 100 × 190 سم',
     badge: 'مقاوم للكسر',
     features: ['ألواح بولسترين مزخرفة', 'تحمل للصدمات والحرارة', 'إكسسوار انسيابي الحركة', 'سهولة فائقة في التنظيف'],
     images: [
@@ -1204,6 +1259,10 @@ const DEFAULT_PRODUCTS = [
     description: 'قمة الفخامة للحمامات الملكية: زجاج سيكوريت مقسى 10مم (شفاف أو فاميه أو مصنفر ليزر) مع مقابض ومفصلات ستانلس ستيل 304 أصلي مقاوم للصدأ.',
     base_price: 5400,
     price_unit: 'قطعة',
+    show_price: true,
+    stock: 20,
+    colors: ['شفاف', 'فاميه', 'مصنفر ليزر', 'أسود مط'],
+    dimensions: '120 × 90 × 195 سم',
     badge: 'فخامة ملكية',
     features: ['زجاج 10مم سيكوريت مقسى', 'إكسسوار ستانلس ستيل 304', 'مانع تسرب مغناطيسي', 'تفصيل على المقاس بالليزر'],
     images: [
@@ -1501,23 +1560,42 @@ document.addEventListener('DOMContentLoaded', () => {
   applySiteSettings();
 });
 
+let heroSliderTimer = null;
+let heroSlideIndex = 0;
+let heroSlideCount = 0;
+
+function setHeroSlide(idx) {
+  const bgBox = document.getElementById('heroSliderBg');
+  if (!bgBox) return;
+  const slides = bgBox.querySelectorAll('.hero-slide');
+  if (!slides.length) return;
+  heroSlideIndex = ((idx % slides.length) + slides.length) % slides.length;
+  slides.forEach((el, i) => el.classList.toggle('active', i === heroSlideIndex));
+  document.querySelectorAll('#heroCtrlDots .hero-dot-btn').forEach((d, i) => {
+    d.classList.toggle('active', i === heroSlideIndex);
+    d.setAttribute('aria-current', i === heroSlideIndex ? 'true' : 'false');
+  });
+}
+
+function stepHeroSlide(dir) {
+  setHeroSlide(heroSlideIndex + dir);
+}
+window.stepHeroSlide = stepHeroSlide;
+
 function initHeroSlider(s) {
   const bgBox = document.getElementById('heroSliderBg');
   if (!bgBox) return;
+  if (heroSliderTimer) { clearInterval(heroSliderTimer); heroSliderTimer = null; }
+
   let imgs = [];
-  if (s && (s.heroBg1 || s.heroBg2 || s.heroBg3 || s.heroBg4 || s.heroBg5 || s.heroBg6 || s.heroBg7 || s.heroBg8 || s.heroBg9 || s.heroBg10)) {
-    if (s.heroBg1) imgs.push(s.heroBg1);
-    if (s.heroBg2) imgs.push(s.heroBg2);
-    if (s.heroBg3) imgs.push(s.heroBg3);
-    if (s.heroBg4) imgs.push(s.heroBg4);
-    if (s.heroBg5) imgs.push(s.heroBg5);
-    if (s.heroBg6) imgs.push(s.heroBg6);
-    if (s.heroBg7) imgs.push(s.heroBg7);
-    if (s.heroBg8) imgs.push(s.heroBg8);
-    if (s.heroBg9) imgs.push(s.heroBg9);
-    if (s.heroBg10) imgs.push(s.heroBg10);
-  } else {
-    // Defaults: High-end architectural luxury
+  if (s && Array.isArray(s.heroSlides) && s.heroSlides.length) {
+    imgs = s.heroSlides.filter(Boolean);
+  } else if (s) {
+    for (let i = 1; i <= 10; i++) {
+      if (s['heroBg' + i]) imgs.push(s['heroBg' + i]);
+    }
+  }
+  if (!imgs.length) {
     imgs = [
       'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=80',
       'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2000&q=80',
@@ -1525,24 +1603,31 @@ function initHeroSlider(s) {
       'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=2000&q=80'
     ];
   }
-  
+
+  heroSlideIndex = 0;
+  heroSlideCount = imgs.length;
   bgBox.innerHTML = imgs.map((url, i) => `
-    <div class="hero-slide ${i===0?'active':''}">
+    <div class="hero-slide ${i === 0 ? 'active' : ''}">
       <div class="hero-slide-blur" style="background-image:url('${url}')"></div>
       <div class="hero-slide-front" style="background-image:url('${url}')"></div>
     </div>
   `).join('');
-  
-  if (imgs.length > 1) {
-    let curr = 0;
-    const slides = bgBox.querySelectorAll('.hero-slide');
-    setInterval(() => {
-      slides[curr].classList.remove('active');
-      curr = (curr + 1) % slides.length;
-      slides[curr].classList.add('active');
-    }, 6000); // 6 seconds fade
+
+  const ctrl = document.getElementById('heroSliderControls');
+  const dots = document.getElementById('heroCtrlDots');
+  if (ctrl && dots) {
+    ctrl.hidden = imgs.length < 2;
+    dots.innerHTML = imgs.map((_, i) => `<button type="button" class="hero-dot-btn ${i === 0 ? 'active' : ''}" onclick="setHeroSlide(${i})" aria-label="عرض الصورة ${i + 1}" aria-current="${i === 0 ? 'true' : 'false'}"></button>`).join('');
+  }
+
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (imgs.length > 1 && !reduceMotion) {
+    heroSliderTimer = setInterval(() => {
+      if (!document.hidden) setHeroSlide(heroSlideIndex + 1);
+    }, 5000);
   }
 }
+window.initHeroSlider = initHeroSlider;
 
 const STORAGE_KEY_SETTINGS = 'alanwar_settings_v2';
 function applySiteSettings() {
@@ -1550,15 +1635,16 @@ function applySiteSettings() {
   if (saved) {
     try {
       const s = JSON.parse(saved);
-      // Hero text overrides removed to allow hardcoded HTML to show
+      initHeroSlider(s);
+      if (s.heroDesc) document.getElementById('dynHeroDesc').textContent = s.heroDesc;
       if (s.aboutTitle) document.getElementById('dynAboutTitle').textContent = s.aboutTitle;
       if (s.aboutDesc) {
         const lines = s.aboutDesc.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-        document.getElementById('dynAboutDesc').innerHTML = lines.map((l, i) => 
-          `<div class="reveal left" style="transition-delay: ${(i + 1) * 0.15}s; margin-bottom: 8px;">${l}</div>`
+        document.getElementById('dynAboutDesc').innerHTML = lines.map((l, i) =>
+          `<div class="reveal left" style="transition-delay: ${Math.min(i, 4) * 0.1}s; margin-bottom: 8px;">${l}</div>`
         ).join('');
       }
-      
+
       if (s.catShower) document.getElementById('dynCatShower').textContent = s.catShower;
       if (s.catShutter) document.getElementById('dynCatShutter').textContent = s.catShutter;
       if (s.catAluminum) document.getElementById('dynCatAluminum').textContent = s.catAluminum;
@@ -1566,19 +1652,18 @@ function applySiteSettings() {
       if (s.catPlisse) document.getElementById('dynCatPlisse').textContent = s.catPlisse;
       if (s.catFacades) document.getElementById('dynCatFacades').textContent = s.catFacades;
       if (s.catAccordion) document.getElementById('dynCatAccordion').textContent = s.catAccordion;
-      
+
       if (s.mapAddress) {
         let mapVal = s.mapAddress;
         if (mapVal.includes('/embed') || mapVal.includes('output=embed')) {
           document.getElementById('dynMapIframe').src = mapVal;
         } else if (mapVal.startsWith('http')) {
-          // If it's a regular link, we can't embed it. Use a fallback map.
           document.getElementById('dynMapIframe').src = `https://maps.google.com/maps?q=${encodeURIComponent('مصر')}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
         } else {
           document.getElementById('dynMapIframe').src = `https://maps.google.com/maps?q=${encodeURIComponent(mapVal)}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
         }
       }
-      
+
       if (s.complaintPhone) {
         document.getElementById('dynComplaintPhone').textContent = s.complaintPhone;
         document.getElementById('dynComplaintPhone').href = `tel:${s.complaintPhone}`;
@@ -1588,66 +1673,184 @@ function applySiteSettings() {
       if (s.socialTiktok) document.getElementById('dynSocialTiktok').href = s.socialTiktok;
       if (s.socialWa) {
         let waNum = s.socialWa.replace(/\D/g, '');
-        if (waNum.startsWith('01') && waNum.length === 11) {
-          waNum = '20' + waNum.substring(1);
-        } else if (waNum.startsWith('1') && waNum.length === 10) {
-          waNum = '20' + waNum;
-        }
-        document.getElementById('dynSocialWa').href = `https://api.whatsapp.com/send/?phone=${waNum}`;
+        if (waNum.startsWith('01') && waNum.length === 11) waNum = '20' + waNum.substring(1);
+        else if (waNum.startsWith('1') && waNum.length === 10) waNum = '20' + waNum;
+        if (waNum) document.getElementById('dynSocialWa').href = `https://wa.me/${waNum}`;
       }
-      
-    } catch(e) {
+
+      if (s.prcShower) priceRules.shower.base = Number(s.prcShower) / 10000;
+      if (s.prcShutter) priceRules.shutter.base = Number(s.prcShutter) / 10000;
+      if (s.prcAluminum) priceRules.aluminum.base = Number(s.prcAluminum) / 10000;
+      if (s.prcUPVC) priceRules.upvc.base = Number(s.prcUPVC) / 10000;
+      if (s.prcPlisse) priceRules.plisse.base = Number(s.prcPlisse) / 10000;
+      if (s.prcFacades) priceRules.facades.base = Number(s.prcFacades) / 10000;
+      if (s.prcMontal) priceRules.montal.base = Number(s.prcMontal) / 10000;
+      if (s.prcAccordion) priceRules.accordion.base = Number(s.prcAccordion);
+    } catch (e) {
       console.error("Error in applySiteSettings:", e);
     } finally {
-      // Re-observe any dynamically created reveal elements
       setTimeout(observeReveal, 50);
     }
   } else {
     setTimeout(observeReveal, 50);
   }
 }
+window.applySiteSettings = applySiteSettings;
+
+function hasTrackedStock(p) {
+  return p && p.stock !== undefined && p.stock !== null && p.stock !== '' && !isNaN(Number(p.stock));
+}
+
+function getStockBadgeHTML(p) {
+  if (!hasTrackedStock(p)) return '';
+  const st = Number(p.stock);
+  if (st <= 0) return '<span class="stock-pill out">❌ نفدت الكمية حالياً</span>';
+  if (st <= 4) return `<span class="stock-pill low">⚠️ متبقي ${st} فقط في المخزن</span>`;
+  return `<span class="stock-pill in">✅ متوفر بالمخزن: ${st}</span>`;
+}
+
+function populateOrderProductSelect() {
+  const sel = document.getElementById('oProduct');
+  if (!sel) return;
+  const prev = sel.value;
+  let opts = '<option value="">-- اختار المنتج --</option>';
+  allProducts.forEach((p, idx) => {
+    const stTxt = hasTrackedStock(p) ? (Number(p.stock) <= 0 ? ' (نفدت الكمية)' : ` (متاح: ${p.stock})`) : '';
+    const prcTxt = (p.category === 'shower' || p.show_price) && p.base_price ? ` — ${Number(p.base_price).toLocaleString()} ج.م` : '';
+    opts += `<option value="${p.name_ar}" data-pid="${p.id}">${idx + 1}. ${p.name_ar}${prcTxt}${stTxt}</option>`;
+  });
+  opts += '<option value="تفصيل بمقاس خاص / منتج آخر">تفصيل بمقاس خاص / منتج آخر</option>';
+  sel.innerHTML = opts;
+  if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+  onOrderProductChange();
+}
+
+function getSelectedOrderProduct() {
+  const sel = document.getElementById('oProduct');
+  if (!sel || !sel.value) return null;
+  const opt = sel.options[sel.selectedIndex];
+  const pid = opt ? opt.getAttribute('data-pid') : '';
+  return allProducts.find(p => (pid && p.id === pid) || p.name_ar === sel.value) || null;
+}
+
+function onOrderProductChange() {
+  const p = getSelectedOrderProduct();
+  const infoBox = document.getElementById('oProductInfo');
+  const colorSel = document.getElementById('oColor');
+  if (colorSel) {
+    const prevColor = colorSel.value;
+    const cols = (p && Array.isArray(p.colors) && p.colors.length)
+      ? p.colors
+      : ['أبيض', 'أسود مط', 'فضي ألومنيوم', 'فاميه', 'شفاف', 'خشبي'];
+    colorSel.innerHTML = '<option value="">-- اختر اللون --</option>' +
+      cols.map(c => `<option value="${c}">${c}</option>`).join('') +
+      '<option value="لون خاص">لون خاص (اكتبه بالأسفل)</option>';
+    if (prevColor && Array.from(colorSel.options).some(o => o.value === prevColor)) colorSel.value = prevColor;
+    onOrderColorChange();
+  }
+  if (infoBox) {
+    if (!p) { infoBox.hidden = true; return; }
+    const parts = [];
+    if ((p.category === 'shower' || p.show_price) && p.base_price) {
+      parts.push(`💰 السعر: ${Number(p.base_price).toLocaleString()} ج.م / ${p.price_unit || 'قطعة'}`);
+    }
+    if (hasTrackedStock(p)) {
+      parts.push(Number(p.stock) > 0 ? `📦 المتبقي بالمخزن: ${p.stock}` : '❌ نفدت الكمية');
+    }
+    if (p.dimensions) parts.push(`📐 المقاس القياسي: ${p.dimensions}`);
+    infoBox.innerHTML = parts.join(' &nbsp;|&nbsp; ');
+    infoBox.hidden = parts.length === 0;
+  }
+}
+
+function onOrderColorChange() {
+  const c = document.getElementById('oColor');
+  const custom = document.getElementById('oCustomColor');
+  if (!c || !custom) return;
+  custom.style.display = c.value === 'لون خاص' ? 'block' : 'none';
+}
+
+function onOrderQtyOrSizeChange() {
+  /* تحديث فوري لو هناك احتياج مستقبلاً */
+}
 
 function loadProducts(cat) {
   allProducts = getStoredProducts();
+  populateOrderProductSelect();
   const filtered = cat ? allProducts.filter(p => p.category === cat) : allProducts;
   renderProducts(filtered);
 }
+window.loadProducts = loadProducts;
+
+function setCatalogLayout(mode) {
+  const g = document.getElementById('productsGrid');
+  const v = document.getElementById('idxViewVert');
+  const h = document.getElementById('idxViewHoriz');
+  if (!g) return;
+  const isVert = mode === 'vertical';
+  g.classList.toggle('is-grid-view', isVert);
+  g.classList.toggle('is-horiz-view', !isVert);
+  if (v) v.classList.toggle('active', isVert);
+  if (h) h.classList.toggle('active', !isVert);
+}
+function toggleCatalogLayout() {
+  const g = document.getElementById('productsGrid');
+  setCatalogLayout(g && g.classList.contains('is-grid-view') ? 'horizontal' : 'vertical');
+}
+window.setCatalogLayout = setCatalogLayout;
+window.toggleCatalogLayout = toggleCatalogLayout;
+(function () {
+  if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+    document.addEventListener('DOMContentLoaded', function () { setCatalogLayout('vertical'); });
+  }
+})();
 
 function renderProducts(prods) {
   Object.values(sliderTimers).forEach(clearInterval);
   sliderTimers = {};
 
+  const cnt = document.getElementById('catalogCount');
+  if (cnt) cnt.textContent = prods.length ? `المتاح: ${prods.length} منتج` : 'لا توجد منتجات';
+
   const g = document.getElementById('productsGrid');
   if (!prods.length) {
-    g.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:60px;grid-column:1/-1;font-size:18px;">لا توجد أعمال مضافة في هذه الفئة حالياً. يمكنك إضافة منتجات جديدة من لوحة التحكم.</div>';
+    g.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px 16px;grid-column:1/-1;font-size:17px;">لا توجد أعمال مضافة في هذه الفئة حالياً.</div>';
     return;
   }
 
   g.innerHTML = prods.map((p, index) => {
-    const imgs = Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images||'[]') : []);
+    const imgs = Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images || '[]') : []);
     const icon = catIcons[p.category] || '📦';
-    
-    const slides = imgs.length ? imgs.map((url, i) =>
+    const showPrice = p.category === 'shower' || p.show_price === true;
+    const outOfStock = hasTrackedStock(p) && Number(p.stock) <= 0;
+    const colorsList = Array.isArray(p.colors) && p.colors.length ? p.colors : [];
+
+    const slides = imgs.length ? imgs.map((url) =>
       `<div class="card-slide" onclick="event.stopPropagation(); openProductInfoModal('${p.id}')">
          <div class="img-blur-bg" style="background-image:url('${url}')"></div>
-         <img src="${url}" alt="${p.name_ar}" loading="lazy">
-         <div class="slide-overlay-hint">📋 اضغط لعرض التفاصيل والمواصفات الكاملة</div>
+         <img src="${url}" alt="${p.name_ar}" width="800" height="500" loading="lazy" decoding="async">
+         <div class="slide-overlay-hint">📋 اضغط للتفاصيل الكاملة</div>
        </div>`
     ).join('') : `<div class="card-slide card-slide-placeholder" onclick="event.stopPropagation(); openProductInfoModal('${p.id}')">${icon}<span style="font-size:14px;margin-top:10px;">اضغط لعرض المواصفات</span></div>`;
 
     const dots = imgs.length > 1 ? imgs.map((_, i) =>
-      `<button class="slider-dot${i===0 ? ' active' : ''}" onclick="event.stopPropagation(); slideTo(this, ${i})"></button>`
+      `<button type="button" class="slider-dot${i === 0 ? ' active' : ''}" aria-label="صورة ${i + 1}" onclick="event.stopPropagation(); slideTo(this, ${i})"></button>`
     ).join('') : '';
 
     const prevNext = imgs.length > 1 ? `
-      <button class="slider-btn slider-prev" onclick="event.stopPropagation(); slideCard(this, -1)">›</button>
-      <button class="slider-btn slider-next" onclick="event.stopPropagation(); slideCard(this, 1)">‹</button>` : '';
+      <button type="button" class="slider-btn slider-prev" aria-label="الصورة السابقة" onclick="event.stopPropagation(); slideCard(this, -1)">›</button>
+      <button type="button" class="slider-btn slider-next" aria-label="الصورة التالية" onclick="event.stopPropagation(); slideCard(this, 1)">‹</button>` : '';
 
-    const feats = Array.isArray(p.features) ? p.features : (typeof p.features==='string' ? JSON.parse(p.features||'[]') : []);
-    const featsHTML = feats.map(f => `<span class="feat-tag">✔ ${f}</span>`).join('');
+    const feats = Array.isArray(p.features) ? p.features : (typeof p.features === 'string' ? JSON.parse(p.features || '[]') : []);
+    const compactTags = [];
+    if (p.dimensions) compactTags.push(`<span class="feat-tag">📐 ${p.dimensions}</span>`);
+    if (colorsList.length) compactTags.push(`<span class="feat-tag">🎨 ${colorsList.slice(0, 2).join('، ')}${colorsList.length > 2 ? '…' : ''}</span>`);
+    if (compactTags.length < 2 && feats.length) compactTags.push(`<span class="feat-tag">✔ ${feats[0]}</span>`);
+    const extraCount = feats.length + (colorsList.length > 2 ? 1 : 0);
+    if (extraCount > 1) compactTags.push(`<span class="feat-tag feat-more">+ تفاصيل ومواصفات</span>`);
 
     return `
-    <div class="product-card reveal zoom" id="card_${p.id}" data-id="${p.id}" onclick="openProductInfoModal('${p.id}')" style="cursor:pointer; transition-delay: ${index * 0.15}s;">
+    <div class="product-card reveal zoom" id="card_${p.id}" data-id="${p.id}" onclick="openProductInfoModal('${p.id}')" style="cursor:pointer; transition-delay: ${(index % 3) * 0.08}s;">
       <div class="card-slider" data-idx="0" data-count="${imgs.length}">
         ${p.badge ? `<div class="product-badge-abs">${p.badge}</div>` : ''}
         <div class="card-slider-imgs">${slides}</div>
@@ -1656,17 +1859,18 @@ function renderProducts(prods) {
       </div>
       <div class="product-body">
         <div>
+          ${getStockBadgeHTML(p)}
           <h3>${p.name_ar}</h3>
           <div class="en-name">${p.name_en || ''}</div>
           <p>${p.description || ''}</p>
-          <div class="product-features">${featsHTML}</div>
+          <div class="product-features">${compactTags.join('')}</div>
         </div>
         <div class="product-footer" onclick="event.stopPropagation();">
-          <div style="${p.category === 'shower' ? '' : 'display:none;'}">
+          <div style="${showPrice ? '' : 'display:none;'}">
             <div class="price-from">السعر التقديري</div>
             <div class="price-value">${Number(p.base_price).toLocaleString()} <span class="price-unit">ج.م / ${p.price_unit}</span></div>
           </div>
-          <button class="btn-calc" onclick="openProductInfoModal('${p.id}')" style="${p.category !== 'shower' ? 'width:100%; justify-content:center;' : ''}"><span>🏷️</span> ${p.category === 'shower' ? 'تفاصيل المنتج والتسعير' : 'تفاصيل المنتج وعرض الصور'}</button>
+          <button type="button" class="btn-calc" onclick="openProductInfoModal('${p.id}')" style="${!showPrice ? 'width:100%; justify-content:center;' : ''}"><span>🏷️</span> ${outOfStock ? 'المواصفات (نفد)' : (showPrice ? 'التفاصيل والطلب' : 'المواصفات والصور')}</button>
         </div>
       </div>
     </div>`;
@@ -1681,57 +1885,67 @@ function openProductInfoModal(pid) {
   const p = allProducts.find(x => x.id === pid);
   if (!p) return;
   activePimObj = p;
-  pimImages = Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images||'[]') : []);
+  pimImages = Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images || '[]') : []);
   pimIdx = 0;
 
   document.getElementById('pimNameAr').textContent = p.name_ar;
-
   document.getElementById('pimTitleSide').textContent = p.name_ar;
   document.getElementById('pimNameEnSide').textContent = p.name_en || 'Al-Anwar Premium Product';
   document.getElementById('pimCatBadge').textContent = catNames[p.category] || 'منتجات الأنوار';
+  document.getElementById('pimStockRow').innerHTML = getStockBadgeHTML(p);
   document.getElementById('pimPriceVal').textContent = Number(p.base_price).toLocaleString();
   document.getElementById('pimPriceUnit').textContent = `ج.م / ${p.price_unit}`;
   document.getElementById('pimDesc').textContent = p.description || 'تم توريد وتصنيع هذا المنتج بأعلى خامات ومواصفات الألومنيوم والزجاج السيكوريت المعتمدة.';
 
-  const feats = Array.isArray(p.features) ? p.features : (typeof p.features==='string' ? JSON.parse(p.features||'[]') : []);
+  const specsMeta = [];
+  if (p.dimensions) specsMeta.push(`<span class="feat-tag">📐 المقاس القياسي: ${p.dimensions}</span>`);
+  if (Array.isArray(p.colors) && p.colors.length) specsMeta.push(`<span class="feat-tag">🎨 الألوان: ${p.colors.join('، ')}</span>`);
+  document.getElementById('pimSpecsMeta').innerHTML = specsMeta.join('');
+
+  const feats = Array.isArray(p.features) ? p.features : (typeof p.features === 'string' ? JSON.parse(p.features || '[]') : []);
   document.getElementById('pimFeats').innerHTML = feats.length ? feats.map(f => `<span>✔ ${f}</span>`).join('') : '<span>✔ مواصفات قياسية معتمدة</span><span>✔ تركيب احترافي بالليزر</span><span>✔ ضمان شامل من الأنوار</span>';
 
-  // Render modal 6-image slider
   const track = document.getElementById('pimSliderTrack');
   const dotsBox = document.getElementById('pimSliderDots');
   if (pimImages.length) {
-    track.innerHTML = pimImages.map((u, i) => `<div class="prod-slide-item"><div class="img-blur-bg" style="background-image:url('${u}')"></div><img src="${u}" alt="${p.name_ar}"></div>`).join('');
-    dotsBox.innerHTML = pimImages.map((_, i) => `<button class="${i===0?'active':''}" onclick="slidePimTo(${i})"></button>`).join('');
+    track.innerHTML = pimImages.map((u) => `<div class="prod-slide-item"><div class="img-blur-bg" style="background-image:url('${u}')"></div><img src="${u}" alt="${p.name_ar}" width="800" height="600" decoding="async"></div>`).join('');
+    dotsBox.innerHTML = pimImages.map((_, i) => `<button type="button" class="${i === 0 ? 'active' : ''}" aria-label="صورة ${i + 1}" onclick="slidePimTo(${i})"></button>`).join('');
   } else {
     track.innerHTML = `<div class="prod-slide-item" style="display:flex;align-items:center;justify-content:center;background:#0A1628;color:var(--white);font-size:42px;">📦</div>`;
     dotsBox.innerHTML = '';
   }
   slidePimTo(0);
 
-  // Hide or show pricing in the modal
-  document.querySelector('.prod-info-pricebox').style.display = p.category === 'shower' ? 'flex' : 'none';
-  document.getElementById('pimBtnCalc').style.display = p.category === 'shower' ? 'flex' : 'none';
+  const showPrice = p.category === 'shower' || p.show_price === true;
+  document.querySelector('.prod-info-pricebox').style.display = showPrice ? 'flex' : 'none';
+  document.getElementById('pimBtnCalc').style.display = showPrice ? 'flex' : 'none';
 
-  // Set action buttons inside modal
+  const outOfStock = hasTrackedStock(p) && Number(p.stock) <= 0;
+  const orderBtn = document.getElementById('pimBtnOrder');
+  orderBtn.disabled = outOfStock;
+  orderBtn.innerHTML = outOfStock
+    ? '<span>❌</span> نفدت الكمية المتاحة في المخزن حالياً'
+    : '<span>📋</span> اطلب بوليصة معاينة رسمية لهذا المنتج الآن ←';
+
   document.getElementById('pimBtnCalc').onclick = () => {
     closeProductInfoModal();
     openCalcFor(p.category, p.base_price);
   };
-  document.getElementById('pimBtnOrder').onclick = () => {
+  orderBtn.onclick = () => {
+    if (outOfStock) return;
     closeProductInfoModal();
     const sel = document.getElementById('oProduct');
-    // Find matching option or set value directly
-    if (sel.querySelector(`option[value="${p.name_ar}"]`)) {
+    if (Array.from(sel.options).some(o => o.value === p.name_ar)) {
       sel.value = p.name_ar;
     } else {
-      // Add or set temporary option
       const opt = document.createElement('option');
-      opt.value = p.name_ar; opt.text = p.name_ar; opt.selected = true;
+      opt.value = p.name_ar; opt.text = p.name_ar; opt.setAttribute('data-pid', p.id); opt.selected = true;
       sel.appendChild(opt);
     }
+    onOrderProductChange();
     calcPrefill = { product: p.name_ar, price: p.base_price, notes: `طلب خاص للمنتج: ${p.name_ar} (بسعر ${p.base_price} ج.م / ${p.price_unit})` };
     document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
-    showToast(`✅ تم اختيار المنتج: ${p.name_ar}، سجل بياناتك لإصدار البوليصة فوراً`);
+    showToast(`✅ تم اختيار المنتج: ${p.name_ar}، اختر اللون وسجل بياناتك لإصدار البوليصة`);
   };
 
   document.getElementById('productInfoModal').classList.add('open');
@@ -1866,7 +2080,11 @@ try {
 function openCalcFor(cat, basePrice) {
   const sel = document.getElementById('calcProduct');
   if (cat && sel.querySelector(`option[value="${cat}"]`)) sel.value = cat;
-  if (basePrice) priceRules[cat] = { ...(priceRules[cat] || {}), base: basePrice };
+  if (basePrice) {
+    const rule = priceRules[cat] || { byArea: true };
+    const scaled = (rule.byArea && basePrice > 50) ? basePrice / 10000 : basePrice;
+    priceRules[cat] = { ...rule, base: scaled };
+  }
   document.getElementById('calculator').scrollIntoView({ behavior: 'smooth' });
   updateCalcProduct();
   calculatePrice();
@@ -2042,12 +2260,33 @@ function getLocationGPS() {
   }
 }
 
+function clearOrderErrors() {
+  ['oName', 'oPhone1', 'oPhone2', 'oProduct', 'oColor', 'oServiceType', 'oGov', 'oDistrict', 'oStreet', 'oHouse', 'oFloor'].forEach(id => {
+    const inp = document.getElementById(id);
+    const err = document.getElementById('err_' + id);
+    if (inp) inp.removeAttribute('aria-invalid');
+    if (err) err.textContent = '';
+  });
+}
+
+function setFieldErr(id, msg) {
+  const inp = document.getElementById(id);
+  const err = document.getElementById('err_' + id);
+  if (inp) inp.setAttribute('aria-invalid', 'true');
+  if (err) err.textContent = msg;
+  return inp;
+}
+
 function submitOrder() {
+  clearOrderErrors();
+  const btn = document.getElementById('submitBtn');
   const name = document.getElementById('oName').value.trim();
   const phone1 = document.getElementById('oPhone1').value.trim();
   const phone2 = document.getElementById('oPhone2').value.trim();
-  
-  const gov = document.getElementById('oGov').value;
+
+  const govSelect = document.getElementById('oGov');
+  const gov = govSelect.value;
+  const govText = govSelect.selectedIndex >= 0 ? govSelect.options[govSelect.selectedIndex].text : gov;
   const district = document.getElementById('oDistrict').value;
   const street = document.getElementById('oStreet').value.trim();
   const house = document.getElementById('oHouse').value.trim();
@@ -2055,24 +2294,74 @@ function submitOrder() {
   const landmark = document.getElementById('oLandmark').value.trim();
   const gpsLink = document.getElementById('oGPSLink').value;
 
-  const prod = document.getElementById('oProduct').value;
-  const qty = parseInt(document.getElementById('oQty').value) || 1;
+  const prodSelect = document.getElementById('oProduct');
+  const prod = prodSelect.value;
+  const prodObj = getSelectedOrderProduct();
+  const colorSel = document.getElementById('oColor');
+  const customColor = document.getElementById('oCustomColor').value.trim();
+  const color = colorSel ? (colorSel.value === 'لون خاص' ? (customColor || 'لون خاص') : colorSel.value) : '';
+  const qty = parseInt(document.getElementById('oQty').value, 10) || 1;
   const serviceType = document.getElementById('oServiceType').value;
   const width = parseFloat(document.getElementById('oWidth').value) || 0;
+  const length = parseFloat(document.getElementById('oLength').value) || 0;
   const height = parseFloat(document.getElementById('oHeight').value) || 0;
   const notes = document.getElementById('oNotes').value.trim();
 
-  const nameParts = name.split(' ').filter(n => n.length > 0);
-  if (nameParts.length < 3) { showToast('⚠️ يرجى كتابة الاسم ثلاثي على الأقل'); return; }
-  
-  if (!phone1.startsWith('01') || phone1.length < 11) { showToast('⚠️ يرجى التأكد من رقم المحمول الأساسي (يجب أن يبدأ بـ 01 ويتكون من 11 رقم)'); return; }
-  if (!phone2) { showToast('⚠️ يرجى إدخال رقم هاتف بديل للتواصل'); return; }
-  
-  if (!serviceType) { showToast('⚠️ يرجى اختيار نوع الخدمة أولاً'); return; }
-  if (!gov || !district) { showToast('⚠️ يرجى اختيار المحافظة والمنطقة'); return; }
-  if (!street || !house || !floor) { showToast('⚠️ يرجى إكمال جميع بيانات العنوان (الشارع، العقار، الدور)'); return; }
-  if (!prod) { showToast('⚠️ يرجى اختيار المنتج المطلوب'); return; }
+  let firstBad = null;
+  const nameParts = name.split(/\s+/).filter(n => n.length > 0);
+  if (nameParts.length < 3) firstBad = firstBad || setFieldErr('oName', 'يرجى كتابة الاسم ثلاثي على الأقل');
+
+  const cleanP1 = phone1.replace(/[\s-]/g, '');
+  if (!/^01[0-9]{9}$/.test(cleanP1)) firstBad = firstBad || setFieldErr('oPhone1', 'رقم المحمول الأساسي يجب أن يبدأ بـ 01 ويتكون من 11 رقم');
+  if (!phone2) firstBad = firstBad || setFieldErr('oPhone2', 'يرجى إدخال رقم هاتف بديل للتواصل');
+
+  if (!prod) firstBad = firstBad || setFieldErr('oProduct', 'يرجى اختيار المنتج أو نوع الكابينة المطلوبة');
+  if (!color) firstBad = firstBad || setFieldErr('oColor', 'يرجى اختيار اللون المطلوب');
+  if (!serviceType) firstBad = firstBad || setFieldErr('oServiceType', 'يرجى اختيار نوع الخدمة أولاً');
+  if (!gov) firstBad = firstBad || setFieldErr('oGov', 'يرجى اختيار المحافظة');
+  if (!district) firstBad = firstBad || setFieldErr('oDistrict', 'يرجى اختيار المنطقة / الحي');
+  if (!street) firstBad = firstBad || setFieldErr('oStreet', 'يرجى كتابة اسم الشارع');
+  if (!house) firstBad = firstBad || setFieldErr('oHouse', 'يرجى كتابة رقم العقار');
+  if (!floor) firstBad = firstBad || setFieldErr('oFloor', 'يرجى كتابة الدور ورقم الشقة');
+
   if (qty < 1) { showToast('⚠️ يرجى إدخال كمية صحيحة'); return; }
+  if (firstBad) {
+    firstBad.focus();
+    showToast('⚠️ يرجى استكمال البيانات المطلوبة المحددة باللون الأحمر');
+    return;
+  }
+
+  // التحقق من المخزون وخصم الكمية فورياً
+  let updatedProds = getStoredProducts();
+  let targetProd = prodObj ? updatedProds.find(x => x.id === prodObj.id) : updatedProds.find(x => x.name_ar === prod);
+  let stockDeducted = 0;
+
+  if (targetProd && hasTrackedStock(targetProd)) {
+    const avail = Number(targetProd.stock);
+    if (avail < qty) {
+      return showToast(avail > 0 ? `❌ نعتذر، الرصيد المتاح من "${targetProd.name_ar}" هو ${avail} فقط` : `❌ نعتذر، نفدت الكمية المتاحة من "${targetProd.name_ar}"`);
+    }
+  }
+
+  let acrylicStockAfter = null;
+  if (prod.includes('أكريلك') || prod.includes('اكريلك')) {
+    let stock = parseInt(localStorage.getItem('anwar_acrylic_stock'), 10);
+    if (!isNaN(stock)) {
+      if (stock < qty) {
+        return showToast(`❌ نعتذر، الرصيد المتاح في المخزن حالياً هو ${stock} وحدة فقط`);
+      }
+      acrylicStockAfter = stock - qty;
+    }
+  }
+
+  if (targetProd && hasTrackedStock(targetProd)) {
+    targetProd.stock = Math.max(0, Number(targetProd.stock) - qty);
+    stockDeducted = qty;
+    localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(updatedProds));
+  }
+  if (acrylicStockAfter !== null) {
+    localStorage.setItem('anwar_acrylic_stock', String(acrylicStockAfter));
+  }
 
   const fullAddress = `${govText} - منطقة ${district} - شارع ${street} - عقار ${house} - دور/شقة ${floor}` + (landmark ? ` - علامة مميزة: ${landmark}` : '') + (gpsLink ? ` - [رابط GPS: ${gpsLink}]` : '');
   btn.disabled = true; btn.textContent = '⏳ جاري إرسال الطلب وإصدار البوليصة...';
@@ -2081,52 +2370,42 @@ function submitOrder() {
   const orderNumber = 'ANW-' + now.getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
   const dateStr = now.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-  let estPrice = calcPrefill.price || 0;
-  if (!estPrice && (width || length) && height) {
-    const areaCm = (parseFloat(width||0) + parseFloat(length||0)) * parseFloat(height);
-    estPrice = Math.round(areaCm * 0.125 * qty);
-  } else if (estPrice && qty > 1) {
+  let unitPrice = targetProd && targetProd.base_price ? Number(targetProd.base_price) : 0;
+  let estPrice = (calcPrefill.product === prod && calcPrefill.price) ? Number(calcPrefill.price) : 0;
+  if (!estPrice) {
+    if (unitPrice > 0 && (!targetProd || targetProd.price_unit === 'قطعة' || targetProd.category === 'shower' || targetProd.category === 'accordion')) {
+      estPrice = unitPrice * qty;
+    } else if ((width || length) && height) {
+      const areaCm = (width + length) * height;
+      estPrice = Math.round(areaCm * 0.125 * qty);
+    }
+  } else if (qty > 1) {
     estPrice = estPrice * qty;
   }
-  
-  const govSelect = document.getElementById('oGov');
-  const govText = govSelect.options[govSelect.selectedIndex].text;
-  
-  let extraFee = 0;
-  if (district.includes('300')) {
-    extraFee = 300;
-  } else if (district.includes('700') || govText.includes('700')) {
-    extraFee = 700;
-  }
-  
-  if (extraFee > 0 && estPrice > 0) {
-    estPrice += extraFee;
-  }
 
-  // Deduct from inventory if Acrylic
-  if (prod.includes('أكريلك') || prod.includes('اكريلك')) {
-    let stock = parseInt(localStorage.getItem('anwar_acrylic_stock'));
-    if (!isNaN(stock)) {
-      if (stock < qty) {
-        btn.disabled = false; btn.textContent = 'تأكيد الطلب';
-        return showToast(`❌ نعتذر، الرصيد المتاح من هذا المنتج في المخزن حالياً هو ${stock} وحدة فقط`);
-      }
-      localStorage.setItem('anwar_acrylic_stock', stock - qty);
-    }
-  }
+  let extraFee = 0;
+  if (district.includes('300')) extraFee = 300;
+  else if (district.includes('700') || govText.includes('700')) extraFee = 700;
+  if (extraFee > 0 && estPrice > 0) estPrice += extraFee;
 
   const orderObj = {
-    id: 'ord_' + Date.now(),
+    id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     order_number: orderNumber,
     customer_name: name,
-    customer_phone: phone1 + ' | ' + phone2,
+    customer_phone: cleanP1 + ' | ' + phone2,
     governorate: gov,
+    district: district,
     full_address: fullAddress,
+    product_id: targetProd ? targetProd.id : '',
     product_name: prod,
+    color: color,
     quantity: qty,
+    stock_deducted: stockDeducted,
     service_type: serviceType,
     width_cm: width,
+    length_cm: length,
     height_cm: height,
+    unit_price: unitPrice,
     notes: notes || 'لا توجد ملاحظات إضافية',
     estimated_price: estPrice,
     status: 'new',
@@ -2136,20 +2415,38 @@ function submitOrder() {
 
   saveOrderToStore(orderObj);
   currentOrderSubmitted = orderObj;
+  loadProducts(null);
+
+  if (typeof window.syncClientOrderToCloud === 'function') {
+    window.syncClientOrderToCloud(orderObj, updatedProds, acrylicStockAfter);
+  }
+
+  // تجهيز زر الواتساب على رسالة النجاح
+  const waBtn = document.getElementById('successWaBtn');
+  if (waBtn) {
+    const waAnchor = document.getElementById('dynSocialWa');
+    let waHref = waAnchor ? waAnchor.getAttribute('href') : '';
+    let waNum = (waHref || '').replace(/\D/g, '') || '201121740271';
+    const dimsTxt = (width && height) ? `${width}${length ? '×' + length : ''}×${height} سم` : (targetProd && targetProd.dimensions ? targetProd.dimensions : 'معاينة');
+    const waMsg = `طلب جديد (${orderNumber})\nالمنتج: ${prod}\nاللون: ${color}\nالمقاس: ${dimsTxt}\nالكمية: ${qty}\nالسعر التقديري: ${estPrice ? estPrice.toLocaleString() + ' ج.م' : 'بعد المعاينة'}\nالاسم: ${name}\nالهاتف: ${cleanP1}\nالعنوان: ${fullAddress}`;
+    waBtn.href = `https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`;
+  }
 
   setTimeout(() => {
+    btn.disabled = false;
+    btn.textContent = '✅ تسجيل الطلب وإصدار بوليصة المعاينة الرسمية الآن';
     document.getElementById('orderFormBody').style.display = 'none';
     document.getElementById('successMsg').classList.add('show');
     document.getElementById('orderRefDisplay').textContent = 'رقم البوليصة: ' + orderNumber;
-    showToast('🎉 تم إرسال طلبك بنجاح للمكتب الفني!');
-  }, 600);
+    showToast('🎉 تم إرسال طلبك بنجاح وخصم الكمية وتحديث المخزون!');
+  }, 450);
 }
 
 function quickTrackOrder() {
   const val = document.getElementById('heroTrackInput').value.trim();
   if (!val) { showToast('⚠️ يرجى إدخال رقم البوليصة أو رقم الهاتف أولاً'); return; }
   const orders = getStoredOrders();
-  const found = orders.find(o => o.order_number.toLowerCase() === val.toLowerCase() || o.customer_phone.includes(val));
+  const found = orders.find(o => o.order_number.toLowerCase() === val.toLowerCase() || (o.customer_phone && o.customer_phone.includes(val)));
   if (found) {
     currentOrderSubmitted = found;
     openWaybillModal();
@@ -2167,23 +2464,39 @@ function openWaybillModal() {
   document.getElementById('wbName').textContent = o.customer_name;
   document.getElementById('wbPhone').textContent = o.customer_phone;
   document.getElementById('wbGov').textContent = o.full_address || o.governorate;
-  document.getElementById('wbProduct').textContent = o.product_name + (o.quantity && o.quantity > 1 ? ` (الكمية: ${o.quantity})` : '') + (o.service_type ? ` - [${o.service_type}]` : '');
+  document.getElementById('wbProduct').textContent = o.product_name + (o.quantity ? ` (الكمية: ${o.quantity})` : '') + (o.service_type ? ` - [${o.service_type}]` : '');
+  const wbCol = document.getElementById('wbColor');
+  if (wbCol) wbCol.textContent = o.color || 'حسب المعاينة';
   document.getElementById('wbDims').textContent = (o.width_cm && o.height_cm) ? `${o.width_cm} × ${o.height_cm} سم` + (o.length_cm ? ` (طول: ${o.length_cm})` : '') : 'سيتم تحديده بالمعاينة';
   document.getElementById('wbNotes').textContent = o.notes;
-  document.getElementById('wbPrice').innerHTML = o.estimated_price ? `${Number(o.estimated_price).toLocaleString()} ج.م` + (o.full_address.includes('300') ? `<br><small style="color:#ef4444; font-weight:bold;">(شامل 300 ج.م رسوم إضافية للشحن والتركيب)</small>` : (o.full_address.includes('700') ? `<br><small style="color:#ef4444; font-weight:bold;">(شامل 700 ج.م رسوم إضافية للشحن والتركيب)</small>` : '')) : 'تُحدد بعد المعاينة';
+  const addrStr = o.full_address || '';
+  document.getElementById('wbPrice').innerHTML = o.estimated_price ? `${Number(o.estimated_price).toLocaleString()} ج.م` + (addrStr.includes('300') ? `<br><small style="color:#ef4444; font-weight:bold;">(شامل 300 ج.م رسوم إضافية للشحن والتركيب)</small>` : (addrStr.includes('700') ? `<br><small style="color:#ef4444; font-weight:bold;">(شامل 700 ج.م رسوم إضافية للشحن والتركيب)</small>` : '')) : 'تُحدد بعد المعاينة';
 
   const qrDiv = document.getElementById('qrcode');
   qrDiv.innerHTML = '';
-  const qrData = `بوليصة الأنوار للألومنيوم والزجاج\nرقم الطلب: ${o.order_number}\nالعميل: ${o.customer_name}\nالتليفون: ${o.customer_phone}\nالمنتج: ${o.product_name} ${o.quantity > 1 ? '(الكمية: '+o.quantity+')' : ''} ${o.service_type ? '['+o.service_type+']' : ''}\nالسعر التقديري: ${o.estimated_price ? o.estimated_price + ' ج.م' + (o.full_address.includes('300') ? ' (شامل 300 رسوم شحن)' : (o.full_address.includes('700') ? ' (شامل 700 رسوم شحن)' : '')) : 'بعد المعاينة'}\nالتاريخ: ${o.created_at_ar}`;
-  
-  new QRCode(qrDiv, {
-    text: qrData,
-    width: 140,
-    height: 140,
-    colorDark: "#0A1628",
-    colorLight: "#FFFFFF",
-    correctLevel: QRCode.CorrectLevel.M
-  });
+  if (typeof QRCode !== 'undefined') {
+    const shortQrData = [
+      'AL-ANWAR',
+      o.order_number,
+      o.customer_name || '-',
+      o.customer_phone || '-',
+      `${o.product_name || '-'} (${o.color || '-'}) x${o.quantity || 1}`,
+      o.governorate || '-',
+      o.estimated_price ? (o.estimated_price + ' EGP') : 'Preview',
+      o.created_at_ar || ''
+    ].join('\n');
+    try {
+      new QRCode(qrDiv, {
+        text: shortQrData, width: 140, height: 140, colorDark: "#0A1628", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.L
+      });
+    } catch (qrErr) {
+      qrDiv.innerHTML = '';
+      new QRCode(qrDiv, {
+        text: `${o.order_number} | ${o.customer_phone || ''} | ${o.estimated_price || 0}`,
+        width: 140, height: 140, colorDark: "#0A1628", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.L
+      });
+    }
+  }
 
   document.getElementById('waybillModal').classList.add('open');
 }
@@ -2198,16 +2511,25 @@ function showToast(msg) {
 
 function observeReveal() {
   const obs = new IntersectionObserver(entries => {
-    entries.forEach(e => { 
-      if (e.isIntersecting) { 
-        e.target.classList.add('visible'); 
-        obs.unobserve(e.target); 
-      } 
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
     });
-  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-  
-  document.querySelectorAll('.reveal:not(.visible)').forEach(el => obs.observe(el));
+  }, { threshold: 0.04, rootMargin: '0px 0px 80px 0px' });
+
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight + 60 && r.bottom > -60) el.classList.add('visible');
+    else obs.observe(el);
+  });
 }
+
+window.addEventListener('storage', (e) => {
+  if (e.key === STORAGE_KEY_PRODUCTS) loadProducts(null);
+  if (e.key === STORAGE_KEY_SETTINGS) applySiteSettings();
+});
 
 const allGovOptions = [
   {val: "القاهرة", text: "القاهرة (العاصمة)"}, {val: "الجيزة", text: "الجيزة"}, {val: "الإسكندرية", text: "الإسكندرية (+700 ج.م شحن وتركيب)"},
@@ -2261,6 +2583,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 </script>
-<script type="module" src="firebase_client.js"></script>
+<script>
+if (location.protocol !== 'file:') {
+  var fbc = document.createElement('script');
+  fbc.type = 'module';
+  fbc.src = 'firebase_client.js';
+  document.body.appendChild(fbc);
+}
+</script>
+<script src="responsive.js" defer></script>
 </body>
 </html>
