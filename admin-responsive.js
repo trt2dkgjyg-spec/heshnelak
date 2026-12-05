@@ -46,18 +46,18 @@
   doc.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       drawer(false);
-      if (typeof window.closeManualOrderModal === 'function') window.closeManualOrderModal();
-      if (typeof window.closeProductModal === 'function') window.closeProductModal();
-      if (typeof window.closeAdminWaybillModal === 'function') window.closeAdminWaybillModal();
+      ['closeManualOrderModal', 'closeProductModal', 'closeAdminWaybillModal', 'closeOrderDetailsModal', 'closeQuickStockModal', 'closeWorkerModal', 'closeAdvanceModal', 'closeWorkerLogModal', 'closeFinanceEntryModal', 'closeFinanceCatModal', 'closeExpenseModal'].forEach(function (fn) {
+        if (typeof window[fn] === 'function') window[fn]();
+      });
     }
   });
 
   /* ---------- شريط التنقل الزجاجي السفلي (موبايل) ---------- */
   var items = [
     ['orders', '📋', 'الطلبات'],
-    ['inventory', '📦', 'المخزون'],
-    ['products', '🖼️', 'المنتجات'],
-    ['slider', '🎞️', 'الصور']
+    ['inventory', '📦', 'المخزن'],
+    ['workers', '👷', 'العمال'],
+    ['products', '🖼️', 'المنتجات']
   ];
   var nav = doc.createElement('div');
   nav.className = 'a-bottom-nav';

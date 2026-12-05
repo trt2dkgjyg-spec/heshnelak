@@ -635,7 +635,7 @@ select option { background: var(--navy); color: var(--white); }
     <a href="#products">المنتجات والكتالوج</a>
     <a href="#calculator">حاسبة الأسعار المباشرة</a>
     <a href="#order">طلب بوليصة معاينة</a>
-    <a href="#why">لماذا الأنوار</a>
+    <a href="#why">من نحن / لماذا الأنوار</a>
   </div>
 
   <div class="nav-actions">
@@ -649,7 +649,7 @@ select option { background: var(--navy); color: var(--white); }
   <div class="hero-overlay"></div>
   <div class="hero-text-col reveal">
     <h1 id="dynHeroTitle"><span class="gold" id="dynHeroTitleGold">شركة الأنوار</span></h1>
-    <p id="dynHeroDesc">تقدم لك أحدث تصميمات كبائن الشاور وقطاعات الألومنيوم- زجاج سيكوريت فخم - هاندريل - وأبواب UPVC. توريد وتركيب معتمد في جميع محافظات مصر بضمان الأنوار.</p>
+    <p id="dynHeroDesc">نقدم لك أحدث تصميمات كبائن الشاور وقطاعات الألومنيوم - زجاج سيكوريت فخم - هاندريل - وأبواب UPVC. توريد وتركيب معتمد في جميع محافظات مصر بضمان الأنوار.</p>
     
     <div class="hero-cta-group">
       <a href="#calculator" class="hero-btn-primary shimmer-btn">🧮 حاسبة التكلفة الفورية</a>
@@ -664,7 +664,7 @@ select option { background: var(--navy); color: var(--white); }
 </section>
 
 <!-- ── CLIENT TOOLS HUB SECTION ───────────────────────── -->
-<section class="tools-hub-section">
+<section class="tools-hub-section" id="toolsHub">
   <div class="tools-hub-grid">
     
     <!-- LEFT: QUICK OPTIONS -->
@@ -722,42 +722,52 @@ select option { background: var(--navy); color: var(--white); }
     <div class="cat-tab-card active" role="button" tabindex="0" onclick="filterProducts(null, this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts(null,this);}">
       <span class="cat-tab-icon">🌟</span>
       <h3>جميع المنتجات</h3>
-      <p>الكتالوج الكامل (7 أقسام)</p>
+      <p>الكتالوج الكامل (9 أقسام)</p>
     </div>
     <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('shower', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('shower',this);}">
-      <span class="cat-tab-icon">🚿</span>
+      <span class="cat-tab-icon" id="dynCatIconShower">🚿</span>
       <h3 id="dynCatShower">قسم الكبائن</h3>
       <p>أكريلك فولدنج، بولسترين، سيكوريت</p>
     </div>
     <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('shutter', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('shutter',this);}">
-      <span class="cat-tab-icon">🪟</span>
+      <span class="cat-tab-icon" id="dynCatIconShutter">🛡️</span>
       <h3 id="dynCatShutter">شيش حصير (شطر)</h3>
       <p>شطر شركة النيل + شطر مدار</p>
     </div>
     <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('aluminum', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('aluminum',this);}">
-      <span class="cat-tab-icon">🏢</span>
+      <span class="cat-tab-icon" id="dynCatIconAluminum">🏢</span>
       <h3 id="dynCatAluminum">قسم الألومنيوم</h3>
       <p>P.S كبير وصغير، تانجو، VALVE، جامبو</p>
     </div>
     <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('upvc', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('upvc',this);}">
-      <span class="cat-tab-icon">⬜</span>
-      <h3 id="dynCatUPVC">قسم UPVC</h3>
-      <p>وين تك تركي، ema ben مصري</p>
-    </div>
-    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('plisse', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('plisse',this);}">
-      <span class="cat-tab-icon">🕸️</span>
-      <h3 id="dynCatPlisse">قسم البليسيه</h3>
-      <p>سلك بليسيه مروحة وطي للمساحات</p>
+      <span class="cat-tab-icon" id="dynCatIconUPVC">⬜</span>
+      <h3 id="dynCatUPVC">قسم UPVC و البليسيه</h3>
+      <p>وين تك تركي، ema ben مصري، وسلك بليسيه</p>
     </div>
     <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('facades', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('facades',this);}">
-      <span class="cat-tab-icon">🏙️</span>
+      <span class="cat-tab-icon" id="dynCatIconFacades">🏙️</span>
       <h3 id="dynCatFacades">الواجهات والهاندريل</h3>
       <p>هاندريل ستانلس سيكوريت، كيرتن وول</p>
     </div>
     <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('accordion', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('accordion',this);}">
-      <span class="cat-tab-icon">🚪</span>
+      <span class="cat-tab-icon" id="dynCatIconAccordion">🚪</span>
       <h3 id="dynCatAccordion">الأبواب الأكورديون</h3>
       <p>جلد ألماني عالي التحمل والطي</p>
+    </div>
+    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('photocell', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('photocell',this);}">
+      <span class="cat-tab-icon" id="dynCatIconPhotocell"><img src="images/sta21_cover.jpg" alt="الفوتوسيل" onerror="this.outerHTML='⚡'"></span>
+      <h3 id="dynCatPhotocell">الفوتوسيل</h3>
+      <p>record STA 21 — أبواب أوتوماتيك قياسية وتلسكوبية وحساسات</p>
+    </div>
+    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('umbrellas', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('umbrellas',this);}">
+      <span class="cat-tab-icon" id="dynCatIconUmbrellas"><img src="images/cat_umbrellas.jpg" alt="الشماسي المتحركه والمظلات" onerror="this.outerHTML='☂️'"></span>
+      <h3 id="dynCatUmbrellas">الشماسي المتحركه والمظلات</h3>
+      <p>شماسي متحركة ومظلات خارجية فاخرة</p>
+    </div>
+    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('folding_glass', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('folding_glass',this);}">
+      <span class="cat-tab-icon" id="dynCatIconFoldingGlass"><img src="images/cat_folding_glass.jpg" alt="الزجاج الفولدنج والمنطبق" onerror="this.outerHTML='🔷'"></span>
+      <h3 id="dynCatFoldingGlass">الزجاج الفولدنج والمنطبق</h3>
+      <p>أنظمة زجاج سيكوريت منطبق للتراسات</p>
     </div>
   </div>
 </section>
@@ -766,8 +776,8 @@ select option { background: var(--navy); color: var(--white); }
   <div class="catalog-bar">
     <span class="catalog-count" id="catalogCount">جاري التحميل...</span>
     <div class="view-mode-switch" role="group" aria-label="طريقة عرض المنتجات">
-      <button type="button" class="view-mode-btn" id="idxViewVert" onclick="setCatalogLayout('vertical')">↕️ بالطول</button>
-      <button type="button" class="view-mode-btn active" id="idxViewHoriz" onclick="setCatalogLayout('horizontal')">↔️ بالعرض</button>
+      <button type="button" class="view-mode-btn active" id="idxViewVert" onclick="setCatalogLayout('vertical', true)">↕️ بالطول</button>
+      <button type="button" class="view-mode-btn" id="idxViewHoriz" onclick="setCatalogLayout('horizontal', true)">↔️ بالعرض</button>
     </div>
   </div>
   <div class="products-grid" id="productsGrid" aria-live="polite">
@@ -793,11 +803,13 @@ select option { background: var(--navy); color: var(--white); }
           <option value="shower">قسم الكبائن (شاور فولدنج / بولسترين / سيكوريت)</option>
           <option value="shutter">شيش حصير شطر (شركة النيل / شطر مدار)</option>
           <option value="aluminum">قطاعات ألومنيوم (P.S / تانجو / VALVE / جامبو / ألوميول)</option>
-          <option value="upvc">نوافذ وأبواب UPVC (وين تك تركي / ema ben مصري)</option>
-          <option value="plisse">سلك بليسيه مروحة وطي للحماية</option>
+          <option value="upvc">قسم UPVC و البليسيه (وين تك تركي / ema ben مصري)</option>
+          <option value="plisse">قسم UPVC و البليسيه — سلك بليسيه مروحة وطي للحماية</option>
           <option value="facades">الواجهات الكيرتن وول والهاندريل</option>
           <option value="accordion">الأبواب الأكورديون جلد ألماني</option>
-          <option value="montal">مومنتال وشبابيك ألومنيوم</option>
+          <option value="photocell">أبواب الفوتوسيل الأوتوماتيك record STA 21 (E-STA / D-STA / TSA)</option>
+          <option value="umbrellas">الشماسي المتحركه والمظلات الخارجية</option>
+          <option value="folding_glass">الزجاج الفولدنج والمنطبق للتراسات والمحلات</option>
         </select>
       </div>
 
@@ -987,14 +999,16 @@ select option { background: var(--navy); color: var(--white); }
   <div class="sec-header reveal">
     <span class="sec-eyebrow">About Al-Anwar · معلومات عن شركة الأنوار</span>
     <h2 id="dynAboutTitle">شركة الأنوار للتجارة والتوزيع (منذ 1998م)</h2>
-    <details class="anwar-acc about-acc">
+    <details class="anwar-acc about-acc" open>
       <summary>📖 تعرّف على تخصصات الشركة والضمان ومقر المعرض</summary>
       <div class="acc-body">
         <div id="dynAboutDesc">
-          <div>تم تأسيس شركة الأنوار سنة 1998م</div>
-          <div>متخصصون في جميع أنواع الزجاج السيكوريت وقطاعات كبائن الشاور والألومنيوم وشيش الحصير (شطر) وقطاعات UPVC وسلك البليسيه وتركيبات الألوميل.</div>
-          <div>شهادة ضمان معتمدة على جميع المنتجات مع خدمة ما بعد البيع والتركيب والتعاقد مع الشركات الكبرى.</div>
-          <div>معرض شركة الأنوار في محافظة القاهرة — منطقة زهراء المعادي.</div>
+          <div>تم تاسيس شركة الانوار سنة 1998م</div>
+          <div>نحن متخصصون في جميع انواع السيكوريت و جميع قطاعات كبائن الشاور والالمومنيوم وشيش حصير(شطر) وجميع قطاعات UPVC وسيلك البلساي ومتخصصون في صناعات وتركيبات قطاعات الالوميل.</div>
+          <div>كما ان شركة الانوار تعطي ضمان علي جميع المنتجات الخاصة بها بشهادة ضمان من الشركة.</div>
+          <div>خدمة ما بعد البيع والتركيب والتسليم.</div>
+          <div>كما ان شركة الانوار تتيح التعاقد مع الشركات الكبري.</div>
+          <div>ويكون معرض شركة الانوار داخل محافظة القاهرة بمنطقة زهراء المعادي.</div>
         </div>
       </div>
     </details>
@@ -1065,6 +1079,7 @@ select option { background: var(--navy); color: var(--white); }
 
     <div class="waybill-body-grid">
       <div class="waybill-details-box">
+        <div class="waybill-row"><span class="lbl">حالة الطلب المباشرة:</span><span class="val" id="wbStatusBadge">---</span></div>
         <div class="waybill-row"><span class="lbl">اسم العميل:</span><span class="val" id="wbName">---</span></div>
         <div class="waybill-row"><span class="lbl">رقم الهاتف / وتساب:</span><span class="val" id="wbPhone">---</span></div>
         <div class="waybill-row"><span class="lbl">العنوان (رايحة فين):</span><span class="val" id="wbGov">---</span></div>
@@ -1101,6 +1116,10 @@ select option { background: var(--navy); color: var(--white); }
   </div>
   <div class="reveal map-frame-wrap">
     <iframe id="dynMapIframe" title="خريطة موقع شركة الأنوار" width="100%" height="100%" style="border:0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=زهراء المعادي، القاهرة&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+  </div>
+  <div class="location-link-bar reveal">
+    <div class="loc-addr-info"><span>📍</span> <span id="dynLocationAddrText">زهراء المعادي، القاهرة</span></div>
+    <a id="dynCompanyMapLink" href="https://maps.google.com/?q=زهراء+المعادي،+القاهرة" target="_blank" rel="noopener" class="btn-company-map">🗺️ فتح موقع مقر الشركة على خرائط جوجل (GPS)</a>
   </div>
 </section>
 
@@ -1158,11 +1177,22 @@ select option { background: var(--navy); color: var(--white); }
         <span class="en-sub" id="pimNameEnSide">English Name</span>
         <div id="pimStockRow" style="margin-bottom:12px;"></div>
         <div class="prod-info-pricebox">
-          <div>
-            <span class="lbl">السعر التقديري الشامل للتوريد والتركيب:</span>
-            <div class="val" id="pimPriceVal">0</div>
+          <div id="pimPriceNormalWrap" style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;">
+            <div>
+              <span class="lbl">السعر التقديري الشامل للتوريد والتركيب:</span>
+              <div class="val" id="pimPriceVal">0</div>
+            </div>
+            <div class="unit" id="pimPriceUnit">ج.م / م²</div>
           </div>
-          <div class="unit" id="pimPriceUnit">ج.م / م²</div>
+          <div id="pimPriceContactWrap" style="display:none;width:100%;">
+            <div style="font-size:13.5px;font-weight:800;color:var(--gold-light);line-height:1.6;">
+              💬 السعر: برجاء التواصل معنا من خلال الواتساب أو فون نظراً لتغير أسعار الخامات بشكل دوري
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+              <a id="pimContactWa" href="https://wa.me/201121740271" target="_blank" rel="noopener" style="min-height:44px;padding:8px 14px;border-radius:10px;background:#10B981;color:#fff;font-weight:800;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">💬 واتساب المباشر</a>
+              <a id="pimContactTel" href="tel:01121740271" style="min-height:44px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.3);font-weight:800;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">📞 اتصال هاتفي</a>
+            </div>
+          </div>
         </div>
         <div id="pimSpecsMeta" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
         <div style="font-size:14px;font-weight:800;color:var(--navy);margin-bottom:6px;">✦ نبذة وتفاصيل المنتج المعمارية:</div>
@@ -1200,14 +1230,16 @@ const catNames = {
   shower: 'قسم الكبائن',
   shutter: 'شيش حصير (شطر)',
   aluminum: 'قسم الألومنيوم',
-  upvc: 'قسم UPVC',
-  plisse: 'قسم البليسيه',
+  upvc: 'قسم UPVC و البليسيه',
+  plisse: 'قسم UPVC و البليسيه',
   facades: 'الواجهات والهاندريل',
   accordion: 'الأبواب الأكورديون',
-  montal: 'مومنتال وشبابيك'
+  photocell: 'الفوتوسيل',
+  umbrellas: 'الشماسي المتحركه والمظلات',
+  folding_glass: 'الزجاج الفولدنج والمنطبق'
 };
 
-const catIcons = { shower: '🚿', shutter: '🪟', aluminum: '🏢', upvc: '⬜', plisse: '🕸️', facades: '🏙️', accordion: '🚪', montal: '🪟', handrail: '🛡️', securit: '🔷', doors: '🚪', steel: '⚙️' };
+const catIcons = { shower: '🚿', shutter: '🛡️', aluminum: '🏢', upvc: '⬜', plisse: '⬜', facades: '🏙️', accordion: '🚪', photocell: '⚡', umbrellas: '☂️', folding_glass: '🔷', handrail: '🛡️', securit: '🔷', doors: '🚪', steel: '⚙️' };
 
 const DEFAULT_PRODUCTS = [
   // ── 1. قسم الكبائن (shower) ─────────────────────────────
@@ -1445,12 +1477,12 @@ const DEFAULT_PRODUCTS = [
     ]
   },
 
-  // ── 5. قسم البليسيه (plisse) ────────────────────────────
+  // ── 5. سلك البليسيه ضمن قسم UPVC و البليسيه (upvc) ────
   {
     id: 'prod_plisse_1',
     name_ar: 'سلك بليسيه مروحة وطي (Plisse Flyscreen Mesh)',
     name_en: 'Plisse Foldable Flyscreen Mesh',
-    category: 'plisse',
+    category: 'upvc',
     description: 'سلك بليسيه فايبر جلاس أمريكي قابل للطي الانسيابي (أوكرديون) لحماية الأبواب والشبابيك من الحشرات مع السماح بمرور الهواء والإضاءة بشكل كامل.',
     base_price: 650,
     price_unit: 'م²',
@@ -1511,6 +1543,113 @@ const DEFAULT_PRODUCTS = [
       'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=80',
       'https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=800&q=80'
     ]
+  },
+
+  // ── 8. قسم الفوتوسيل (photocell — record STA 21) ──────────
+  {
+    id: 'prod_photocell_1',
+    name_ar: 'أبواب الفوتوسيل القياسية record STA 21 — ضلفة أو ضلفتين (E-STA / D-STA)',
+    name_en: 'record STA 21 Standard Sliding Door (E-STA / D-STA)',
+    category: 'photocell',
+    description: 'نظام أبواب الفوتوسيل الأوتوماتيك record STA 21 بتكنولوجيا System 20 السويسرية للتطبيقات الخفيفة والمتوسطة الثقيلة بنموذجَي الضلفة الواحدة (E-STA وزن حتى 1×120 كجم) والضلفتين (D-STA وزن حتى 2×75 كجم). يعمل بهدوء فائق بتقنية التروس والرولمان مع منع الفتح الوهمي (Anti-Ghosting) وتواصل مستمر بين الموتور والحساسات ووحدة التحكم 32-bit.',
+    base_price: 3200,
+    price_unit: 'م²',
+    badge: 'record STA 21',
+    dimensions: 'عرض الفتحة: 800–2500 مم × ارتفاع حتى 2500 مم',
+    colors: ['فضي ألومنيوم أنودايز', 'أسود مط', 'زجاج سيكوريت 10مم', 'زجاج دبل عازل 24مم'],
+    features: [
+      'E-STA ضلفة (800–2000 مم حتى 120 كجم) | D-STA ضلفتين (800–2500 مم حتى 2×75 كجم)',
+      'سرعة حركة حتى 0.7 م/ث بموتور هادئ 85W (استهلاك خمول 25W — 230V/50-60Hz)',
+      'كالون كهربائي VRR 20 / MPV + بطارية طوارئ + فتح يدوي عند انقطاع الكهرباء',
+      'قطاعات 20مم (زجاج مفرد 10مم) أو 32مم (عازل 24مم) — حرارة تشغيل −15 إلى +50°C',
+      'معتمد بمعايير الأمان الأوروبية DIN 18650 و EN 16005 و EN ISO 13849'
+    ],
+    images: [
+      'images/sta21_cover.jpg',
+      'images/sta21_showroom.jpg',
+      'images/sta21_d_sta_2_facade.jpg',
+      'images/sta21_e_sta_1_shop.jpg'
+    ]
+  },
+  {
+    id: 'prod_photocell_2',
+    name_ar: 'أبواب الفوتوسيل التلسكوبية record STA 21 — ضلفتين أو 4 ضلف (E-TSA / D-TSA)',
+    name_en: 'record STA 21 Telescopic Sliding Door (E-TSA / D-TSA)',
+    category: 'photocell',
+    description: 'الأبواب التلسكوبية الأوتوماتيك record STA 21 بطرازي E-TSA (ضلفتين) للمساحات الضيقة وD-TSA (4 ضلف) للواجهات العريضة والأنيقة لتحقيق أقصى اتساع للمرور حتى 3000 مم عرض و2500 مم ارتفاع. مزودة بوظيفة TOWA الموفرة للطاقة و5 أوضاع تشغيل (أوتوماتيك، مفتوح دائماً، يدوي، اتجاه واحد، مغلق).',
+    base_price: 3600,
+    price_unit: 'م²',
+    badge: 'تلسكوبي TSA',
+    dimensions: 'عرض الفتحة: 800–3000 مم × ارتفاع حتى 2500 مم',
+    colors: ['فضي ألومنيوم', 'أحمر/أزرق معماري', 'زجاج سيكوريت كامل', 'إطار حتى 65مم'],
+    features: [
+      'E-TSA ضلفتين: فتحة 800–2500 مم (2×80 كجم) | D-TSA 4 ضلف: 1440–3000 مم (4×50 كجم)',
+      'أبعاد المشغل: 259×108/150 مم بالغطاء (أو 222 مم بدون غطاء)',
+      'ميزة TOWA الموفرة للطاقة لتوسيع الفتح تلقائياً وتقليل فاقد التكييف',
+      '5 أوضاع تشغيل مع غطاء مشغل قابل للفك وتركيب علوي أو سقفي أو قائم حراً'
+    ],
+    images: [
+      'images/sta21_e_tsa_2_hotel.jpg',
+      'images/sta21_tsa_mall.jpg',
+      'images/sta21_e_tsa_wide.jpg',
+      'images/sta21_sliding_garage.jpg'
+    ]
+  },
+  {
+    id: 'prod_photocell_3',
+    name_ar: 'حساسات الحركة ووحدات تحكم الفوتوسيل record (RAD 290 / RIC 290 / AIR 290 & BDE-D)',
+    name_en: 'record Sensors & BDE-D Electronic Control Units',
+    category: 'photocell',
+    description: 'منظومة حساسات ووحدات تحكم record المطورة والمصنعة بالكامل داخل الشركة (هاردوير وسوفتوير): حساس رادار RAD 290 بمعايرة إلكترونية مقاومة لتغيرات الحرارة، وحساس الأمان RIC 290 (رادار + إنفراريد مع ستائر ضوئية)، وحساس AIR 290 للأشعة النشطة، ولوحة التحكم الرقمية المضيئة BDE-D.',
+    base_price: 3200,
+    price_unit: 'م²',
+    badge: 'حساسات وكنترول',
+    dimensions: 'لوحة BDE-D: 60×60 مم | BDE-D رفيع 44×92 مم',
+    colors: ['أسود مط (حساسات 290)', 'أبيض / ستانلس (لوحة BDE-D)'],
+    features: [
+      'رادار RAD 290: تحديد إلكتروني لمجال الحركة يستبعد حركة الضلف تلقائياً',
+      'حساس RIC 290 مزدوج (رادار + أشعة تحت حمراء) لحماية الأشخاص ومنع التصادم',
+      'حساس AIR 290 للأشعة النشطة + موديل تركيب غاطس (Flush-mounted)',
+      'وحدة تحكم رقمية BDE-D بشاشة نصية مضيئة ومفتاح تشغيل ميكانيكي SSK'
+    ],
+    images: [
+      'images/sta21_sensors.jpg',
+      'images/sta21_remotes.jpg'
+    ]
+  },
+
+  // ── 9. قسم الشماسي المتحركه والمظلات (umbrellas) ───────────
+  {
+    id: 'prod_umbrella_1',
+    name_ar: 'الشماسي المتحركه والمظلات الخارجية (Motorized Umbrellas & Pergolas)',
+    name_en: 'Motorized Outdoor Umbrellas & Pergolas',
+    category: 'umbrellas',
+    description: 'شماسي جانبية متحركة ومظلات خارجية وبرجولات ألومنيوم عالية التحمل للحدائق والفلل والكافيهات مقاومة للشمس والأمطار والرياح.',
+    base_price: 2400,
+    price_unit: 'م²',
+    badge: 'شماسي ومظلات',
+    features: ['دوران وتحريك مرن 360 درجة', 'أقمشة مستوردة معالجة ضد الماء والأشعة', 'هيكل ألومنيوم ثقيل مضاد للصدأ', 'مناسبة للحدائق والتراسات والكافيهات'],
+    images: [
+      'images/cat_umbrellas.jpg',
+      'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=800&q=80'
+    ]
+  },
+
+  // ── 10. قسم الزجاج الفولدنج والمنطبق (folding_glass) ──────
+  {
+    id: 'prod_folding_glass_1',
+    name_ar: 'أنظمة الزجاج الفولدنج والمنطبق (Frameless Folding Glass)',
+    name_en: 'Frameless Folding & Bi-Fold Glass Wall',
+    category: 'folding_glass',
+    description: 'أنظمة زجاج سيكوريت منطبق بدون فواصل عمودية (فولدنج) لفتح التراسات والكافيهات والفلل بالكامل أو عزلها عند الحاجة بلمسة عصرية.',
+    base_price: 2800,
+    price_unit: 'م²',
+    badge: 'زجاج منطبق',
+    features: ['انطباق كامل للزجاج لفتح المساحة', 'زجاج سيكوريت 10مم عازل للأتربة والضوضاء', 'مجاري ألومنيوم وعجل ستانلس انسيابي', 'مثالي للتراسات والبلكونات والواجهات'],
+    images: [
+      'images/cat_folding_glass.jpg',
+      'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=800&q=80'
+    ]
   }
 ];
 
@@ -1518,14 +1657,40 @@ function getStoredProducts() {
   const saved = localStorage.getItem(STORAGE_KEY_PRODUCTS);
   if (!saved) {
     localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(DEFAULT_PRODUCTS));
+    try { localStorage.setItem('alanwar_cat_seed_v3', '1'); } catch (e) {}
     return DEFAULT_PRODUCTS;
   }
   try {
     const parsed = JSON.parse(saved);
-    // If the storage only has the old 6 items, automatically upgrade to our 18 master items!
+    // If the storage only has the old 6 items, automatically upgrade to our master items!
     if (parsed.length <= 6 && !parsed.some(p => p.category === 'upvc' || p.category === 'shutter')) {
       localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(DEFAULT_PRODUCTS));
+      try { localStorage.setItem('alanwar_cat_seed_v3', '1'); } catch (e) {}
       return DEFAULT_PRODUCTS;
+    }
+    if (localStorage.getItem('alanwar_cat_seed_v3') !== '1') {
+      const seedIds = ['prod_photocell_1', 'prod_photocell_2', 'prod_photocell_3', 'prod_umbrella_1', 'prod_folding_glass_1'];
+      let changed = false;
+      seedIds.forEach(sid => {
+        if (!parsed.some(p => p.id === sid)) {
+          const item = DEFAULT_PRODUCTS.find(p => p.id === sid);
+          if (item) { parsed.push(item); changed = true; }
+        }
+      });
+      if (changed) localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(parsed));
+      localStorage.setItem('alanwar_cat_seed_v3', '1');
+    }
+    if (localStorage.getItem('alanwar_photocell_sta21_v2') !== '1') {
+      let changed2 = false;
+      ['prod_photocell_1', 'prod_photocell_2', 'prod_photocell_3'].forEach(sid => {
+        const item = DEFAULT_PRODUCTS.find(p => p.id === sid);
+        if (!item) return;
+        const idx = parsed.findIndex(p => p.id === sid);
+        if (idx >= 0) { parsed[idx] = item; changed2 = true; }
+        else { parsed.push(item); changed2 = true; }
+      });
+      if (changed2) localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(parsed));
+      localStorage.setItem('alanwar_photocell_sta21_v2', '1');
     }
     return parsed;
   } catch(e) { return DEFAULT_PRODUCTS; }
@@ -1589,9 +1754,9 @@ function initHeroSlider(s) {
 
   let imgs = [];
   if (s && Array.isArray(s.heroSlides) && s.heroSlides.length) {
-    imgs = s.heroSlides.filter(Boolean);
+    imgs = s.heroSlides.filter(Boolean).slice(0, 4);
   } else if (s) {
-    for (let i = 1; i <= 10; i++) {
+    for (let i = 1; i <= 4; i++) {
       if (s['heroBg' + i]) imgs.push(s['heroBg' + i]);
     }
   }
@@ -1645,23 +1810,68 @@ function applySiteSettings() {
         ).join('');
       }
 
-      if (s.catShower) document.getElementById('dynCatShower').textContent = s.catShower;
-      if (s.catShutter) document.getElementById('dynCatShutter').textContent = s.catShutter;
-      if (s.catAluminum) document.getElementById('dynCatAluminum').textContent = s.catAluminum;
-      if (s.catUPVC) document.getElementById('dynCatUPVC').textContent = s.catUPVC;
-      if (s.catPlisse) document.getElementById('dynCatPlisse').textContent = s.catPlisse;
-      if (s.catFacades) document.getElementById('dynCatFacades').textContent = s.catFacades;
-      if (s.catAccordion) document.getElementById('dynCatAccordion').textContent = s.catAccordion;
+      if (s.catShower) { document.getElementById('dynCatShower').textContent = s.catShower; catNames.shower = s.catShower; }
+      if (s.catShutter) { document.getElementById('dynCatShutter').textContent = s.catShutter; catNames.shutter = s.catShutter; }
+      if (s.catAluminum) { document.getElementById('dynCatAluminum').textContent = s.catAluminum; catNames.aluminum = s.catAluminum; }
+      if (s.catUPVC && s.catUPVC !== 'قسم UPVC') {
+        document.getElementById('dynCatUPVC').textContent = s.catUPVC;
+        catNames.upvc = s.catUPVC; catNames.plisse = s.catUPVC;
+      }
+      if (s.catFacades) { document.getElementById('dynCatFacades').textContent = s.catFacades; catNames.facades = s.catFacades; }
+      if (s.catAccordion) { document.getElementById('dynCatAccordion').textContent = s.catAccordion; catNames.accordion = s.catAccordion; }
+      if (s.catPhotocell) { document.getElementById('dynCatPhotocell').textContent = s.catPhotocell; catNames.photocell = s.catPhotocell; }
+      if (s.catUmbrellas) { document.getElementById('dynCatUmbrellas').textContent = s.catUmbrellas; catNames.umbrellas = s.catUmbrellas; }
+      if (s.catFoldingGlass) { document.getElementById('dynCatFoldingGlass').textContent = s.catFoldingGlass; catNames.folding_glass = s.catFoldingGlass; }
 
-      if (s.mapAddress) {
-        let mapVal = s.mapAddress;
-        if (mapVal.includes('/embed') || mapVal.includes('output=embed')) {
-          document.getElementById('dynMapIframe').src = mapVal;
-        } else if (mapVal.startsWith('http')) {
-          document.getElementById('dynMapIframe').src = `https://maps.google.com/maps?q=${encodeURIComponent('مصر')}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
-        } else {
-          document.getElementById('dynMapIframe').src = `https://maps.google.com/maps?q=${encodeURIComponent(mapVal)}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+      if (s.catImages && typeof s.catImages === 'object') {
+        const iconMap = {
+          shower: ['dynCatIconShower', '🚿', 'قسم الكبائن', ''],
+          shutter: ['dynCatIconShutter', '🛡️', 'شيش حصير', ''],
+          aluminum: ['dynCatIconAluminum', '🏢', 'قسم الألومنيوم', ''],
+          upvc: ['dynCatIconUPVC', '⬜', 'قسم UPVC و البليسيه', ''],
+          facades: ['dynCatIconFacades', '🏙️', 'الواجهات والهاندريل', ''],
+          accordion: ['dynCatIconAccordion', '🚪', 'الأبواب الأكورديون', ''],
+          photocell: ['dynCatIconPhotocell', '⚡', 'الفوتوسيل', 'images/sta21_cover.jpg'],
+          umbrellas: ['dynCatIconUmbrellas', '☂️', 'الشماسي المتحركه والمظلات', 'images/cat_umbrellas.jpg'],
+          folding_glass: ['dynCatIconFoldingGlass', '🔷', 'الزجاج الفولدنج والمنطبق', 'images/cat_folding_glass.jpg']
+        };
+        Object.keys(iconMap).forEach(k => {
+          const el = document.getElementById(iconMap[k][0]);
+          if (!el) return;
+          const raw = s.catImages[k] || (k === 'upvc' ? s.catImages.plisse : '');
+          const imgSrc = raw === '__ICON__' ? '' : (raw || iconMap[k][3]);
+          if (imgSrc) {
+            el.innerHTML = `<img src="${imgSrc}" alt="${iconMap[k][2]}">`;
+          } else {
+            el.textContent = iconMap[k][1];
+          }
+        });
+      }
+
+      const rawAddr = (s.mapAddress || '').trim();
+      const customLink = (s.companyMapLink || '').trim();
+      const addrLabel = document.getElementById('dynLocationAddrText');
+      const directBtn = document.getElementById('dynCompanyMapLink');
+      const mapIframe = document.getElementById('dynMapIframe');
+      const isRawUrl = /^https?:\/\//i.test(rawAddr);
+
+      if (addrLabel) {
+        addrLabel.textContent = (!isRawUrl && rawAddr) ? rawAddr : 'زهراء المعادي، القاهرة';
+      }
+      if (rawAddr && mapIframe) {
+        if (rawAddr.includes('/embed') || rawAddr.includes('output=embed')) {
+          mapIframe.src = rawAddr;
+        } else if (!isRawUrl) {
+          mapIframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(rawAddr)}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+        } else if (customLink || isRawUrl) {
+          const fallbackQ = 'زهراء المعادي، القاهرة';
+          mapIframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(fallbackQ)}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
         }
+      }
+      if (directBtn) {
+        if (customLink) directBtn.href = customLink;
+        else if (isRawUrl) directBtn.href = rawAddr;
+        else if (rawAddr) directBtn.href = `https://maps.google.com/?q=${encodeURIComponent(rawAddr)}`;
       }
 
       if (s.complaintPhone) {
@@ -1684,8 +1894,10 @@ function applySiteSettings() {
       if (s.prcUPVC) priceRules.upvc.base = Number(s.prcUPVC) / 10000;
       if (s.prcPlisse) priceRules.plisse.base = Number(s.prcPlisse) / 10000;
       if (s.prcFacades) priceRules.facades.base = Number(s.prcFacades) / 10000;
-      if (s.prcMontal) priceRules.montal.base = Number(s.prcMontal) / 10000;
       if (s.prcAccordion) priceRules.accordion.base = Number(s.prcAccordion);
+      if (s.prcPhotocell) priceRules.photocell.base = Number(s.prcPhotocell) / 10000;
+      if (s.prcUmbrellas) priceRules.umbrellas.base = Number(s.prcUmbrellas) / 10000;
+      if (s.prcFoldingGlass) priceRules.folding_glass.base = Number(s.prcFoldingGlass) / 10000;
     } catch (e) {
       console.error("Error in applySiteSettings:", e);
     } finally {
@@ -1704,9 +1916,17 @@ function hasTrackedStock(p) {
 function getStockBadgeHTML(p) {
   if (!hasTrackedStock(p)) return '';
   const st = Number(p.stock);
-  if (st <= 0) return '<span class="stock-pill out">❌ نفدت الكمية حالياً</span>';
-  if (st <= 4) return `<span class="stock-pill low">⚠️ متبقي ${st} فقط في المخزن</span>`;
-  return `<span class="stock-pill in">✅ متوفر بالمخزن: ${st}</span>`;
+  if (st <= 0) return '<span class="stock-pill out">❌ المخزن: 0 (نفد)</span>';
+  if (st === 1) return '<span class="stock-pill low">📦 المخزن: 1 (آخر قطعة)</span>';
+  if (st <= 4) return `<span class="stock-pill low">📦 المخزن: ${st}</span>`;
+  return `<span class="stock-pill in">📦 المخزن: ${st}</span>`;
+}
+
+function isProductPriceVisible(p) {
+  if (!p) return false;
+  if (p.price_mode === 'contact') return false;
+  if (p.price_mode === 'price') return true;
+  return p.category === 'shower' || p.show_price === true;
 }
 
 function populateOrderProductSelect() {
@@ -1716,7 +1936,7 @@ function populateOrderProductSelect() {
   let opts = '<option value="">-- اختار المنتج --</option>';
   allProducts.forEach((p, idx) => {
     const stTxt = hasTrackedStock(p) ? (Number(p.stock) <= 0 ? ' (نفدت الكمية)' : ` (متاح: ${p.stock})`) : '';
-    const prcTxt = (p.category === 'shower' || p.show_price) && p.base_price ? ` — ${Number(p.base_price).toLocaleString()} ج.م` : '';
+    const prcTxt = isProductPriceVisible(p) && p.base_price ? ` — ${Number(p.base_price).toLocaleString()} ج.م` : '';
     opts += `<option value="${p.name_ar}" data-pid="${p.id}">${idx + 1}. ${p.name_ar}${prcTxt}${stTxt}</option>`;
   });
   opts += '<option value="تفصيل بمقاس خاص / منتج آخر">تفصيل بمقاس خاص / منتج آخر</option>';
@@ -1751,8 +1971,10 @@ function onOrderProductChange() {
   if (infoBox) {
     if (!p) { infoBox.hidden = true; return; }
     const parts = [];
-    if ((p.category === 'shower' || p.show_price) && p.base_price) {
+    if (isProductPriceVisible(p) && p.base_price) {
       parts.push(`💰 السعر: ${Number(p.base_price).toLocaleString()} ج.م / ${p.price_unit || 'قطعة'}`);
+    } else {
+      parts.push('💬 السعر: برجاء التواصل معنا من خلال الواتساب أو فون نظراً لتغير أسعار الخامات بشكل دوري');
     }
     if (hasTrackedStock(p)) {
       parts.push(Number(p.stock) > 0 ? `📦 المتبقي بالمخزن: ${p.stock}` : '❌ نفدت الكمية');
@@ -1777,12 +1999,14 @@ function onOrderQtyOrSizeChange() {
 function loadProducts(cat) {
   allProducts = getStoredProducts();
   populateOrderProductSelect();
-  const filtered = cat ? allProducts.filter(p => p.category === cat) : allProducts;
+  const filtered = cat
+    ? allProducts.filter(p => cat === 'upvc' ? (p.category === 'upvc' || p.category === 'plisse') : p.category === cat)
+    : allProducts;
   renderProducts(filtered);
 }
 window.loadProducts = loadProducts;
 
-function setCatalogLayout(mode) {
+function setCatalogLayout(mode, userInitiated) {
   const g = document.getElementById('productsGrid');
   const v = document.getElementById('idxViewVert');
   const h = document.getElementById('idxViewHoriz');
@@ -1792,17 +2016,32 @@ function setCatalogLayout(mode) {
   g.classList.toggle('is-horiz-view', !isVert);
   if (v) v.classList.toggle('active', isVert);
   if (h) h.classList.toggle('active', !isVert);
+  if (userInitiated) {
+    try { sessionStorage.setItem('alanwar_idx_view_pref', isVert ? 'vertical' : 'horizontal'); } catch (e) {}
+  }
 }
 function toggleCatalogLayout() {
   const g = document.getElementById('productsGrid');
-  setCatalogLayout(g && g.classList.contains('is-grid-view') ? 'horizontal' : 'vertical');
+  setCatalogLayout(g && g.classList.contains('is-grid-view') ? 'horizontal' : 'vertical', true);
 }
 window.setCatalogLayout = setCatalogLayout;
 window.toggleCatalogLayout = toggleCatalogLayout;
 (function () {
-  if (typeof window !== 'undefined' && window.innerWidth >= 768) {
-    document.addEventListener('DOMContentLoaded', function () { setCatalogLayout('vertical'); });
+  function applyDefaultLayout() {
+    let pref = '';
+    try { pref = sessionStorage.getItem('alanwar_idx_view_pref') || ''; } catch (e) {}
+    if (pref === 'vertical' || pref === 'horizontal') {
+      setCatalogLayout(pref, false);
+    } else if (typeof window !== 'undefined') {
+      setCatalogLayout(window.innerWidth >= 768 ? 'horizontal' : 'vertical', false);
+    }
   }
+  document.addEventListener('DOMContentLoaded', applyDefaultLayout);
+  window.addEventListener('resize', function () {
+    let pref = '';
+    try { pref = sessionStorage.getItem('alanwar_idx_view_pref') || ''; } catch (e) {}
+    if (!pref) applyDefaultLayout();
+  });
 })();
 
 function renderProducts(prods) {
@@ -1819,9 +2058,10 @@ function renderProducts(prods) {
   }
 
   g.innerHTML = prods.map((p, index) => {
-    const imgs = Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images || '[]') : []);
+    const rawImgs = Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images || '[]') : []);
+    const imgs = rawImgs.slice(0, 4);
     const icon = catIcons[p.category] || '📦';
-    const showPrice = p.category === 'shower' || p.show_price === true;
+    const showPrice = isProductPriceVisible(p);
     const outOfStock = hasTrackedStock(p) && Number(p.stock) <= 0;
     const colorsList = Array.isArray(p.colors) && p.colors.length ? p.colors : [];
 
@@ -1859,18 +2099,20 @@ function renderProducts(prods) {
       </div>
       <div class="product-body">
         <div>
-          ${getStockBadgeHTML(p)}
-          <h3>${p.name_ar}</h3>
+          <div class="product-title-head">
+            <h3>${p.name_ar}</h3>
+            ${getStockBadgeHTML(p)}
+          </div>
           <div class="en-name">${p.name_en || ''}</div>
           <p>${p.description || ''}</p>
           <div class="product-features">${compactTags.join('')}</div>
         </div>
         <div class="product-footer" onclick="event.stopPropagation();">
-          <div style="${showPrice ? '' : 'display:none;'}">
-            <div class="price-from">السعر التقديري</div>
-            <div class="price-value">${Number(p.base_price).toLocaleString()} <span class="price-unit">ج.م / ${p.price_unit}</span></div>
-          </div>
-          <button type="button" class="btn-calc" onclick="openProductInfoModal('${p.id}')" style="${!showPrice ? 'width:100%; justify-content:center;' : ''}"><span>🏷️</span> ${outOfStock ? 'المواصفات (نفد)' : (showPrice ? 'التفاصيل والطلب' : 'المواصفات والصور')}</button>
+          ${showPrice
+            ? `<div><div class="price-from">السعر التقديري</div><div class="price-value">${Number(p.base_price).toLocaleString()} <span class="price-unit">ج.م / ${p.price_unit}</span></div></div>`
+            : `<div class="price-contact-msg">💬 برجاء التواصل معنا من خلال الواتساب أو فون نظراً لتغير أسعار الخامات بشكل دوري</div>`
+          }
+          <button type="button" class="btn-calc" onclick="openProductInfoModal('${p.id}')" style="${!showPrice ? 'width:100%; justify-content:center;' : ''}"><span>🏷️</span> ${outOfStock ? 'المواصفات (نفد)' : (showPrice ? 'التفاصيل والطلب' : 'المواصفات والتواصل')}</button>
         </div>
       </div>
     </div>`;
@@ -1885,7 +2127,7 @@ function openProductInfoModal(pid) {
   const p = allProducts.find(x => x.id === pid);
   if (!p) return;
   activePimObj = p;
-  pimImages = Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images || '[]') : []);
+  pimImages = (Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images || '[]') : [])).slice(0, 4);
   pimIdx = 0;
 
   document.getElementById('pimNameAr').textContent = p.name_ar;
@@ -1916,8 +2158,25 @@ function openProductInfoModal(pid) {
   }
   slidePimTo(0);
 
-  const showPrice = p.category === 'shower' || p.show_price === true;
-  document.querySelector('.prod-info-pricebox').style.display = showPrice ? 'flex' : 'none';
+  const showPrice = isProductPriceVisible(p);
+  document.querySelector('.prod-info-pricebox').style.display = 'flex';
+  const normWrap = document.getElementById('pimPriceNormalWrap');
+  const contWrap = document.getElementById('pimPriceContactWrap');
+  if (normWrap) normWrap.style.display = showPrice ? 'flex' : 'none';
+  if (contWrap) {
+    contWrap.style.display = showPrice ? 'none' : 'block';
+    if (!showPrice) {
+      let s = {};
+      try { s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}'); } catch (e) {}
+      let waNum = (s.socialWa || '201121740271').replace(/\D/g, '');
+      if (waNum.startsWith('01') && waNum.length === 11) waNum = '20' + waNum.substring(1);
+      else if (waNum.startsWith('1') && waNum.length === 10) waNum = '20' + waNum;
+      const waLink = document.getElementById('pimContactWa');
+      const telLink = document.getElementById('pimContactTel');
+      if (waLink && waNum) waLink.href = `https://wa.me/${waNum}?text=${encodeURIComponent('استفسار عن سعر: ' + p.name_ar)}`;
+      if (telLink) telLink.href = `tel:${s.complaintPhone || '01121740271'}`;
+    }
+  }
   document.getElementById('pimBtnCalc').style.display = showPrice ? 'flex' : 'none';
 
   const outOfStock = hasTrackedStock(p) && Number(p.stock) <= 0;
@@ -2037,7 +2296,9 @@ function viewerNav(dir) {
 }
 function closeViewer() { document.getElementById('imgViewer').classList.remove('open'); }
 
+window.__currentIdxCat = null;
 function filterProducts(cat, tabEl) {
+  window.__currentIdxCat = cat || null;
   document.querySelectorAll('.cat-tab-card').forEach(c => c.classList.remove('active'));
   if (tabEl) {
     tabEl.classList.add('active');
@@ -2045,18 +2306,20 @@ function filterProducts(cat, tabEl) {
       document.querySelector('.products-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
   }
-  loadProducts(cat || null);
+  loadProducts(window.__currentIdxCat);
 }
 
 let priceRules = {
   shower:   { base: 0.45, byArea: true, label: 'كبائن شاور (أكريلك فولدنج / بولسترين / سيكوريت)' },
   shutter:  { base: 0.18, byArea: true,  label: 'شيش حصير شطر (شركة النيل / شطر مدار)' },
   aluminum: { base: 0.15, byArea: true,  label: 'قطاعات ألومنيوم (P.S / تانجو / VALVE / جامبو / ألوميول)' },
-  upvc:     { base: 0.165, byArea: true,  label: 'نوافذ وأبواب UPVC (وين تك تركي / ema ben مصري)' },
-  plisse:   { base: 0.065,  byArea: true,  label: 'سلك بليسيه مروحة وطي لحماية النوافذ' },
+  upvc:     { base: 0.165, byArea: true,  label: 'قسم UPVC و البليسيه (وين تك تركي / ema ben مصري)' },
+  plisse:   { base: 0.065, byArea: true,  label: 'قسم UPVC و البليسيه — سلك بليسيه مروحة وطي' },
   facades:  { base: 0.14, byArea: true,  label: 'واجهات كيرتن وول وهاندريل ستانلس وسيكوريت' },
-  accordion:{ base: 1800, byArea: false, label: 'أبواب أكورديون جلد ألماني فاخر' },
-  montal:   { base: 0.145, byArea: true,  label: 'مومنتال شبابيك وإطارات ألومنيوم' }
+  accordion:     { base: 1800,  byArea: false, label: 'أبواب أكورديون جلد ألماني فاخر' },
+  photocell:     { base: 0.32,  byArea: true,  label: 'أبواب الفوتوسيل الأوتوماتيك بحساس حركة' },
+  umbrellas:     { base: 0.24,  byArea: true,  label: 'الشماسي المتحركه والمظلات الخارجية' },
+  folding_glass: { base: 0.28,  byArea: true,  label: 'أنظمة الزجاج الفولدنج والمنطبق' }
 };
 
 // Override prices from Admin Settings if available
@@ -2070,8 +2333,10 @@ try {
     if (s.prcUPVC) priceRules.upvc.base = Number(s.prcUPVC) / 10000;
     if (s.prcPlisse) priceRules.plisse.base = Number(s.prcPlisse) / 10000;
     if (s.prcFacades) priceRules.facades.base = Number(s.prcFacades) / 10000;
-    if (s.prcMontal) priceRules.montal.base = Number(s.prcMontal) / 10000;
     if (s.prcAccordion) priceRules.accordion.base = Number(s.prcAccordion);
+    if (s.prcPhotocell) priceRules.photocell.base = Number(s.prcPhotocell) / 10000;
+    if (s.prcUmbrellas) priceRules.umbrellas.base = Number(s.prcUmbrellas) / 10000;
+    if (s.prcFoldingGlass) priceRules.folding_glass.base = Number(s.prcFoldingGlass) / 10000;
   }
 } catch (e) {
   console.error('Failed to load custom prices from admin settings', e);
@@ -2397,6 +2662,7 @@ function submitOrder() {
     district: district,
     full_address: fullAddress,
     product_id: targetProd ? targetProd.id : '',
+    category: targetProd ? targetProd.category : 'general',
     product_name: prod,
     color: color,
     quantity: qty,
@@ -2406,6 +2672,7 @@ function submitOrder() {
     length_cm: length,
     height_cm: height,
     unit_price: unitPrice,
+    cost_price: (targetProd && targetProd.cost_price) ? (Number(targetProd.cost_price) * qty) : 0,
     notes: notes || 'لا توجد ملاحظات إضافية',
     estimated_price: estPrice,
     status: 'new',
@@ -2414,8 +2681,13 @@ function submitOrder() {
   };
 
   saveOrderToStore(orderObj);
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      new BroadcastChannel('alanwar_sync').postMessage({ type: 'orders', ts: Date.now() });
+    }
+  } catch (e) {}
   currentOrderSubmitted = orderObj;
-  loadProducts(null);
+  loadProducts(window.__currentIdxCat || null);
 
   if (typeof window.syncClientOrderToCloud === 'function') {
     window.syncClientOrderToCloud(orderObj, updatedProds, acrylicStockAfter);
@@ -2442,7 +2714,26 @@ function submitOrder() {
   }, 450);
 }
 
-function quickTrackOrder() {
+const WB_STATUS_MAP = {
+  new: { label: '🆕 قيد المراجعة / جديد', bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe' },
+  contacted: { label: '📞 تم التواصل مع العميل', bg: '#fefce8', color: '#a16207', border: '#fde68a' },
+  in_production: { label: '⚙️ جاري التصنيع والتنفيذ', bg: '#faf5ff', color: '#7e22ce', border: '#e9d5ff' },
+  delivered: { label: '✅ تم التسليم والتركيب', bg: '#f0fdf4', color: '#15803d', border: '#bbf7d0' },
+  cancelled: { label: '❌ تم إلغاء الطلب', bg: '#fef2f2', color: '#b91c1c', border: '#fecaca' }
+};
+
+function renderWaybillStatusBadge(o) {
+  const el = document.getElementById('wbStatusBadge');
+  if (!el || !o) return;
+  const st = WB_STATUS_MAP[o.status] || WB_STATUS_MAP.new;
+  const badge = document.createElement('span');
+  badge.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:' + st.bg + ';color:' + st.color + ';border:1px solid ' + st.border + ';';
+  badge.textContent = st.label + (o.worker_name ? (' · 👷 ' + o.worker_name) : '');
+  el.innerHTML = '';
+  el.appendChild(badge);
+}
+
+async function quickTrackOrder() {
   const val = document.getElementById('heroTrackInput').value.trim();
   if (!val) { showToast('⚠️ يرجى إدخال رقم البوليصة أو رقم الهاتف أولاً'); return; }
   const orders = getStoredOrders();
@@ -2451,16 +2742,40 @@ function quickTrackOrder() {
     currentOrderSubmitted = found;
     openWaybillModal();
     showToast('✅ تم العثور على البوليصة برقم: ' + found.order_number);
-  } else {
-    showToast('ℹ️ الطلب قيد التسجيل أو الرقم غير مطابق في قاعدة البيانات المؤقتة.');
+    if (typeof window.trackCloudOrder === 'function') {
+      try {
+        const cloud = await window.trackCloudOrder(found.order_number);
+        if (cloud && currentOrderSubmitted && currentOrderSubmitted.order_number === cloud.order_number) {
+          currentOrderSubmitted = Object.assign({}, currentOrderSubmitted, cloud);
+          if (document.getElementById('waybillModal')?.classList.contains('open')) renderWaybillStatusBadge(currentOrderSubmitted);
+        }
+      } catch (e) {}
+    }
+    return;
   }
+  if (typeof window.trackCloudOrder === 'function') {
+    showToast('🔍 جاري البحث في سجل الطلبات السحابي...');
+    try {
+      const cloudOrder = await window.trackCloudOrder(val);
+      if (cloudOrder) {
+        currentOrderSubmitted = cloudOrder;
+        openWaybillModal();
+        showToast('✅ تم العثور على الطلب برقم: ' + cloudOrder.order_number);
+        return;
+      }
+    } catch (e) {}
+  }
+  showToast('ℹ️ الطلب غير موجود أو تأكد من إدخال رقم البوليصة الصحيح.');
 }
 
 function openWaybillModal() {
   if (!currentOrderSubmitted) return;
-  const o = currentOrderSubmitted;
+  const fresh = getStoredOrders().find(x => x.order_number === currentOrderSubmitted.order_number);
+  const o = fresh ? Object.assign({}, currentOrderSubmitted, fresh) : currentOrderSubmitted;
+  currentOrderSubmitted = o;
   document.getElementById('wbRefId').textContent = o.order_number;
-  document.getElementById('wbDate').textContent = 'تاريخ الإصدار: ' + o.created_at_ar;
+  document.getElementById('wbDate').textContent = 'تاريخ الإصدار: ' + (o.created_at_ar || '');
+  renderWaybillStatusBadge(o);
   document.getElementById('wbName').textContent = o.customer_name;
   document.getElementById('wbPhone').textContent = o.customer_phone;
   document.getElementById('wbGov').textContent = o.full_address || o.governorate;
@@ -2526,10 +2841,53 @@ function observeReveal() {
   });
 }
 
+let __lastProdSnap = '';
+let __lastStgSnap = '';
+try {
+  __lastProdSnap = localStorage.getItem(STORAGE_KEY_PRODUCTS) || '';
+  __lastStgSnap = localStorage.getItem(STORAGE_KEY_SETTINGS) || '';
+} catch (e) {}
+
+function syncFromAdminChanges(forceAll) {
+  try {
+    const pNow = localStorage.getItem(STORAGE_KEY_PRODUCTS) || '';
+    const sNow = localStorage.getItem(STORAGE_KEY_SETTINGS) || '';
+    if (forceAll || pNow !== __lastProdSnap) {
+      __lastProdSnap = pNow;
+      loadProducts(window.__currentIdxCat || null);
+    }
+    if (forceAll || sNow !== __lastStgSnap) {
+      __lastStgSnap = sNow;
+      applySiteSettings();
+      if (typeof calculatePrice === 'function') calculatePrice();
+    }
+  } catch (e) {}
+}
 window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY_PRODUCTS) loadProducts(null);
-  if (e.key === STORAGE_KEY_SETTINGS) applySiteSettings();
+  if (e.key === STORAGE_KEY_PRODUCTS) { __lastProdSnap = e.newValue || ''; loadProducts(window.__currentIdxCat || null); }
+  if (e.key === STORAGE_KEY_SETTINGS) { __lastStgSnap = e.newValue || ''; applySiteSettings(); }
+  if (e.key === 'alanwar_orders_v1' || (typeof STORAGE_KEY_ORDERS !== 'undefined' && e.key === STORAGE_KEY_ORDERS)) {
+    if (currentOrderSubmitted) {
+      const updated = getStoredOrders().find(x => x.order_number === currentOrderSubmitted.order_number);
+      if (updated) {
+        currentOrderSubmitted = Object.assign({}, currentOrderSubmitted, updated);
+        if (document.getElementById('waybillModal')?.classList.contains('open')) renderWaybillStatusBadge(currentOrderSubmitted);
+      }
+    }
+  }
 });
+try {
+  if (typeof BroadcastChannel !== 'undefined') {
+    const bc = new BroadcastChannel('alanwar_sync');
+    bc.onmessage = (ev) => {
+      if (!ev || !ev.data) return;
+      if (ev.data.type === 'products' || ev.data.type === 'all') loadProducts(window.__currentIdxCat || null);
+      if (ev.data.type === 'settings' || ev.data.type === 'all') applySiteSettings();
+    };
+  }
+} catch (e) {}
+window.addEventListener('focus', () => syncFromAdminChanges(false));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromAdminChanges(false); });
 
 const allGovOptions = [
   {val: "القاهرة", text: "القاهرة (العاصمة)"}, {val: "الجيزة", text: "الجيزة"}, {val: "الإسكندرية", text: "الإسكندرية (+700 ج.م شحن وتركيب)"},

@@ -14,6 +14,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const CHUNK_SIZE = 650000;
 
 const authOverlay = document.getElementById('firebase-auth-overlay');
 const authFormContainer = document.getElementById('auth-form-container');
@@ -36,6 +37,58 @@ setInterval(() => {
   headerTime.textContent = new Date().toLocaleString('ar-EG', options);
 }, 1000);
 
+async function writeChunkedSystemDoc(docName, value) {
+  const str = String(value || '');
+  if (str.length <= CHUNK_SIZE) {
+    await setDoc(doc(db, 'system', docName), { data: str, chunked: false, count: 0, updated_at: Date.now() });
+    return;
+  }
+  const chunks = [];
+  for (let i = 0; i < str.length; i += CHUNK_SIZE) chunks.push(str.slice(i, i + CHUNK_SIZE));
+  await Promise.all(chunks.map((c, idx) => setDoc(doc(db, 'system', `${docName}_part_${idx}`), { data: c })));
+  await setDoc(doc(db, 'system', docName), { data: '', chunked: true, count: chunks.length, updated_at: Date.now() });
+}
+
+async function readChunkedSystemDoc(docName) {
+  const snap = await getDoc(doc(db, 'system', docName));
+  if (!snap.exists()) return null;
+  const d = snap.data();
+  if (!d) return null;
+  if (d.chunked && d.count > 0) {
+    const parts = [];
+    for (let i = 0; i < d.count; i++) parts.push(getDoc(doc(db, 'system', `${docName}_part_${i}`)));
+    const snaps = await Promise.all(parts);
+    return snaps.map(s => (s.exists() ? (s.data().data || '') : '')).join('');
+  }
+  return d.data || null;
+}
+
+async function syncPublicOrderTracking(ordersJsonStr) {
+  try {
+    const list = JSON.parse(ordersJsonStr || '[]');
+    if (!Array.isArray(list)) return;
+    await Promise.all(list.slice(0, 60).map(o => {
+      if (!o || !o.order_number) return Promise.resolve();
+      const cleanPhone = String(o.customer_phone || '').replace(/\D/g, '');
+      return setDoc(doc(db, 'order_tracking', o.order_number), {
+        order_number: o.order_number,
+        phone_clean: cleanPhone,
+        customer_name: o.customer_name || '',
+        governorate: o.governorate || '',
+        product_name: o.product_name || '',
+        color: o.color || '',
+        quantity: o.quantity || 1,
+        service_type: o.service_type || '',
+        estimated_price: o.estimated_price || 0,
+        status: o.status || 'new',
+        worker_name: o.worker_name || '',
+        created_at_ar: o.created_at_ar || '',
+        updated_at: Date.now()
+      });
+    }));
+  } catch (e) {}
+}
+
 onAuthStateChanged(auth, async (user) => {
   if (user) {
     authOverlay.style.display = 'none';
@@ -57,30 +110,41 @@ localStorage.setItem = async function (key, value) {
   originalSetItem.apply(this, arguments);
   if (!auth.currentUser) return;
   try {
-    if (key === 'alanwar_products_v2') await setDoc(doc(db, 'system', 'products'), { data: value });
-    else if (key === 'alanwar_settings_v2') await setDoc(doc(db, 'system', 'settings'), { data: value });
-    else if (key === 'alanwar_orders_v2' || key === 'alanwar_orders') await setDoc(doc(db, 'system', 'orders'), { data: value });
+    if (key === 'alanwar_products_v2') await writeChunkedSystemDoc('products', value);
+    else if (key === 'alanwar_settings_v2') await writeChunkedSystemDoc('settings', value);
+    else if (key === 'alanwar_orders_v2' || key === 'alanwar_orders') {
+      await writeChunkedSystemDoc('orders', value);
+      await syncPublicOrderTracking(value);
+    }
+    else if (key === 'alanwar_workers_v1') await writeChunkedSystemDoc('workers', value);
+    else if (key === 'alanwar_finance_entries_v1') await writeChunkedSystemDoc('finance', value);
+    else if (key === 'alanwar_expenses_v1') await writeChunkedSystemDoc('expenses', value);
     else if (key === 'anwar_acrylic_stock') await setDoc(doc(db, 'system', 'stock'), { anwar_acrylic_stock: Number(value) });
   } catch (e) { console.error(e); }
 };
 
 async function initAdminSession(user) {
   try {
-    const prodsSnap = await getDoc(doc(db, 'system', 'products'));
-    if (prodsSnap.exists() && prodsSnap.data().data) {
-      originalSetItem.call(localStorage, 'alanwar_products_v2', prodsSnap.data().data);
-    }
+    const prodsRaw = await readChunkedSystemDoc('products');
+    if (prodsRaw) originalSetItem.call(localStorage, 'alanwar_products_v2', prodsRaw);
 
-    const settingsSnap = await getDoc(doc(db, 'system', 'settings'));
-    if (settingsSnap.exists() && settingsSnap.data().data) {
-      originalSetItem.call(localStorage, 'alanwar_settings_v2', settingsSnap.data().data);
+    const settingsRaw = await readChunkedSystemDoc('settings');
+    if (settingsRaw) {
+      originalSetItem.call(localStorage, 'alanwar_settings_v2', settingsRaw);
       if (window.loadSiteSettings) window.loadSiteSettings();
     }
 
-    const ordersSnap = await getDoc(doc(db, 'system', 'orders'));
-    if (ordersSnap.exists() && ordersSnap.data().data) {
-      originalSetItem.call(localStorage, 'alanwar_orders_v2', ordersSnap.data().data);
-    }
+    const ordersRaw = await readChunkedSystemDoc('orders');
+    if (ordersRaw) originalSetItem.call(localStorage, 'alanwar_orders_v2', ordersRaw);
+
+    const workersRaw = await readChunkedSystemDoc('workers');
+    if (workersRaw) originalSetItem.call(localStorage, 'alanwar_workers_v1', workersRaw);
+
+    const financeRaw = await readChunkedSystemDoc('finance');
+    if (financeRaw) originalSetItem.call(localStorage, 'alanwar_finance_entries_v1', financeRaw);
+
+    const expensesRaw = await readChunkedSystemDoc('expenses');
+    if (expensesRaw) originalSetItem.call(localStorage, 'alanwar_expenses_v1', expensesRaw);
 
     const stockSnap = await getDoc(doc(db, 'system', 'stock'));
     if (stockSnap.exists() && stockSnap.data().anwar_acrylic_stock !== undefined) {
@@ -89,6 +153,8 @@ async function initAdminSession(user) {
 
     if (window.loadDashboardData) window.loadDashboardData();
     if (window.loadInventory) window.loadInventory();
+    if (window.renderWorkersGrid) window.renderWorkersGrid();
+    if (window.renderFinanceDashboard) window.renderFinanceDashboard();
 
     const userSnap = await getDoc(doc(db, 'users', user.uid));
     let role = 'admin';
@@ -103,9 +169,14 @@ function applyRBAC(role) {
   if (role === 'suspended') { alert('عفواً، تم إيقاف حسابك من قبل الإدارة.'); signOut(auth); return; }
 
   if (role !== 'superadmin') {
-    ['settings', 'logs', 'admins'].forEach(id => {
-      const btn = document.querySelector(`.tab-btn[onclick*="switchTab('${id}')"]`) || document.getElementById(`tab-btn-${id}`);
-      if (btn) btn.style.display = 'none';
+    ['workers', 'finance', 'settings', 'logs', 'admins'].forEach(id => {
+      document.querySelectorAll(`.tab-btn[onclick*="switchTab('${id}')"], #tab-btn-${id}, .a-bottom-nav button[data-t="${id}"]`).forEach(el => {
+        el.style.display = 'none';
+      });
+    });
+    document.querySelectorAll('.panel-header-actions button[onclick*="finance"], .kpi-card[onclick*="finance"]').forEach(el => {
+      if (el.classList.contains('kpi-card')) { el.onclick = null; el.classList.remove('is-clickable'); }
+      else el.style.display = 'none';
     });
   } else { loadActivityLogs(); loadAdminsList(); }
 }
@@ -211,6 +282,20 @@ setTimeout(() => {
     window.saveSiteSettings = function () {
       logActivity('تعديل الإعدادات', 'تم تغيير إعدادات الموقع الأساسية');
       return origSet.apply(this, arguments);
+    };
+  }
+  if (window.submitAdvanceModal) {
+    const origAdv = window.submitAdvanceModal;
+    window.submitAdvanceModal = function () {
+      try { logActivity('صرف سُلفة لعامل', `المبلغ: ${(document.getElementById('amAmount') || {}).value || ''} ج.م`); } catch (e) {}
+      return origAdv.apply(this, arguments);
+    };
+  }
+  if (window.submitFinanceEntry) {
+    const origFin = window.submitFinanceEntry;
+    window.submitFinanceEntry = function () {
+      try { logActivity('قيد مالي بقسم', `${(document.getElementById('femTitleInput') || {}).value || ''}`); } catch (e) {}
+      return origFin.apply(this, arguments);
     };
   }
 }, 1500);

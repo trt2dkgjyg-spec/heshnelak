@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0D1F3C">
+<meta name="theme-color" content="#F3F6FB">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/png" href="images/logo_emblem_center_exact.png">
 <link rel="apple-touch-icon" href="images/logo_emblem_center_exact.png">
@@ -111,8 +111,10 @@ if (location.protocol === 'file:') {
     </div>
     <div class="nav-tabs">
       <button type="button" class="tab-btn active" onclick="switchTab('orders')" data-i18n="📋 الطلبات وبوليصات الشحن"><span class="t-ic">📋</span><span>الطلبات والبوليصات</span></button>
-      <button type="button" class="tab-btn" onclick="switchTab('inventory')" data-i18n="📦 الجرد والمخازن والكبائن"><span class="t-ic">📦</span><span>المخزون والكبائن</span></button>
+      <button type="button" class="tab-btn" onclick="switchTab('inventory')" data-i18n="📦 الجرد والمخازن والكبائن"><span class="t-ic">📦</span><span>المخزن والبضائع</span></button>
       <button type="button" class="tab-btn" onclick="switchTab('products')" data-i18n="🖼️ المنتجات والكتالوج"><span class="t-ic">🖼️</span><span>المنتجات والكتالوج</span></button>
+      <button type="button" class="tab-btn" onclick="switchTab('workers')"><span class="t-ic">👷</span><span>العمال والمرتبات</span></button>
+      <button type="button" class="tab-btn" onclick="switchTab('finance')"><span class="t-ic">💰</span><span>حسابات وأرباح الأقسام</span></button>
       <button type="button" class="tab-btn" onclick="switchTab('slider')"><span class="t-ic">🎞️</span><span>صور العرض المتحركة</span></button>
       <button type="button" class="tab-btn" onclick="switchTab('calculator')" data-i18n="🧮 حاسبة التكلفة للأدمن"><span class="t-ic">🧮</span><span>حاسبة التكلفة</span></button>
       <button type="button" class="tab-btn" onclick="switchTab('settings')" data-i18n="⚙️ إعدادات الموقع والعناوين"><span class="t-ic">⚙️</span><span>إعدادات الموقع</span></button>
@@ -133,9 +135,9 @@ if (location.protocol === 'file:') {
         <div class="kpi-value" id="kpiOrdersCount">0</div>
         <div class="kpi-sub">البوليصات المسجلة</div>
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card is-warn">
         <div class="kpi-label"><span>طلبات جديدة</span><span class="kpi-ic">🔔</span></div>
-        <div class="kpi-value" id="kpiNewOrders" style="color:#FBBF24;">0</div>
+        <div class="kpi-value" id="kpiNewOrders">0</div>
         <div class="kpi-sub">بانتظار المعاينة</div>
       </div>
       <div class="kpi-card">
@@ -143,10 +145,10 @@ if (location.protocol === 'file:') {
         <div class="kpi-value" id="kpiProductsCount">0</div>
         <div class="kpi-sub">معروضة للعملاء</div>
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card is-clickable" onclick="switchTab('finance')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('finance');}">
         <div class="kpi-label"><span>إجمالي المبيعات</span><span class="kpi-ic">💰</span></div>
         <div class="kpi-value" id="kpiTotalRevenue">0 <span style="font-size:14px;">ج.م</span></div>
-        <div class="kpi-sub">القيمة المقدرة</div>
+        <div class="kpi-sub">اضغط لحسابات وأرباح كل قسم ←</div>
       </div>
     </div>
 
@@ -158,8 +160,23 @@ if (location.protocol === 'file:') {
         </div>
         <div class="panel-header-actions">
           <button type="button" class="btn-add-prod btn-compact-pill" onclick="openManualOrderModal()">+ طلب / خروج</button>
+          <button type="button" class="btn-action btn-waybill-qr" onclick="switchTab('finance')">💰 أرباح الأقسام</button>
+          <button type="button" class="btn-action" onclick="exportOrdersCSV()">⬇️ Excel/CSV</button>
           <button type="button" class="btn-action" onclick="loadDashboardData()">🔄 تحديث</button>
         </div>
+      </div>
+
+      <div class="adm-toolbar">
+        <input type="search" id="ordSearchInput" class="adm-toolbar-search" placeholder="🔍 ابحث بالاسم، الهاتف، البوليصة، المنطقة، أو المنتج..." oninput="onOrderFilterChange()">
+        <select id="ordStatusFilter" class="adm-toolbar-select" aria-label="تصفية حسب الحالة" onchange="onOrderFilterChange()">
+          <option value="all">كل الحالات</option>
+          <option value="new">🆕 طلب جديد</option>
+          <option value="contacted">📞 تم التواصل</option>
+          <option value="in_production">⚙️ قيد التصنيع</option>
+          <option value="delivered">✅ تم التركيب</option>
+          <option value="cancelled">❌ ملغي</option>
+        </select>
+        <span class="adm-toolbar-count" id="ordFilterStats">0 طلب</span>
       </div>
 
       <div class="table-responsive">
@@ -173,26 +190,27 @@ if (location.protocol === 'file:') {
               <th data-i18n="السعر المقدر">السعر</th>
               <th data-i18n="التاريخ">التاريخ</th>
               <th data-i18n="الحالة">الحالة</th>
-              <th data-i18n="الإجراءات والبوليصة (QR)">الإجراءات (QR)</th>
+              <th data-i18n="الإجراءات والبوليصة (QR)">الإجراءات والتفاصيل</th>
             </tr>
           </thead>
           <tbody id="ordersTableBody"></tbody>
         </table>
       </div>
+      <div class="adm-pager" id="ordersPager" style="display:none;"></div>
     </div>
   </div>
 
-  <!-- TAB 2: INVENTORY -->
+  <!-- TAB 2: INVENTORY / WAREHOUSE -->
   <div class="tab-panel" id="tab_inventory">
     <div class="admin-panel">
       <div class="panel-header">
         <div class="panel-title">
-          <h2><span>📦</span> إدارة مخزون الكابينات (جرد وخصم فوري)</h2>
-          <p>أضف أنواع الكبائن وحدد الرصيد؛ أي عملية بيع أو خروج تخصم فوراً وتُسجَّل بالوجهة واللون والسعر</p>
+          <h2><span>📦</span> إدارة المخزن والبضائع (مربوط لحظياً بالموقع)</h2>
+          <p>حدد كمية كل منتج بالمخزن — إذا كان بالمخزن 1 يظهر بجانبه 1 في الصفحة الرئيسية فوراً، ويُخصم تلقائياً عند الطلب</p>
         </div>
         <div class="panel-header-actions">
-          <button type="button" class="btn-add-prod btn-compact-pill" onclick="openAddProductModal('shower')">+ نوع كابينة</button>
-          <button type="button" class="btn-action btn-waybill-qr" onclick="openManualOrderModal()">📤 خروج كابينة</button>
+          <button type="button" class="btn-add-prod btn-compact-pill" onclick="openAddProductModal('shower')">+ إضافة للمخزن</button>
+          <button type="button" class="btn-action btn-waybill-qr" onclick="openManualOrderModal()">📤 إخراج / بيع</button>
         </div>
       </div>
 
@@ -210,20 +228,32 @@ if (location.protocol === 'file:') {
         </div>
       </div>
 
+      <div class="adm-toolbar">
+        <input type="search" id="invSearchInput" class="adm-toolbar-search" placeholder="🔍 ابحث في المخزن باسم المنتج أو المواصفات..." oninput="renderInventoryTable()">
+      </div>
+
       <div class="admin-cat-filters">
         <button type="button" class="btn-action active" onclick="filterInvGrid('all', this)">الكل</button>
-        <button type="button" class="btn-action" onclick="filterInvGrid('shower', this)">🚿 كبائن الشاور فقط</button>
+        <button type="button" class="btn-action" onclick="filterInvGrid('shower', this)">🚿 كبائن شاور</button>
+        <button type="button" class="btn-action" onclick="filterInvGrid('aluminum', this)">🏢 ألومنيوم</button>
+        <button type="button" class="btn-action" onclick="filterInvGrid('shutter', this)">🛡️ شطر</button>
+        <button type="button" class="btn-action" onclick="filterInvGrid('upvc', this)">⬜ UPVC وبليسيه</button>
+        <button type="button" class="btn-action" onclick="filterInvGrid('facades', this)">🏙️ واجهات</button>
+        <button type="button" class="btn-action" onclick="filterInvGrid('accordion', this)">🚪 أكورديون</button>
+        <button type="button" class="btn-action" onclick="filterInvGrid('photocell', this)">⚡ فوتوسيل</button>
+        <button type="button" class="btn-action" onclick="filterInvGrid('umbrellas', this)">☂️ شماسي</button>
+        <button type="button" class="btn-action" onclick="filterInvGrid('folding_glass', this)">🔷 زجاج فولدنج</button>
       </div>
 
       <div class="table-responsive">
         <table>
           <thead>
             <tr>
-              <th>الصنف / الكابينة</th>
+              <th>الصنف / المنتج بالمخزن</th>
               <th>الألوان والمقاسات</th>
               <th>السعر</th>
-              <th>المتاح</th>
-              <th>التحكم والإخراج</th>
+              <th>بالمخزن (يظهر بالمتجر)</th>
+              <th>التعديل والإخراج</th>
             </tr>
           </thead>
           <tbody id="inventoryTableBody"></tbody>
@@ -271,54 +301,160 @@ if (location.protocol === 'file:') {
             <button type="button" class="view-mode-btn active" id="admViewVert" onclick="setAdminProdView('vertical')">↕️ بالطول</button>
             <button type="button" class="view-mode-btn" id="admViewHoriz" onclick="setAdminProdView('horizontal')">↔️ بالعرض</button>
           </div>
-          <button type="button" class="btn-add-prod btn-compact-pill" onclick="openAddProductModal()">+ إضافة منتج</button>
+          <button type="button" class="btn-action" onclick="openCatLogosSettings()">🎨 أسماء ولوجو الأقسام</button>
+          <button type="button" class="btn-add-prod btn-compact-pill" onclick="openAddProductModal(currentAdminGridFilter === 'all' ? 'shower' : currentAdminGridFilter)">+ إضافة منتج</button>
         </div>
       </div>
 
       <div class="admin-cat-filters">
         <button type="button" class="btn-action active" onclick="filterAdminGrid('all', this)">الكل</button>
-        <button type="button" class="btn-action" onclick="filterAdminGrid('shower', this)">🚿 شاور</button>
-        <button type="button" class="btn-action" onclick="filterAdminGrid('aluminum', this)">🏢 ألومنيوم</button>
-        <button type="button" class="btn-action" onclick="filterAdminGrid('shutter', this)">🪟 شطر</button>
-        <button type="button" class="btn-action" onclick="filterAdminGrid('upvc', this)">⬜ UPVC</button>
-        <button type="button" class="btn-action" onclick="filterAdminGrid('plisse', this)">🕸️ بليسيه</button>
-        <button type="button" class="btn-action" onclick="filterAdminGrid('facades', this)">🏙️ واجهات</button>
-        <button type="button" class="btn-action" onclick="filterAdminGrid('accordion', this)">🚪 أكورديون</button>
-        <button type="button" class="btn-action" onclick="filterAdminGrid('montal', this)">مومنتال</button>
+        <button type="button" class="btn-action" data-cat-btn="shower" onclick="filterAdminGrid('shower', this)">🚿 شاور</button>
+        <button type="button" class="btn-action" data-cat-btn="aluminum" onclick="filterAdminGrid('aluminum', this)">🏢 ألومنيوم</button>
+        <button type="button" class="btn-action" data-cat-btn="shutter" onclick="filterAdminGrid('shutter', this)">🛡️ شطر</button>
+        <button type="button" class="btn-action" data-cat-btn="upvc" onclick="filterAdminGrid('upvc', this)">⬜ UPVC والبليسيه</button>
+        <button type="button" class="btn-action" data-cat-btn="facades" onclick="filterAdminGrid('facades', this)">🏙️ واجهات</button>
+        <button type="button" class="btn-action" data-cat-btn="accordion" onclick="filterAdminGrid('accordion', this)">🚪 أكورديون</button>
+        <button type="button" class="btn-action" data-cat-btn="photocell" onclick="filterAdminGrid('photocell', this)">⚡ فوتوسيل</button>
+        <button type="button" class="btn-action" data-cat-btn="umbrellas" onclick="filterAdminGrid('umbrellas', this)">☂️ شماسي ومظلات</button>
+        <button type="button" class="btn-action" data-cat-btn="folding_glass" onclick="filterAdminGrid('folding_glass', this)">🔷 زجاج فولدنج</button>
       </div>
 
       <div class="products-admin-grid" id="productsAdminGrid"></div>
     </div>
   </div>
 
-  <!-- TAB 4: MOVING SLIDER IMAGES -->
+  <!-- TAB 4: MOVING SLIDER IMAGES (Max 4 images, device upload only) -->
   <div class="tab-panel" id="tab_slider">
     <div class="admin-panel">
       <div class="panel-header">
         <div class="panel-title">
           <h2><span>🎞️</span> صور العرض المتحركة بالرئيسية</h2>
-          <p>ارفع صور أعمالك من الموبايل أو الكمبيوتر أو أضف روابط — تتحرك تلقائياً في واجهة الموقع</p>
+          <p>ارفع حتى 4 صور فقط لأعمالك من الموبايل أو الكمبيوتر — تتحرك تلقائياً في واجهة الموقع</p>
         </div>
-        <button type="button" class="btn-add-prod" onclick="saveSliderManager()">💾 حفظ ونشر الصور</button>
+        <div class="panel-header-actions">
+          <span id="sliderCountBadge" class="adm-pill-badge adm-cat-pill">0 / 4 صور</span>
+          <button type="button" class="btn-add-prod" onclick="saveSliderManager()">💾 حفظ ونشر الصور</button>
+        </div>
       </div>
 
       <div class="adm-dropzone">
         <input type="file" id="sliderMultiUpload" accept="image/*" multiple style="display:none;" onchange="handleSliderMultiUpload(this)">
         <div style="font-size:32px;">🖼️</div>
-        <div style="font-weight:800;font-size:15px;">اختَر عدة صور معاً لإضافتها للسلايدر المتحرك</div>
-        <button type="button" class="btn-add-prod" onclick="document.getElementById('sliderMultiUpload').click()">📤 اختيار صور من الجهاز</button>
-        <span id="sliderUploadStatus" style="font-size:13px;color:var(--gold-light);font-weight:700;"></span>
+        <div style="font-weight:800;font-size:15px;">اختَر حتى 4 صور معاً للسلايدر المتحرك بالواجهة الرئيسية</div>
+        <button type="button" id="sliderUploadBtn" class="btn-add-prod" onclick="document.getElementById('sliderMultiUpload').click()">📤 اختيار صور من الجهاز (بحد أقصى 4)</button>
+        <span id="sliderUploadStatus" style="font-size:13px;color:var(--gold);font-weight:700;"></span>
       </div>
 
-      <div class="calc-admin-box">
-        <div class="mform-row" style="margin-bottom:0;">
-          <label for="sliderUrlInput">أو أضف رابط صورة مباشر:</label>
-          <div class="flex-wrap-row">
-            <input type="url" id="sliderUrlInput" placeholder="https://example.com/photo.jpg">
-            <button type="button" class="btn-action btn-gold-solid" onclick="addSliderUrl()">➕ إضافة</button>
-          </div>
+      <div class="hero-slides-grid" id="heroSlidesAdminGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB: WORKERS HR, ATTENDANCE, ADVANCES & PAYROLL -->
+  <div class="tab-panel" id="tab_workers">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label"><span>إجمالي العمال</span><span class="kpi-ic">👷</span></div>
+        <div class="kpi-value" id="wrkKpiTotal">0</div>
+        <div class="kpi-sub">المسجلين بالنظام</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>الحضور اليوم</span><span class="kpi-ic">🕒</span></div>
+        <div class="kpi-value" id="wrkKpiPresent">0</div>
+        <div class="kpi-sub">حضروا أو انصرفوا اليوم</div>
+      </div>
+      <div class="kpi-card is-warn">
+        <div class="kpi-label"><span>إجمالي السُلف</span><span class="kpi-ic">💸</span></div>
+        <div class="kpi-value" id="wrkKpiAdvances">0</div>
+        <div class="kpi-sub">مخصومة من المرتبات</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>المتبقي للصرف</span><span class="kpi-ic">💵</span></div>
+        <div class="kpi-value" id="wrkKpiNetPay">0 ج.م</div>
+        <div class="kpi-sub">صافي رواتب الشهر</div>
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <h2><span>👷</span> إدارة العمال (الحضور والانصراف والسُلف والمرتبات)</h2>
+          <p>سجّل حضور وانصراف العمال بالساعة، وأضف كل سُلفة بوقتها ومبلغها مع خصمها آلياً وإظهار المتبقي بجانب اسم العامل</p>
         </div>
-        <div class="hero-slides-grid" id="heroSlidesAdminGrid"></div>
+        <div class="panel-header-actions">
+          <button type="button" class="btn-add-prod btn-compact-pill" onclick="openWorkerModal()">+ إضافة عامل</button>
+          <button type="button" class="btn-action btn-waybill-qr" onclick="openAdvanceModal('')">💸 صرف سُلفة</button>
+        </div>
+      </div>
+
+      <div class="adm-toolbar">
+        <input type="search" id="wrkSearchInput" class="adm-toolbar-search" placeholder="🔍 ابحث باسم العامل، المهنة، أو الهاتف..." oninput="renderWorkersGrid()">
+        <select id="wrkFilterSelect" class="adm-toolbar-select" aria-label="تصفية العمال" onchange="renderWorkersGrid()">
+          <option value="all">جميع العمال</option>
+          <option value="present">✅ حاضرون اليوم</option>
+          <option value="absent">🚫 غياب اليوم</option>
+          <option value="has_adv">💸 عليهم سُلف</option>
+        </select>
+      </div>
+
+      <div class="workers-grid" id="workersCardsGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB: PER-CATEGORY FINANCE & GRAND TOTAL COMBINER -->
+  <div class="tab-panel" id="tab_finance">
+    <div class="fin-grand-panel">
+      <div class="fin-grand-head">
+        <div>
+          <h3>💰 حسابات كل قسم وجمع الفلوس كلها</h3>
+          <div class="fin-grand-sub" id="finSelectedNote">مجموع الأقسام المختارة: 9 من 9 أقسام</div>
+        </div>
+        <div class="fin-grand-actions">
+          <button type="button" class="btn-add-prod" id="finCombineAllBtn" onclick="selectAllFinanceCats(true)">🧮 جمع فلوس كل الأقسام</button>
+          <button type="button" class="btn-action" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.28);" onclick="openFinanceEntryModal('')">➕ تسجيل مبلغ لقسم</button>
+          <button type="button" class="btn-action" style="background:rgba(255,255,255,.08);color:#CBD5E1;border-color:rgba(255,255,255,.2);" onclick="selectAllFinanceCats(false)">إلغاء التحديد</button>
+        </div>
+      </div>
+      <div class="fin-grand-grid">
+        <div class="fin-grand-kpi is-gold"><span>إجمالي أسعار المنتجات / المبيعات</span><strong id="finGrandSales">0 ج.م</strong></div>
+        <div class="fin-grand-kpi"><span>إجمالي التكلفة / رأس المال</span><strong id="finGrandCost">0 ج.م</strong></div>
+        <div class="fin-grand-kpi is-profit"><span>صافي الربح للأقسام المجمعة</span><strong id="finGrandProfit">0 ج.م</strong></div>
+        <div class="fin-grand-kpi"><span>عدد العمليات (طلبات + قيود)</span><strong id="finGrandCount">0</strong></div>
+      </div>
+      <div class="fin-grand-foot">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <label class="fin-chk-label">
+            <input type="checkbox" id="finIncludeWorkersChk" onchange="renderFinanceDashboard()">
+            <span>خصم سُلف العمال (<span id="finWorkersAdvSpan">0 ج.م</span>)</span>
+          </label>
+          <label class="fin-chk-label">
+            <input type="checkbox" id="finIncludeExpensesChk" onchange="renderFinanceDashboard()">
+            <span>خصم المصروفات العامة (<span id="finExpensesSpan">0 ج.م</span>)</span>
+          </label>
+        </div>
+        <div id="finNetAfterWorkers" style="font-weight:900;color:#F3E5AB;"></div>
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <h2><span>📊</span> خزينة وحساب كل قسم على حدة (الـ 9 أقسام)</h2>
+          <p>لكل قسم سعر منتجاته وتكلفته وصافي ربحه المنفصل — حدد أقساماً معينة أو اضغط «جمع فلوس كل الأقسام» لجمعها كلها</p>
+        </div>
+        <div class="panel-header-actions">
+          <button type="button" class="btn-add-prod btn-compact-pill" onclick="openFinanceEntryModal('')">+ عملية / ربح لقسم</button>
+          <button type="button" class="btn-action" onclick="openExpenseModal()">🧾 + مصروف عام</button>
+        </div>
+      </div>
+
+      <div class="fin-cats-grid" id="finCategoriesGrid"></div>
+
+      <div class="calc-admin-box" style="margin-top:16px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <h4 style="margin:0;font-size:15px;">🧾 سجل المصروفات العامة والنثريات (إيجار، كهرباء، نقل، خامات عامة)</h4>
+          <button type="button" class="btn-action btn-gold-solid" onclick="openExpenseModal()">+ إضافة مصروف</button>
+        </div>
+        <div id="finExpensesList" style="display:grid;gap:6px;"></div>
       </div>
     </div>
   </div>
@@ -357,19 +493,27 @@ if (location.protocol === 'file:') {
                   <option value="1650">ألومنيوم ألوميول (1650 ج.م/م²)</option>
                   <option value="1900">ألومنيوم فولكانو عازل (1900 ج.م/م²)</option>
                 </optgroup>
-                <optgroup label="4. قسم UPVC">
+                <optgroup label="4. قسم UPVC و البليسيه">
                   <option value="1700">نوافذ UPVC وين تك تركي (1700 ج.م/م²)</option>
                   <option value="1550">نوافذ UPVC قطاع ema ben مصري (1550 ج.م/م²)</option>
-                </optgroup>
-                <optgroup label="5. قسم البليسيه">
                   <option value="650">سلك بليسيه مروحة وطي (650 ج.م/م²)</option>
                 </optgroup>
-                <optgroup label="6. الواجهات والكيرتن وول">
+                <optgroup label="5. الواجهات والكيرتن وول">
                   <option value="950">هاندريل ستانلس + سيكوريت 12مم (950 ج.م/م.ط)</option>
                   <option value="2200">واجهات كيرتن وول (2200 ج.م/م²)</option>
                 </optgroup>
-                <optgroup label="7. الأبواب الأكورديون">
+                <optgroup label="6. الأبواب الأكورديون">
                   <option value="1800">أبواب أكورديون جلد ألماني (1800 ج.م/باب)</option>
+                </optgroup>
+                <optgroup label="7. أبواب الفوتوسيل (record STA 21)">
+                  <option value="3200">أبواب فوتوسيل record STA 21 قياسي E-STA / D-STA (3200 ج.م/م²)</option>
+                  <option value="3600">أبواب فوتوسيل تلسكوبي E-TSA / D-TSA (3600 ج.م/م²)</option>
+                </optgroup>
+                <optgroup label="8. الشماسي المتحركه والمظلات">
+                  <option value="2400">شماسي متحركة ومظلات خارجية فاخرة (2400 ج.م/م²)</option>
+                </optgroup>
+                <optgroup label="9. الزجاج الفولدنج والمنطبق">
+                  <option value="2800">زجاج سيكوريت فولدنج ومنطبق للتراسات (2800 ج.م/م²)</option>
                 </optgroup>
               </select>
             </div>
@@ -449,14 +593,14 @@ if (location.protocol === 'file:') {
           <div class="adm-acc-body">
             <div class="mform-2col">
               <div class="mform-row">
-                <label for="setHeroDesc">الشرح أسفل عنوان الموقع</label>
-                <textarea id="setHeroDesc" rows="3" placeholder="نقدم لك أحدث تصميمات كبائن الشاور وقطاعات الألومنيوم..."></textarea>
+                <label for="setHeroDesc">الشرح أسفل عنوان الموقع (بأعلى الرئيسية)</label>
+                <textarea id="setHeroDesc" rows="4" placeholder="نقدم لك أحدث تصميمات كبائن الشاور وقطاعات الألومنيوم..."></textarea>
               </div>
               <div class="mform-row">
-                <label for="setAboutTitle">عنوان قسم «من نحن»</label>
+                <label for="setAboutTitle">عنوان قسم «من نحن» (بقسم لماذا الأنوار أسفل الرئيسية)</label>
                 <input type="text" id="setAboutTitle" placeholder="شركة الأنوار للتجارة والتوزيع (منذ 1998م)">
-                <label for="setAboutDesc" style="margin-top:10px;">تفاصيل وشرح الشركة (كل سطر نقطة)</label>
-                <textarea id="setAboutDesc" rows="3" placeholder="تم تأسيس شركة الأنوار سنة 1998م..."></textarea>
+                <label for="setAboutDesc" style="margin-top:10px;">تفاصيل وشرح الشركة (كل سطر نقطة — يظهر مفتوحاً للعملاء)</label>
+                <textarea id="setAboutDesc" rows="6" placeholder="تم تاسيس شركة الانوار سنة 1998م..."></textarea>
               </div>
             </div>
           </div>
@@ -470,36 +614,118 @@ if (location.protocol === 'file:') {
               <div class="mform-row"><label for="setPrcShutter">سعر متر شيش الحصير</label><input type="number" id="setPrcShutter" inputmode="numeric" placeholder="1800"></div>
               <div class="mform-row"><label for="setPrcAluminum">سعر متر الألومنيوم</label><input type="number" id="setPrcAluminum" inputmode="numeric" placeholder="1500"></div>
               <div class="mform-row"><label for="setPrcUPVC">سعر متر UPVC</label><input type="number" id="setPrcUPVC" inputmode="numeric" placeholder="1650"></div>
-              <div class="mform-row"><label for="setPrcPlisse">سعر متر سلك البليسيه</label><input type="number" id="setPrcPlisse" inputmode="numeric" placeholder="650"></div>
+              <div class="mform-row"><label for="setPrcPlisse">سعر متر سلك البليسيه (ضمن UPVC والبليسيه)</label><input type="number" id="setPrcPlisse" inputmode="numeric" placeholder="650"></div>
               <div class="mform-row"><label for="setPrcFacades">سعر متر الواجهات</label><input type="number" id="setPrcFacades" inputmode="numeric" placeholder="1400"></div>
-              <div class="mform-row"><label for="setPrcMontal">سعر متر مومنتال</label><input type="number" id="setPrcMontal" inputmode="numeric" placeholder="1450"></div>
               <div class="mform-row"><label for="setPrcAccordion">سعر وحدة الأكورديون</label><input type="number" id="setPrcAccordion" inputmode="numeric" placeholder="1800"></div>
+              <div class="mform-row"><label for="setPrcPhotocell">سعر متر الفوتوسيل</label><input type="number" id="setPrcPhotocell" inputmode="numeric" placeholder="3200"></div>
+              <div class="mform-row"><label for="setPrcUmbrellas">سعر متر الشماسي والمظلات</label><input type="number" id="setPrcUmbrellas" inputmode="numeric" placeholder="2400"></div>
+              <div class="mform-row"><label for="setPrcFoldingGlass">سعر متر الزجاج الفولدنج</label><input type="number" id="setPrcFoldingGlass" inputmode="numeric" placeholder="2800"></div>
             </div>
           </div>
         </details>
 
-        <details class="adm-acc">
-          <summary>🏷️ مسميات الأقسام الثمانية بالواجهة</summary>
+        <details class="adm-acc" id="accCatLogos" open>
+          <summary>🏷️ تعديل أسماء ولوجو / صور الأقسام بالواجهة</summary>
           <div class="adm-acc-body">
+            <p style="font-size:12.5px;color:var(--silver);margin-bottom:12px;">عدّل اسم أي قسم وارفع صورة واحدة (لوجو) بدلاً من الأيقونة لكل قسم، ثم اضغط «حفظ إعدادات الموقع» في الأعلى.</p>
             <div class="adm-settings-grid">
-              <div class="mform-row"><label for="setCatShower">القسم 1 (شاور)</label><input type="text" id="setCatShower" value="قسم الكبائن"></div>
-              <div class="mform-row"><label for="setCatShutter">القسم 2 (شطر)</label><input type="text" id="setCatShutter" value="شيش حصير شطر"></div>
-              <div class="mform-row"><label for="setCatAluminum">القسم 3 (ألومنيوم)</label><input type="text" id="setCatAluminum" value="قسم الألومنيوم"></div>
-              <div class="mform-row"><label for="setCatUPVC">القسم 4 (UPVC)</label><input type="text" id="setCatUPVC" value="قسم UPVC"></div>
-              <div class="mform-row"><label for="setCatPlisse">القسم 5 (بليسيه)</label><input type="text" id="setCatPlisse" value="قسم البليسيه"></div>
-              <div class="mform-row"><label for="setCatFacades">القسم 6 (واجهات)</label><input type="text" id="setCatFacades" value="الواجهات والهاندريل"></div>
-              <div class="mform-row"><label for="setCatAccordion">القسم 7 (أكورديون)</label><input type="text" id="setCatAccordion" value="الأبواب الأكورديون"></div>
-              <div class="mform-row"><label for="setCatMontal">القسم 8 (مومنتال)</label><input type="text" id="setCatMontal" value="مومنتال كلاسيك"></div>
+              <div class="cat-cfg-card">
+                <div class="mform-row"><label for="setCatShower">القسم 1 (شاور)</label><input type="text" id="setCatShower" value="قسم الكبائن"></div>
+                <div class="cat-cover-row">
+                  <span class="cat-cover-thumb" id="catCovPrev_shower">🚿</span>
+                  <input type="file" id="catCovFile_shower" accept="image/*" style="display:none" onchange="handleCatCoverUpload(this,'shower')">
+                  <label class="btn-action cat-cover-upload" for="catCovFile_shower">📷 صورة القسم</label>
+                  <button type="button" class="btn-action cat-cover-clear" aria-label="حذف صورة القسم" onclick="clearCatCover('shower')">🗑️</button>
+                </div>
+              </div>
+              <div class="cat-cfg-card">
+                <div class="mform-row"><label for="setCatShutter">القسم 2 (شطر)</label><input type="text" id="setCatShutter" value="شيش حصير شطر"></div>
+                <div class="cat-cover-row">
+                  <span class="cat-cover-thumb" id="catCovPrev_shutter">🛡️</span>
+                  <input type="file" id="catCovFile_shutter" accept="image/*" style="display:none" onchange="handleCatCoverUpload(this,'shutter')">
+                  <label class="btn-action cat-cover-upload" for="catCovFile_shutter">📷 صورة القسم</label>
+                  <button type="button" class="btn-action cat-cover-clear" aria-label="حذف صورة القسم" onclick="clearCatCover('shutter')">🗑️</button>
+                </div>
+              </div>
+              <div class="cat-cfg-card">
+                <div class="mform-row"><label for="setCatAluminum">القسم 3 (ألومنيوم)</label><input type="text" id="setCatAluminum" value="قسم الألومنيوم"></div>
+                <div class="cat-cover-row">
+                  <span class="cat-cover-thumb" id="catCovPrev_aluminum">🏢</span>
+                  <input type="file" id="catCovFile_aluminum" accept="image/*" style="display:none" onchange="handleCatCoverUpload(this,'aluminum')">
+                  <label class="btn-action cat-cover-upload" for="catCovFile_aluminum">📷 صورة القسم</label>
+                  <button type="button" class="btn-action cat-cover-clear" aria-label="حذف صورة القسم" onclick="clearCatCover('aluminum')">🗑️</button>
+                </div>
+              </div>
+              <div class="cat-cfg-card">
+                <div class="mform-row"><label for="setCatUPVC">القسم 4 (UPVC و البليسيه)</label><input type="text" id="setCatUPVC" value="قسم UPVC و البليسيه"></div>
+                <div class="cat-cover-row">
+                  <span class="cat-cover-thumb" id="catCovPrev_upvc">⬜</span>
+                  <input type="file" id="catCovFile_upvc" accept="image/*" style="display:none" onchange="handleCatCoverUpload(this,'upvc')">
+                  <label class="btn-action cat-cover-upload" for="catCovFile_upvc">📷 صورة القسم</label>
+                  <button type="button" class="btn-action cat-cover-clear" aria-label="حذف صورة القسم" onclick="clearCatCover('upvc')">🗑️</button>
+                </div>
+              </div>
+              <div class="cat-cfg-card">
+                <div class="mform-row"><label for="setCatFacades">القسم 5 (واجهات)</label><input type="text" id="setCatFacades" value="الواجهات والهاندريل"></div>
+                <div class="cat-cover-row">
+                  <span class="cat-cover-thumb" id="catCovPrev_facades">🏙️</span>
+                  <input type="file" id="catCovFile_facades" accept="image/*" style="display:none" onchange="handleCatCoverUpload(this,'facades')">
+                  <label class="btn-action cat-cover-upload" for="catCovFile_facades">📷 صورة القسم</label>
+                  <button type="button" class="btn-action cat-cover-clear" aria-label="حذف صورة القسم" onclick="clearCatCover('facades')">🗑️</button>
+                </div>
+              </div>
+              <div class="cat-cfg-card">
+                <div class="mform-row"><label for="setCatAccordion">القسم 6 (أكورديون)</label><input type="text" id="setCatAccordion" value="الأبواب الأكورديون"></div>
+                <div class="cat-cover-row">
+                  <span class="cat-cover-thumb" id="catCovPrev_accordion">🚪</span>
+                  <input type="file" id="catCovFile_accordion" accept="image/*" style="display:none" onchange="handleCatCoverUpload(this,'accordion')">
+                  <label class="btn-action cat-cover-upload" for="catCovFile_accordion">📷 صورة القسم</label>
+                  <button type="button" class="btn-action cat-cover-clear" aria-label="حذف صورة القسم" onclick="clearCatCover('accordion')">🗑️</button>
+                </div>
+              </div>
+              <div class="cat-cfg-card">
+                <div class="mform-row"><label for="setCatPhotocell">القسم 7 (الفوتوسيل)</label><input type="text" id="setCatPhotocell" value="الفوتوسيل"></div>
+                <div class="cat-cover-row">
+                  <span class="cat-cover-thumb" id="catCovPrev_photocell"><img src="images/sta21_cover.jpg" alt="الفوتوسيل"></span>
+                  <input type="file" id="catCovFile_photocell" accept="image/*" style="display:none" onchange="handleCatCoverUpload(this,'photocell')">
+                  <label class="btn-action cat-cover-upload" for="catCovFile_photocell">📷 صورة القسم</label>
+                  <button type="button" class="btn-action cat-cover-clear" aria-label="حذف صورة القسم" onclick="clearCatCover('photocell')">🗑️</button>
+                </div>
+              </div>
+              <div class="cat-cfg-card">
+                <div class="mform-row"><label for="setCatUmbrellas">القسم 8 (الشماسي والمظلات)</label><input type="text" id="setCatUmbrellas" value="الشماسي المتحركه والمظلات"></div>
+                <div class="cat-cover-row">
+                  <span class="cat-cover-thumb" id="catCovPrev_umbrellas"><img src="images/cat_umbrellas.jpg" alt="الشماسي المتحركه والمظلات"></span>
+                  <input type="file" id="catCovFile_umbrellas" accept="image/*" style="display:none" onchange="handleCatCoverUpload(this,'umbrellas')">
+                  <label class="btn-action cat-cover-upload" for="catCovFile_umbrellas">📷 صورة القسم</label>
+                  <button type="button" class="btn-action cat-cover-clear" aria-label="حذف صورة القسم" onclick="clearCatCover('umbrellas')">🗑️</button>
+                </div>
+              </div>
+              <div class="cat-cfg-card">
+                <div class="mform-row"><label for="setCatFoldingGlass">القسم 9 (الزجاج الفولدنج)</label><input type="text" id="setCatFoldingGlass" value="الزجاج الفولدنج والمنطبق"></div>
+                <div class="cat-cover-row">
+                  <span class="cat-cover-thumb" id="catCovPrev_folding_glass"><img src="images/cat_folding_glass.jpg" alt="الزجاج الفولدنج والمنطبق"></span>
+                  <input type="file" id="catCovFile_folding_glass" accept="image/*" style="display:none" onchange="handleCatCoverUpload(this,'folding_glass')">
+                  <label class="btn-action cat-cover-upload" for="catCovFile_folding_glass">📷 صورة القسم</label>
+                  <button type="button" class="btn-action cat-cover-clear" aria-label="حذف صورة القسم" onclick="clearCatCover('folding_glass')">🗑️</button>
+                </div>
+              </div>
             </div>
           </div>
         </details>
 
-        <details class="adm-acc">
-          <summary>📍 الخريطة وأرقام التواصل والسوشيال</summary>
+        <details class="adm-acc" open>
+          <summary>📍 لينك مقر الشركة والخريطة وأرقام التواصل والسوشيال</summary>
           <div class="adm-acc-body">
-            <div class="mform-row">
-              <label for="setMapAddress">عنوان المقر أو رابط خريطة جوجل (Embed URL)</label>
-              <input type="text" id="setMapAddress" placeholder="زهراء المعادي، القاهرة">
+            <div class="mform-2col">
+              <div class="mform-row">
+                <label for="setMapAddress">عنوان مقر الشركة (النص المعروض والخريطة)</label>
+                <input type="text" id="setMapAddress" placeholder="زهراء المعادي، القاهرة">
+              </div>
+              <div class="mform-row">
+                <label for="setCompanyMapLink">لينك مقر الشركة (Google Maps URL — قابل للتعديل دائماً)</label>
+                <input type="url" id="setCompanyMapLink" placeholder="https://maps.app.goo.gl/... أو https://maps.google.com/?q=...">
+              </div>
             </div>
             <div class="adm-settings-grid">
               <div class="mform-row"><label for="setComplaintPhone">هاتف الطلبات والشكاوى</label><input type="tel" id="setComplaintPhone" inputmode="tel" placeholder="01121740271"></div>
@@ -511,20 +737,14 @@ if (location.protocol === 'file:') {
           </div>
         </details>
 
-        <details class="adm-acc">
-          <summary>🖼️ روابط صور الهيرو المتقدمة (1 - 10) — بديل تبويب الصور</summary>
+        <details class="adm-acc" open>
+          <summary>💾 النسخ الاحتياطي واستعادة كافة بيانات النظام (JSON Backup)</summary>
           <div class="adm-acc-body">
-            <div class="mform-2col">
-              <div class="mform-row"><label>الصورة 1</label><div class="flex-wrap-row"><input type="text" id="setHeroBg1" placeholder="رابط الصورة 1"><input type="file" id="heroBgUpload1" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 1)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload1').click()">📤 رفع</button></div><span id="heroBgStatus1" style="font-size:12px;color:var(--gold);display:block;"></span></div>
-              <div class="mform-row"><label>الصورة 2</label><div class="flex-wrap-row"><input type="text" id="setHeroBg2" placeholder="رابط الصورة 2"><input type="file" id="heroBgUpload2" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 2)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload2').click()">📤 رفع</button></div><span id="heroBgStatus2" style="font-size:12px;color:var(--gold);display:block;"></span></div>
-              <div class="mform-row"><label>الصورة 3</label><div class="flex-wrap-row"><input type="text" id="setHeroBg3" placeholder="رابط الصورة 3"><input type="file" id="heroBgUpload3" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 3)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload3').click()">📤 رفع</button></div><span id="heroBgStatus3" style="font-size:12px;color:var(--gold);display:block;"></span></div>
-              <div class="mform-row"><label>الصورة 4</label><div class="flex-wrap-row"><input type="text" id="setHeroBg4" placeholder="رابط الصورة 4"><input type="file" id="heroBgUpload4" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 4)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload4').click()">📤 رفع</button></div><span id="heroBgStatus4" style="font-size:12px;color:var(--gold);display:block;"></span></div>
-              <div class="mform-row"><label>الصورة 5</label><div class="flex-wrap-row"><input type="text" id="setHeroBg5" placeholder="رابط الصورة 5"><input type="file" id="heroBgUpload5" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 5)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload5').click()">📤 رفع</button></div><span id="heroBgStatus5" style="font-size:12px;color:var(--gold);display:block;"></span></div>
-              <div class="mform-row"><label>الصورة 6</label><div class="flex-wrap-row"><input type="text" id="setHeroBg6" placeholder="رابط الصورة 6"><input type="file" id="heroBgUpload6" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 6)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload6').click()">📤 رفع</button></div><span id="heroBgStatus6" style="font-size:12px;color:var(--gold);display:block;"></span></div>
-              <div class="mform-row"><label>الصورة 7</label><div class="flex-wrap-row"><input type="text" id="setHeroBg7" placeholder="رابط الصورة 7"><input type="file" id="heroBgUpload7" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 7)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload7').click()">📤 رفع</button></div><span id="heroBgStatus7" style="font-size:12px;color:var(--gold);display:block;"></span></div>
-              <div class="mform-row"><label>الصورة 8</label><div class="flex-wrap-row"><input type="text" id="setHeroBg8" placeholder="رابط الصورة 8"><input type="file" id="heroBgUpload8" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 8)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload8').click()">📤 رفع</button></div><span id="heroBgStatus8" style="font-size:12px;color:var(--gold);display:block;"></span></div>
-              <div class="mform-row"><label>الصورة 9</label><div class="flex-wrap-row"><input type="text" id="setHeroBg9" placeholder="رابط الصورة 9"><input type="file" id="heroBgUpload9" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 9)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload9').click()">📤 رفع</button></div><span id="heroBgStatus9" style="font-size:12px;color:var(--gold);display:block;"></span></div>
-              <div class="mform-row"><label>الصورة 10</label><div class="flex-wrap-row"><input type="text" id="setHeroBg10" placeholder="رابط الصورة 10"><input type="file" id="heroBgUpload10" accept="image/*" style="display:none;" onchange="handleHeroBgUpload(this, 10)"><button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('heroBgUpload10').click()">📤 رفع</button></div><span id="heroBgStatus10" style="font-size:12px;color:var(--gold);display:block;"></span></div>
+            <p style="font-size:13px;color:var(--silver);margin-bottom:12px;">احتفظ بنسخة احتياطية كاملة على جهازك تضم (المنتجات، الطلبات، المخزن، العمال والسُلف والحضور، حسابات الأقسام، والمصروفات) واسترجعها على أي جهاز في ثوانٍ.</p>
+            <input type="file" id="backupImportFile" accept=".json,application/json" style="display:none;" onchange="importFullBackupJSON(this)">
+            <div class="flex-wrap-row">
+              <button type="button" class="btn-add-prod" onclick="exportFullBackupJSON()">⬇️ تحميل نسخة احتياطية كاملة (JSON)</button>
+              <button type="button" class="btn-action" onclick="document.getElementById('backupImportFile').click()">📤 استعادة نسخة احتياطية</button>
             </div>
           </div>
         </details>
@@ -618,7 +838,19 @@ if (location.protocol === 'file:') {
 
     <div class="mform-2col">
       <div class="mform-row"><label for="momName">اسم العميل / المستلم *</label><input type="text" id="momName" autocomplete="name" placeholder="الاسم ثلاثي"></div>
-      <div class="mform-row"><label for="momPhone">رقم هاتف العميل *</label><input type="tel" id="momPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+      <div class="mform-row"><label for="momPhone">رقم هاتف العميل الأساسي *</label><input type="tel" id="momPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+    </div>
+
+    <div class="mform-2col">
+      <div class="mform-row"><label for="momPhone2">رقم هاتف بديل / واتساب إضافي</label><input type="tel" id="momPhone2" inputmode="tel" placeholder="01xxxxxxxxx (اختياري)"></div>
+      <div class="mform-row">
+        <label for="momServiceType">نوع الخدمة المطلوبة *</label>
+        <select id="momServiceType">
+          <option value="توريد وتركيب">توريد وتركيب</option>
+          <option value="شحن فقط">شحن فقط</option>
+          <option value="معاينة ليزر">معاينة ليزر</option>
+        </select>
+      </div>
     </div>
 
     <div class="mform-2col">
@@ -639,10 +871,20 @@ if (location.protocol === 'file:') {
 
     <div class="mform-2col adm-dims-2col">
       <div class="mform-row"><label for="momQty">الكمية المخصومة *</label><input type="number" id="momQty" inputmode="numeric" value="1" min="1" oninput="onMomQtyChange()"></div>
-      <div class="mform-row"><label for="momPrice">السعر النهائي (ج.م) *</label><input type="number" id="momPrice" inputmode="decimal" placeholder="4500"></div>
+      <div class="mform-row"><label for="momPrice">سعر البيع النهائي (ج.م) *</label><input type="number" id="momPrice" inputmode="decimal" placeholder="4500" oninput="updateMomProfitPreview()"></div>
     </div>
 
-    <div class="mform-row"><label for="momDims">المقاسات (عرض × طول × ارتفاع سم) *</label><input type="text" id="momDims" placeholder="90 × 90 × 190 سم"></div>
+    <div class="mform-2col">
+      <div class="mform-row"><label for="momCost">سعر التكلفة / رأس المال (ج.م — للإدارة)</label><input type="number" id="momCost" inputmode="decimal" min="0" placeholder="3200" oninput="updateMomProfitPreview()"></div>
+      <div class="mform-row" style="display:flex;align-items:flex-end;">
+        <div id="momProfitHint" class="worker-deduct-summary" style="width:100%;margin:0;">صافي الربح المتوقع: —</div>
+      </div>
+    </div>
+
+    <div class="mform-2col">
+      <div class="mform-row"><label for="momDims">المقاسات (عرض × طول × ارتفاع سم) *</label><input type="text" id="momDims" placeholder="90 × 90 × 190 سم"></div>
+      <div class="mform-row"><label for="momWorkerId">الفني / العامل المسؤول عن التركيب</label><select id="momWorkerId"><option value="">بدون تعيين الآن</option></select></div>
+    </div>
     <div class="mform-row"><label for="momNotes">ملاحظات التركيب (اختياري)</label><textarea id="momNotes" rows="2" placeholder="تفاصيل التركيب أو التشطيب..."></textarea></div>
 
     <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:16px;">
@@ -661,29 +903,38 @@ if (location.protocol === 'file:') {
 
     <input type="hidden" id="pmId">
     <div class="mform-2col">
-      <div class="mform-row"><label for="pmNameAr">اسم المنتج / الكابينة بالعربي *</label><input type="text" id="pmNameAr" placeholder="كبينة شاور سيكوريت 10مم"></div>
+      <div class="mform-row"><label for="pmNameAr">اسم المنتج / الموديل بالعربي *</label><input type="text" id="pmNameAr" placeholder="كبينة شاور سيكوريت 10مم"></div>
       <div class="mform-row"><label for="pmNameEn">الاسم بالإنجليزية (اختياري)</label><input type="text" id="pmNameEn" placeholder="Corner Securit Cabin"></div>
     </div>
 
     <div class="mform-2col">
       <div class="mform-row">
-        <label for="pmCat">الفئة / القسم *</label>
+        <label for="pmCat">القسم التابع له المنتج *</label>
         <select id="pmCat">
           <option value="shower">قسم الكبائن (فولدنج / بولسترين / سيكوريت)</option>
           <option value="shutter">شيش حصير شطر</option>
           <option value="aluminum">قسم الألومنيوم</option>
-          <option value="upvc">قسم UPVC</option>
-          <option value="plisse">قسم البليسيه</option>
+          <option value="upvc">قسم UPVC و البليسيه</option>
           <option value="facades">الواجهات والهاندريل</option>
           <option value="accordion">الأبواب الأكورديون</option>
-          <option value="montal">مومنتال وشبابيك</option>
+          <option value="photocell">الفوتوسيل</option>
+          <option value="umbrellas">الشماسي المتحركه والمظلات</option>
+          <option value="folding_glass">الزجاج الفولدنج والمنطبق</option>
         </select>
       </div>
       <div class="mform-row"><label for="pmBadge">الشارة / البادج</label><input type="text" id="pmBadge" placeholder="الأكثر طلباً / فولدنج"></div>
     </div>
 
+    <div class="mform-row">
+      <label for="pmPriceMode">طريقة عرض السعر للعملاء *</label>
+      <select id="pmPriceMode" onchange="togglePmPriceMode()">
+        <option value="price">💵 كتابة وتحديد سعر المنتج</option>
+        <option value="contact">💬 برجاء التواصل معنا من خلال الواتساب أو فون نظراً لتغير أسعار الخامات بشكل دوري</option>
+      </select>
+    </div>
+
     <div class="mform-2col adm-dims-2col" id="pmPriceBox">
-      <div class="mform-row"><label for="pmPrice">السعر (ج.م) *</label><input type="number" id="pmPrice" inputmode="decimal" placeholder="4500"></div>
+      <div class="mform-row"><label for="pmPrice">سعر البيع للمنتج (ج.م) *</label><input type="number" id="pmPrice" inputmode="decimal" placeholder="4500" oninput="updatePmProfitHint()"></div>
       <div class="mform-row">
         <label for="pmUnit">وحدة السعر *</label>
         <select id="pmUnit">
@@ -695,6 +946,17 @@ if (location.protocol === 'file:') {
       </div>
     </div>
 
+    <div id="pmContactNote" style="display:none;background:rgba(212,175,55,0.12);border:1px dashed var(--gold);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--gold-light);margin-bottom:12px;">
+      💬 سيظهر للعملاء بدلاً من السعر: «برجاء التواصل معنا من خلال الواتساب أو فون نظراً لتغير أسعار الخامات بشكل دوري».
+    </div>
+
+    <div class="mform-2col">
+      <div class="mform-row"><label for="pmCostPrice">تكلفة المنتج / رأس المال (ج.م — خاص بالإدارة فقط)</label><input type="number" id="pmCostPrice" inputmode="decimal" min="0" placeholder="3000" oninput="updatePmProfitHint()"></div>
+      <div class="mform-row" style="display:flex;align-items:flex-end;">
+        <div id="pmProfitHint" class="worker-deduct-summary" style="width:100%;margin:0;">💰 صافي الربح للوحدة: يُحسب تلقائياً</div>
+      </div>
+    </div>
+
     <div class="mform-2col adm-dims-2col">
       <div class="mform-row"><label for="pmStock">الرصيد بالمخزن</label><input type="number" id="pmStock" inputmode="numeric" min="0" placeholder="20"></div>
       <div class="mform-row"><label for="pmDims">المقاسات القياسية</label><input type="text" id="pmDims" placeholder="90 × 90 × 190 سم"></div>
@@ -702,21 +964,19 @@ if (location.protocol === 'file:') {
 
     <div class="mform-row"><label for="pmColors">الألوان المتاحة (افصل بفاصلة ،)</label><input type="text" id="pmColors" placeholder="أبيض ، أسود مط ، فضي ، فاميه ، شفاف"></div>
 
-    <div class="mform-row" style="display:flex;align-items:center;gap:10px;">
-      <input type="checkbox" id="pmShowPrice" checked style="width:22px;height:22px;min-height:0;">
-      <label for="pmShowPrice" style="margin:0;cursor:pointer;">إظهار السعر على كارت المنتج للعملاء</label>
-    </div>
-
-    <div class="mform-row"><label for="pmDesc">الوصف والتفاصيل</label><textarea id="pmDesc" rows="2" placeholder="مواصفات الألومنيوم أو الزجاج السيكوريت..."></textarea></div>
+    <div class="mform-row"><label for="pmDesc">وصف المنتج وتفاصيله (يظهر للعملاء)</label><textarea id="pmDesc" rows="2" placeholder="مواصفات الألومنيوم أو الزجاج السيكوريت..."></textarea></div>
     <div class="mform-row"><label for="pmFeats">المميزات (افصل بفاصلة ،)</label><input type="text" id="pmFeats" placeholder="سماكة 10مم ، إكسسوار ستانلس 304"></div>
 
     <div class="mform-row">
-      <label>صور المنتج</label>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+        <label style="margin:0;">صور المنتج (بحد أقصى 4 صور لكل منتج)</label>
+        <span id="pmImgCountBadge" style="font-size:12.5px;color:var(--gold-light);font-weight:800;">0 / 4 صور</span>
+      </div>
       <textarea id="pmImages" rows="3" style="display:none;"></textarea>
       <div class="calc-admin-box">
         <input type="file" id="pmUploadInput" accept="image/*" multiple style="display:none;" onchange="handleLocalImageUpload(this, 'pmImages')">
         <div class="flex-wrap-row">
-          <button type="button" class="btn-action btn-gold-solid" onclick="document.getElementById('pmUploadInput').click()">📤 اختيار صور من الجهاز</button>
+          <button type="button" id="pmUploadBtn" class="btn-action btn-gold-solid" onclick="document.getElementById('pmUploadInput').click()">📤 اختيار صور (حتى 4 صور)</button>
           <span id="pmUploadStatus" style="font-size:12.5px;color:var(--silver);"></span>
         </div>
         <div id="pmImagesPreview" style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;"></div>
@@ -783,6 +1043,184 @@ if (location.protocol === 'file:') {
   </div>
 </div>
 
+<!-- ── ORDER FULL DETAILS MODAL ──────────────────────── -->
+<div class="modal-overlay" id="orderDetailsModal" role="dialog" aria-modal="true" aria-labelledby="odmTitle">
+  <div class="modal-content">
+    <button type="button" class="modal-close" aria-label="إغلاق" onclick="closeOrderDetailsModal()">✕</button>
+    <h2 id="odmTitle" style="font-size:19px;font-weight:900;margin-bottom:4px;">📋 التفاصيل الكاملة للطلب والعميل</h2>
+    <p id="odmSub" style="font-size:13px;color:var(--gold);font-weight:800;margin-bottom:14px;"></p>
+    <div id="odmBody" class="ord-detail-grid"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <button type="button" class="btn-add-prod" id="odmWaybillBtn">📄 بوليصة وQR</button>
+      <button type="button" class="btn-action btn-wa" id="odmWaBtn">💬 تواصل واتساب</button>
+      <button type="button" class="btn-action" onclick="closeOrderDetailsModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── QUICK STOCK UPDATE MODAL (المخزن) ─────────────────── -->
+<div class="modal-overlay" id="quickStockModal" role="dialog" aria-modal="true" aria-labelledby="qsmTitle">
+  <div class="modal-content" style="max-width:440px;">
+    <button type="button" class="modal-close" aria-label="إغلاق" onclick="closeQuickStockModal()">✕</button>
+    <h3 id="qsmTitle" style="font-size:18px;font-weight:900;margin-bottom:6px;">📦 تحديث كمية المخزن</h3>
+    <p id="qsmProdName" style="font-size:13.5px;color:var(--gold);font-weight:800;margin-bottom:14px;"></p>
+    <input type="hidden" id="qsmProdIdx">
+    <div class="mform-row">
+      <label for="qsmQtyInput">الكمية المتوفرة بالمخزن الآن (يظهر نفس الرقم للعملاء بالمتجر)</label>
+      <input type="number" id="qsmQtyInput" inputmode="numeric" min="0" placeholder="1">
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+      <button type="button" class="btn-add-prod" onclick="saveQuickStockModal()">💾 حفظ الكمية بالمخزن وتحديث المتجر</button>
+      <button type="button" class="btn-action" onclick="closeQuickStockModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── WORKER ADD/EDIT MODAL ─────────────────────────────── -->
+<div class="modal-overlay" id="workerModal" role="dialog" aria-modal="true" aria-labelledby="wmTitle">
+  <div class="modal-content" style="max-width:520px;">
+    <button type="button" class="modal-close" aria-label="إغلاق" onclick="closeWorkerModal()">✕</button>
+    <h3 id="wmTitle" style="font-size:19px;font-weight:900;margin-bottom:14px;">👷 إضافة عامل / موظف جديد</h3>
+    <input type="hidden" id="wmId">
+    <div class="mform-2col">
+      <div class="mform-row"><label for="wmName">اسم العامل بالكامل *</label><input type="text" id="wmName" placeholder="محمد محمود أحمد"></div>
+      <div class="mform-row"><label for="wmRole">المهنة / التخصص *</label><input type="text" id="wmRole" placeholder="فني تركيب شاور وسيكوريت / سائق"></div>
+    </div>
+    <div class="mform-2col">
+      <div class="mform-row"><label for="wmPhone">رقم الهاتف</label><input type="tel" id="wmPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+      <div class="mform-row"><label for="wmSalary">المرتب الشهري الأساسي (ج.م) *</label><input type="number" id="wmSalary" inputmode="decimal" min="0" placeholder="6000"></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+      <button type="button" class="btn-add-prod" onclick="saveWorkerModal()">💾 حفظ بيانات العامل</button>
+      <button type="button" class="btn-action" onclick="closeWorkerModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── WORKER SALARY ADVANCE MODAL (السُلفة بالتاريخ والوقت) ── -->
+<div class="modal-overlay" id="advanceModal" role="dialog" aria-modal="true" aria-labelledby="amTitle">
+  <div class="modal-content" style="max-width:500px;">
+    <button type="button" class="modal-close" aria-label="إغلاق" onclick="closeAdvanceModal()">✕</button>
+    <h3 id="amTitle" style="font-size:19px;font-weight:900;margin-bottom:6px;">💸 صرف سُلفة وخصمها من المرتب</h3>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">يُسجَّل المبلغ واليوم والساعة وتُخصم تلقائياً مع إظهار المتبقي من المرتب</p>
+    <div class="mform-row">
+      <label for="amWorkerId">اختر العامل *</label>
+      <select id="amWorkerId" onchange="updateAdvancePreview()"></select>
+    </div>
+    <div class="mform-2col">
+      <div class="mform-row"><label for="amAmount">مبلغ السُلفة (ج.م) *</label><input type="number" id="amAmount" inputmode="decimal" min="1" placeholder="500" oninput="updateAdvancePreview()"></div>
+      <div class="mform-row"><label for="amDateTime">خدها إمتى (التاريخ والوقت) *</label><input type="datetime-local" id="amDateTime"></div>
+    </div>
+    <div class="mform-row"><label for="amNote">ملاحظة / سبب السُلفة (اختياري)</label><input type="text" id="amNote" placeholder="مصاريف شخصية / مواصلات"></div>
+    <div id="amPreviewBox" class="worker-deduct-summary" style="margin-bottom:14px;"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <button type="button" class="btn-add-prod" onclick="submitAdvanceModal()">✅ تأكيد صرف السُلفة والخصم</button>
+      <button type="button" class="btn-action" onclick="closeAdvanceModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── WORKER FULL ATTENDANCE & PAYROLL LOG MODAL ──────────── -->
+<div class="modal-overlay" id="workerLogModal" role="dialog" aria-modal="true" aria-labelledby="wlmTitle">
+  <div class="modal-content">
+    <button type="button" class="modal-close" aria-label="إغلاق" onclick="closeWorkerLogModal()">✕</button>
+    <h3 id="wlmTitle" style="font-size:19px;font-weight:900;margin-bottom:4px;">📅 سجل الحضور والانصراف والسُلف</h3>
+    <p id="wlmSub" style="font-size:13px;color:var(--gold);font-weight:800;margin-bottom:14px;"></p>
+    <div id="wlmPayrollBox" style="margin-bottom:14px;"></div>
+    <div id="wlmContent" style="display:grid;gap:14px;"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+      <button type="button" class="btn-add-prod" id="wlmSettleBtn">💵 تصفية مرتب الشهر وتصفير السُلف</button>
+      <button type="button" class="btn-action" onclick="closeWorkerLogModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── FINANCE ENTRY MODAL (تسجيل سعر وربح لقسم معين) ─────── -->
+<div class="modal-overlay" id="financeEntryModal" role="dialog" aria-modal="true" aria-labelledby="femTitle">
+  <div class="modal-content" style="max-width:520px;">
+    <button type="button" class="modal-close" aria-label="إغلاق" onclick="closeFinanceEntryModal()">✕</button>
+    <h3 id="femTitle" style="font-size:19px;font-weight:900;margin-bottom:6px;">💰 تسجيل حساب / ربح داخل قسم</h3>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">أضف سعر المنتج والتكلفة ليتم حساب ربح هذا القسم وتجميعه مع باقي الأقسام</p>
+    <div class="mform-2col">
+      <div class="mform-row">
+        <label for="femCategory">القسم *</label>
+        <select id="femCategory"></select>
+      </div>
+      <div class="mform-row">
+        <label for="femDate">التاريخ *</label>
+        <input type="date" id="femDate">
+      </div>
+    </div>
+    <div class="mform-row">
+      <label for="femTitleInput">البيان / اسم المنتج أو العملية *</label>
+      <input type="text" id="femTitleInput" placeholder="بيع كابينة سيكوريت / توريد باب فوتوسيل">
+    </div>
+    <div class="mform-2col">
+      <div class="mform-row">
+        <label for="femPrice">سعر المنتج / المحصل (ج.م) *</label>
+        <input type="number" id="femPrice" inputmode="decimal" min="0" placeholder="5500" oninput="updateFemPreview()">
+      </div>
+      <div class="mform-row">
+        <label for="femCost">تكلفة المنتج / الخامات (ج.م)</label>
+        <input type="number" id="femCost" inputmode="decimal" min="0" placeholder="3800" oninput="updateFemPreview()">
+      </div>
+    </div>
+    <div class="mform-row">
+      <label for="femNote">ملاحظة إضافية (اختياري)</label>
+      <input type="text" id="femNote" placeholder="عميل المعرض / دفعة كاش">
+    </div>
+    <div id="femPreviewBox" class="worker-deduct-summary" style="margin-bottom:14px;"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <button type="button" class="btn-add-prod" onclick="submitFinanceEntry()">💾 حفظ وإضافة لحساب القسم</button>
+      <button type="button" class="btn-action" onclick="closeFinanceEntryModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── FINANCE CATEGORY STATEMENT MODAL (كشف حساب القسم) ───── -->
+<div class="modal-overlay" id="financeCatModal" role="dialog" aria-modal="true" aria-labelledby="fcmTitle">
+  <div class="modal-content">
+    <button type="button" class="modal-close" aria-label="إغلاق" onclick="closeFinanceCatModal()">✕</button>
+    <h3 id="fcmTitle" style="font-size:19px;font-weight:900;margin-bottom:4px;">📊 كشف حساب القسم</h3>
+    <p id="fcmSub" style="font-size:13px;color:var(--gold);font-weight:800;margin-bottom:14px;"></p>
+    <div id="fcmSummaryBox" class="worker-deduct-summary" style="margin-bottom:14px;"></div>
+    <div id="fcmList" style="display:grid;gap:8px;max-height:48vh;overflow-y:auto;"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+      <button type="button" class="btn-add-prod" id="fcmAddBtn">➕ إضافة مبلغ لهذا القسم</button>
+      <button type="button" class="btn-action" onclick="closeFinanceCatModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── GENERAL OVERHEAD EXPENSE MODAL (المصروفات العامة) ── -->
+<div class="modal-overlay" id="expenseModal" role="dialog" aria-modal="true" aria-labelledby="exmTitle">
+  <div class="modal-content" style="max-width:480px;">
+    <button type="button" class="modal-close" aria-label="إغلاق" onclick="closeExpenseModal()">✕</button>
+    <h3 id="exmTitle" style="font-size:19px;font-weight:900;margin-bottom:6px;">🧾 تسجيل مصروف عام</h3>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">إيجار، كهرباء، نقل ومشال، أو مصروفات معرض عامة</p>
+    <div class="mform-2col">
+      <div class="mform-row"><label for="exmTitleInput">البند / الوصف *</label><input type="text" id="exmTitleInput" placeholder="فاتورة كهرباء المعرض / مشال نقل"></div>
+      <div class="mform-row"><label for="exmAmount">المبلغ (ج.م) *</label><input type="number" id="exmAmount" inputmode="decimal" min="1" placeholder="1200"></div>
+    </div>
+    <div class="mform-2col">
+      <div class="mform-row">
+        <label for="exmCat">النوع</label>
+        <select id="exmCat">
+          <option value="إيجار ومرافق">إيجار ومرافق</option>
+          <option value="نقل ومشال">نقل ومشال</option>
+          <option value="أدوات وخامات عامة">أدوات وخامات عامة</option>
+          <option value="نثريات أخرى">نثريات أخرى</option>
+        </select>
+      </div>
+      <div class="mform-row"><label for="exmDate">التاريخ</label><input type="date" id="exmDate"></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+      <button type="button" class="btn-add-prod" onclick="submitExpenseModal()">💾 حفظ المصروف</button>
+      <button type="button" class="btn-action" onclick="closeExpenseModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -842,9 +1280,22 @@ const PRESET_GALLERIES = {
     'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=800&q=80'
   ],
-  montal: [
-    'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80'
+  photocell: [
+    'images/sta21_cover.jpg',
+    'images/sta21_showroom.jpg',
+    'images/sta21_d_sta_2_facade.jpg',
+    'images/sta21_e_tsa_2_hotel.jpg',
+    'images/sta21_tsa_mall.jpg',
+    'images/sta21_sensors.jpg',
+    'images/sta21_remotes.jpg'
+  ],
+  umbrellas: [
+    'images/cat_umbrellas.jpg',
+    'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=800&q=80'
+  ],
+  folding_glass: [
+    'images/cat_folding_glass.jpg',
+    'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=800&q=80'
   ]
 };
 
@@ -899,13 +1350,253 @@ function getDefaultProductsFallback() {
       badge: 'فخامة ملكية',
       features: ['زجاج 10مم سيكوريت مقسى', 'إكسسوار ستانلس ستيل 304', 'تفصيل على المقاس بالليزر'],
       images: PRESET_GALLERIES.shower.slice(0, 3)
+    },
+    {
+      id: 'prod_shutter_1',
+      name_ar: 'شيش حصير شطر شركة النيل (معزول فوم إسباني)',
+      name_en: 'El-Nile Foam Insulated Shutter System',
+      category: 'shutter',
+      description: 'شيش حصير شطر معتمد من شركة النيل بشرائح ألومنيوم محقونة بالفوم الإسباني لعزل حراري وصوتي محكم.',
+      base_price: 1650,
+      price_unit: 'م²',
+      badge: 'شركة النيل',
+      features: ['شرائح محقونة فوم عازل', 'حماية من الشمس والضوضاء', 'تشغيل يدوي أو بمحرك'],
+      images: PRESET_GALLERIES.shutter.slice(0, 2)
+    },
+    {
+      id: 'prod_shutter_2',
+      name_ar: 'شطر مدار ريموت كنترول ومحرك ذكي (Madar Smart)',
+      name_en: 'Madar Smart Motorized Shutter System',
+      category: 'shutter',
+      description: 'نظام شطر مدار المتطور بمحركات أوروبية سريعة وهادئة مع تحكم بالريموت.',
+      base_price: 2100,
+      price_unit: 'م²',
+      badge: 'شطر مدار ذكي',
+      features: ['محرك صامت وسريع', 'تحكم بالريموت والموبايل', 'أمان وحماية ضد الاقتحام'],
+      images: PRESET_GALLERIES.shutter.slice(1, 3)
+    },
+    {
+      id: 'prod_alum_1',
+      name_ar: 'قطاع ألومنيوم P.S كبير (دبل عازل للواجهات)',
+      name_en: 'P.S Big Aluminum Profile System',
+      category: 'aluminum',
+      description: 'قطاع P.S الكبير للفتحات الضخمة وشبابيك وبلكونات الفلل مع زجاج دبل عازل للصوت والحرارة.',
+      base_price: 1550,
+      price_unit: 'م²',
+      badge: 'P.S كبير',
+      features: ['قطاع ثقيل للفتحات الكبيرة', 'زجاج دبل عازل للصوت', 'كاوتش EPDM مانع للأتربة'],
+      images: PRESET_GALLERIES.aluminum.slice()
+    },
+    {
+      id: 'prod_alum_2',
+      name_ar: 'قطاع ألومنيوم P.S صغير (اقتصادي متين للغرف)',
+      name_en: 'P.S Small Aluminum Profile System',
+      category: 'aluminum',
+      description: 'قطاع P.S الصغير العملي لشبابيك الغرف والمناور والحمامات بوزن مثالي وإحكام غلق.',
+      base_price: 1250,
+      price_unit: 'م²',
+      badge: 'P.S صغير',
+      features: ['مثالي لشبابيك الغرف', 'سعر اقتصادي ومتانة عالية', 'مانع للأتربة والحشرات'],
+      images: PRESET_GALLERIES.aluminum.slice(0, 2)
+    },
+    {
+      id: 'prod_upvc_1',
+      name_ar: 'وين تك تركي (WinTech Turkish UPVC System)',
+      name_en: 'WinTech Turkish UPVC System',
+      category: 'upvc',
+      description: 'قطاعات UPVC وين تك التركية الأصلية المدعمة بالحديد المجلفن لعزل حراري وصوتي تام.',
+      base_price: 1850,
+      price_unit: 'م²',
+      badge: 'تركي أصلي',
+      features: ['مدعم بحديد مجلفن معالج ضد الصدأ', 'عزل صوتي تام للضوضاء', 'ضمان 20 سنة'],
+      images: PRESET_GALLERIES.upvc.slice()
+    },
+    {
+      id: 'prod_upvc_2',
+      name_ar: 'ema ben مصري (Ema Ben Egyptian UPVC)',
+      name_en: 'Ema Ben Egyptian UPVC System',
+      category: 'upvc',
+      description: 'قطاع ema ben المصري المصمم ليتحمل الأجواء المصرية بجودة عالية وتكلفة اقتصادية.',
+      base_price: 1450,
+      price_unit: 'م²',
+      badge: 'مصري ممتاز',
+      features: ['مقاوم للحرارة والأتربة', 'إكسسوار كبس متين', 'توريد سريع'],
+      images: PRESET_GALLERIES.upvc.slice().reverse()
+    },
+    {
+      id: 'prod_plisse_1',
+      name_ar: 'سلك بليسيه مروحة وطي (Plisse Flyscreen Mesh)',
+      name_en: 'Plisse Foldable Flyscreen Mesh',
+      category: 'upvc',
+      description: 'سلك بليسيه فايبر جلاس أمريكي قابل للطي الانسيابي لحماية الأبواب والشبابيك من الحشرات.',
+      base_price: 650,
+      price_unit: 'م²',
+      badge: 'سلك بليسيه',
+      features: ['سلك فايبر جلاس أمريكي لا يتمزق', 'نظام طي انسيابي يوفر المساحة', 'سهولة الفك والتنظيف'],
+      images: PRESET_GALLERIES.plisse.slice()
+    },
+    {
+      id: 'prod_facade_1',
+      name_ar: 'هاندريل ستانلس + زجاج سيكوريت 12مم (درابزين)',
+      name_en: 'Stainless Steel & Securit Glass Handrail',
+      category: 'facades',
+      description: 'درابزين سلالم وتراسات من زجاج السيكوريت 12مم مع قوائم ومقابض ستانلس ستيل 304.',
+      base_price: 920,
+      price_unit: 'م.ط',
+      badge: 'هاندريل سيكوريت',
+      features: ['ستانلس ستيل 304 أصلي لا يصدأ', 'زجاج سيكوريت 12مم فائق المتانة', 'أمان مطلق'],
+      images: PRESET_GALLERIES.facades.slice(0, 2)
+    },
+    {
+      id: 'prod_facade_2',
+      name_ar: 'واجهات كيرتن وول (Curtain Wall Structural Facade)',
+      name_en: 'Curtain Wall Structural Glass Facade',
+      category: 'facades',
+      description: 'واجهات زجاجية هيكلية للشركات والمكاتب والفلل الحديثة بإطلالة بانورامية.',
+      base_price: 2800,
+      price_unit: 'م²',
+      badge: 'واجهات كيرتن وول',
+      features: ['هيكل ألومنيوم عالي التحمل', 'زجاج دبل عاكس أو شفاف', 'عزل لمياه الأمطار والرياح'],
+      images: PRESET_GALLERIES.facades.slice(1, 3)
+    },
+    {
+      id: 'prod_accordion_1',
+      name_ar: 'أبواب أكورديون جلد ألماني (German Leather Folding Door)',
+      name_en: 'German Leather Accordion Folding Door',
+      category: 'accordion',
+      description: 'أبواب أكورديون قابلة للطي ومغلفة بجلد ألماني فاخر لتقسيم الصالات والغرف.',
+      base_price: 1800,
+      price_unit: 'قطعة',
+      badge: 'جلد ألماني',
+      features: ['خامة جلد ألماني مقاوم للتآكل', 'هيكل داخلي صلب خفيف الحركة', 'قفل مغناطيسي'],
+      images: PRESET_GALLERIES.accordion.slice()
+    },
+    {
+      id: 'prod_photocell_1',
+      name_ar: 'أبواب الفوتوسيل القياسية record STA 21 — ضلفة أو ضلفتين (E-STA / D-STA)',
+      name_en: 'record STA 21 Standard Sliding Door (E-STA / D-STA)',
+      category: 'photocell',
+      description: 'نظام أبواب الفوتوسيل الأوتوماتيك record STA 21 بتكنولوجيا System 20 السويسرية (E-STA ضلفة حتى 120 كجم / D-STA ضلفتين حتى 2×75 كجم)، موتور هادئ 85W ومنع الفتح الوهمي Anti-Ghosting ومعايير أمان DIN 18650 وEN 16005.',
+      base_price: 3200,
+      price_unit: 'م²',
+      badge: 'record STA 21',
+      dimensions: 'عرض الفتحة: 800–2500 مم × ارتفاع حتى 2500 مم',
+      colors: ['فضي ألومنيوم أنودايز', 'أسود مط', 'زجاج سيكوريت 10مم', 'زجاج دبل عازل 24مم'],
+      features: [
+        'E-STA ضلفة (800–2000 مم حتى 120 كجم) | D-STA ضلفتين (800–2500 مم حتى 2×75 كجم)',
+        'موتور 85W هادئ + سرعة 0.7 م/ث + تحكم 32-bit وبطارية طوارئ وكالون VRR 20',
+        'معايير أمان أوروبي DIN 18650 و EN 16005 و EN ISO 13849'
+      ],
+      images: [
+        'images/sta21_cover.jpg',
+        'images/sta21_showroom.jpg',
+        'images/sta21_d_sta_2_facade.jpg',
+        'images/sta21_e_sta_1_shop.jpg'
+      ]
+    },
+    {
+      id: 'prod_photocell_2',
+      name_ar: 'أبواب الفوتوسيل التلسكوبية record STA 21 — ضلفتين أو 4 ضلف (E-TSA / D-TSA)',
+      name_en: 'record STA 21 Telescopic Sliding Door (E-TSA / D-TSA)',
+      category: 'photocell',
+      description: 'الأبواب التلسكوبية الأوتوماتيك record STA 21 (E-TSA ضلفتين 800–2500 مم / D-TSA 4 ضلف 1440–3000 مم) وارتفاع حتى 2500 مم مع ميزة توفير الطاقة TOWA و5 أوضاع تشغيل.',
+      base_price: 3600,
+      price_unit: 'م²',
+      badge: 'تلسكوبي TSA',
+      dimensions: 'عرض الفتحة: 800–3000 مم × ارتفاع حتى 2500 مم',
+      colors: ['فضي ألومنيوم', 'أحمر/أزرق معماري', 'زجاج سيكوريت كامل', 'إطار حتى 65مم'],
+      features: [
+        'E-TSA ضلفتين (2×80 كجم) | D-TSA 4 ضلف (4×50 كجم) — فتحة حتى 3000 مم',
+        'وظيفة TOWA الموفرة للطاقة + مشغل 259×108/150 مم بالغطاء القابل للفك',
+        '5 أوضاع تشغيل أوتوماتيك/مفتوح دائماً/يدوي/اتجاه واحد/مغلق'
+      ],
+      images: [
+        'images/sta21_e_tsa_2_hotel.jpg',
+        'images/sta21_tsa_mall.jpg',
+        'images/sta21_e_tsa_wide.jpg',
+        'images/sta21_sliding_garage.jpg'
+      ]
+    },
+    {
+      id: 'prod_photocell_3',
+      name_ar: 'حساسات الحركة ووحدات تحكم الفوتوسيل record (RAD 290 / RIC 290 / AIR 290 & BDE-D)',
+      name_en: 'record Sensors & BDE-D Electronic Control Units',
+      category: 'photocell',
+      description: 'حساس رادار RAD 290، وحساس الأمان المزدوج RIC 290، وحساس الأشعة النشطة AIR 290، ووحدة التحكم الرقمية BDE-D بشاشة نصية مضيئة ومفتاح SSK.',
+      base_price: 3200,
+      price_unit: 'م²',
+      badge: 'حساسات وكنترول',
+      dimensions: 'لوحة BDE-D: 60×60 مم | BDE-D رفيع 44×92 مم',
+      colors: ['أسود مط (حساسات 290)', 'أبيض / ستانلس (لوحة BDE-D)'],
+      features: [
+        'RAD 290 + RIC 290 (ستائر ضوئية لمنع التصادم) + AIR 290 + موديل غاطس',
+        'لوحة تحكم إلكترونية BDE-D بشاشة نصية مضيئة ومفتاح ميكانيكي SSK'
+      ],
+      images: [
+        'images/sta21_sensors.jpg',
+        'images/sta21_remotes.jpg'
+      ]
+    },
+    {
+      id: 'prod_umbrella_1',
+      name_ar: 'الشماسي المتحركه والمظلات الخارجية (Motorized Umbrellas & Pergolas)',
+      name_en: 'Motorized Outdoor Umbrellas & Pergolas',
+      category: 'umbrellas',
+      description: 'شماسي جانبية متحركة ومظلات خارجية للحدائق والفلل والكافيهات مقاومة للشمس والأمطار.',
+      base_price: 2400,
+      price_unit: 'م²',
+      badge: 'شماسي ومظلات',
+      features: ['دوران وتحريك مرن 360 درجة', 'أقمشة مستوردة معالجة ضد الماء', 'هيكل ألومنيوم مضاد للصدأ'],
+      images: PRESET_GALLERIES.umbrellas.slice()
+    },
+    {
+      id: 'prod_folding_glass_1',
+      name_ar: 'أنظمة الزجاج الفولدنج والمنطبق (Frameless Folding Glass)',
+      name_en: 'Frameless Folding & Bi-Fold Glass Wall',
+      category: 'folding_glass',
+      description: 'أنظمة زجاج سيكوريت منطبق لفتح التراسات والكافيهات والفلل بالكامل بلمسة عصرية.',
+      base_price: 2800,
+      price_unit: 'م²',
+      badge: 'زجاج منطبق',
+      features: ['انطباق كامل للزجاج لفتح المساحة', 'زجاج سيكوريت 10مم عازل للأتربة', 'مجاري ألومنيوم وعجل ستانلس'],
+      images: PRESET_GALLERIES.folding_glass.slice()
     }
   ];
 }
 
 function getStoredProducts() {
   const saved = localStorage.getItem(STORAGE_KEY_PRODUCTS);
-  try { return saved ? JSON.parse(saved) : []; } catch (e) { return []; }
+  if (!saved) return [];
+  try {
+    const parsed = JSON.parse(saved);
+    if (localStorage.getItem('alanwar_cat_seed_v3') !== '1') {
+      const defaults = getDefaultProductsFallback();
+      const seedIds = ['prod_photocell_1', 'prod_photocell_2', 'prod_photocell_3', 'prod_umbrella_1', 'prod_folding_glass_1'];
+      let changed = false;
+      seedIds.forEach(sid => {
+        if (!parsed.some(p => p.id === sid)) {
+          const item = defaults.find(p => p.id === sid);
+          if (item) { parsed.push(item); changed = true; }
+        }
+      });
+      if (changed) saveStoredProducts(parsed);
+      localStorage.setItem('alanwar_cat_seed_v3', '1');
+    }
+    if (localStorage.getItem('alanwar_photocell_sta21_v2') !== '1') {
+      const defaults = getDefaultProductsFallback();
+      let changed2 = false;
+      ['prod_photocell_1', 'prod_photocell_2', 'prod_photocell_3'].forEach(sid => {
+        const item = defaults.find(p => p.id === sid);
+        if (!item) return;
+        const idx = parsed.findIndex(p => p.id === sid);
+        if (idx >= 0) { parsed[idx] = item; changed2 = true; }
+        else { parsed.push(item); changed2 = true; }
+      });
+      if (changed2) saveStoredProducts(parsed);
+      localStorage.setItem('alanwar_photocell_sta21_v2', '1');
+    }
+    return parsed;
+  } catch (e) { return []; }
 }
 
 function getStoredOrders() {
@@ -913,9 +1604,18 @@ function getStoredOrders() {
   try { return saved ? JSON.parse(saved) : []; } catch (e) { return []; }
 }
 
+function broadcastSync(type) {
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      new BroadcastChannel('alanwar_sync').postMessage({ type: type || 'all', ts: Date.now() });
+    }
+  } catch (e) {}
+}
+
 function saveStoredProducts(prods) {
   try {
     localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(prods));
+    broadcastSync('products');
     return true;
   } catch (e) {
     showToast('❌ مساحة التخزين ممتلئة! احذف بعض الصور الكبيرة وحاول مرة أخرى');
@@ -926,6 +1626,7 @@ function saveStoredProducts(prods) {
 function saveStoredOrders(orders) {
   try {
     localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+    broadcastSync('orders');
     return true;
   } catch (e) {
     showToast('❌ تعذر حفظ الطلب في المتصفح');
@@ -933,61 +1634,76 @@ function saveStoredOrders(orders) {
   }
 }
 
-// ── SITE SETTINGS & SLIDER MANAGER ────────────────────────
+// ── SITE SETTINGS & SLIDER MANAGER (Max 4 Images, Upload Only) ──
 const STORAGE_KEY_SETTINGS = 'alanwar_settings_v2';
+const MAX_HERO_SLIDES = 4;
 function loadSiteSettings() {
   const saved = localStorage.getItem(STORAGE_KEY_SETTINGS);
+  let s = {};
   if (saved) {
-    const s = JSON.parse(saved);
-    heroSlidesList = [];
-    if (Array.isArray(s.heroSlides) && s.heroSlides.length) {
-      heroSlidesList = s.heroSlides.filter(Boolean);
-    } else {
-      for (let i = 1; i <= 10; i++) {
-        if (s['heroBg' + i]) heroSlidesList.push(s['heroBg' + i]);
-      }
-    }
-    for (let i = 1; i <= 10; i++) {
-      const el = document.getElementById('setHeroBg' + i);
-      if (el) el.value = s['heroBg' + i] || '';
-    }
-    document.getElementById('setHeroDesc').value = s.heroDesc || 'نقدم لك أحدث تصميمات كبائن الشاور وقطاعات الألومنيوم...';
-    document.getElementById('setAboutTitle').value = s.aboutTitle || 'شركة الأنوار للتجارة والتوزيع (منذ 1998م)';
-    document.getElementById('setAboutDesc').value = s.aboutDesc || 'تم تاسيس شركة الانوار سنة 1998م\nنحن متخصصون في جميع انواع السيكوريت و جميع قطاعات كبائن الشاور والالمومنيوم وشيش حصير(شطر) وجميع قطاعات UPVC وسيلك البلساي ومتخصصون في صناعات وتركيبات قطاعات الالوميل.\nكما ان شركة الانوار تعطي ضمان علي جميع المنتجات الخاصة بها بشهادة ضمان من الشركة.\nخدمة ما بعد البيع والتركيب والتسليم.\nكما ان شركة الانوار تتيح التعاقد مع الشركات الكبري.\nويكون معرض شركة الانوار داخل محافظة القاهرة بمنطقة زهراء المعادي.';
-    document.getElementById('setCatShower').value = s.catShower || 'قسم الكبائن';
-    document.getElementById('setCatShutter').value = s.catShutter || 'شيش حصير شطر';
-    document.getElementById('setCatAluminum').value = s.catAluminum || 'قسم الألومنيوم';
-    document.getElementById('setCatUPVC').value = s.catUPVC || 'قسم UPVC';
-    document.getElementById('setCatPlisse').value = s.catPlisse || 'قسم البليسيه';
-    document.getElementById('setCatFacades').value = s.catFacades || 'الواجهات والهاندريل';
-    document.getElementById('setCatAccordion').value = s.catAccordion || 'الأبواب الأكورديون';
-    document.getElementById('setCatMontal').value = s.catMontal || 'مومنتال كلاسيك';
-    document.getElementById('setMapAddress').value = s.mapAddress || 'زهراء المعادي، القاهرة';
-
-    document.getElementById('setComplaintPhone').value = s.complaintPhone || '01121740271';
-    document.getElementById('setSocialFb').value = s.socialFb || '#';
-    document.getElementById('setSocialInsta').value = s.socialInsta || '#';
-    document.getElementById('setSocialTiktok').value = s.socialTiktok || '#';
-    document.getElementById('setSocialWa').value = s.socialWa || '201121740271';
-
-    document.getElementById('setPrcShower').value = s.prcShower || '4500';
-    document.getElementById('setPrcShutter').value = s.prcShutter || '1800';
-    document.getElementById('setPrcAluminum').value = s.prcAluminum || '1500';
-    document.getElementById('setPrcUPVC').value = s.prcUPVC || '1650';
-    document.getElementById('setPrcPlisse').value = s.prcPlisse || '650';
-    document.getElementById('setPrcFacades').value = s.prcFacades || '1400';
-    document.getElementById('setPrcMontal').value = s.prcMontal || '1450';
-    document.getElementById('setPrcAccordion').value = s.prcAccordion || '1800';
+    try { s = JSON.parse(saved) || {}; } catch (e) { s = {}; }
   }
+  heroSlidesList = [];
+  if (Array.isArray(s.heroSlides) && s.heroSlides.length) {
+    heroSlidesList = s.heroSlides.filter(Boolean).slice(0, MAX_HERO_SLIDES);
+  } else {
+    for (let i = 1; i <= MAX_HERO_SLIDES; i++) {
+      if (s['heroBg' + i]) heroSlidesList.push(s['heroBg' + i]);
+    }
+  }
+  document.getElementById('setHeroDesc').value = s.heroDesc || 'نقدم لك أحدث تصميمات كبائن الشاور وقطاعات الألومنيوم - زجاج سيكوريت فخم - هاندريل - وأبواب UPVC. توريد وتركيب معتمد في جميع محافظات مصر بضمان الأنوار.';
+  document.getElementById('setAboutTitle').value = s.aboutTitle || 'شركة الأنوار للتجارة والتوزيع (منذ 1998م)';
+  document.getElementById('setAboutDesc').value = s.aboutDesc || 'تم تاسيس شركة الانوار سنة 1998م\nنحن متخصصون في جميع انواع السيكوريت و جميع قطاعات كبائن الشاور والالمومنيوم وشيش حصير(شطر) وجميع قطاعات UPVC وسيلك البلساي ومتخصصون في صناعات وتركيبات قطاعات الالوميل.\nكما ان شركة الانوار تعطي ضمان علي جميع المنتجات الخاصة بها بشهادة ضمان من الشركة.\nخدمة ما بعد البيع والتركيب والتسليم.\nكما ان شركة الانوار تتيح التعاقد مع الشركات الكبري.\nويكون معرض شركة الانوار داخل محافظة القاهرة بمنطقة زهراء المعادي.';
+  document.getElementById('setCatShower').value = s.catShower || 'قسم الكبائن';
+  document.getElementById('setCatShutter').value = s.catShutter || 'شيش حصير (شطر)';
+  document.getElementById('setCatAluminum').value = s.catAluminum || 'قسم الألومنيوم';
+  document.getElementById('setCatUPVC').value = (s.catUPVC && s.catUPVC !== 'قسم UPVC') ? s.catUPVC : 'قسم UPVC و البليسيه';
+  document.getElementById('setCatFacades').value = s.catFacades || 'الواجهات والهاندريل';
+  document.getElementById('setCatAccordion').value = s.catAccordion || 'الأبواب الأكورديون';
+  document.getElementById('setCatPhotocell').value = s.catPhotocell || 'الفوتوسيل';
+  document.getElementById('setCatUmbrellas').value = s.catUmbrellas || 'الشماسي المتحركه والمظلات';
+  document.getElementById('setCatFoldingGlass').value = s.catFoldingGlass || 'الزجاج الفولدنج والمنطبق';
+  catImagesMap = (s.catImages && typeof s.catImages === 'object') ? Object.assign({}, s.catImages) : {};
+  if (catImagesMap.plisse && !catImagesMap.upvc) catImagesMap.upvc = catImagesMap.plisse;
+  renderCatCoverPreviews();
+  document.getElementById('setMapAddress').value = s.mapAddress || 'زهراء المعادي، القاهرة';
+  const cMapEl = document.getElementById('setCompanyMapLink');
+  if (cMapEl) cMapEl.value = s.companyMapLink || '';
+
+  document.getElementById('setComplaintPhone').value = s.complaintPhone || '01121740271';
+  document.getElementById('setSocialFb').value = s.socialFb || '#';
+  document.getElementById('setSocialInsta').value = s.socialInsta || '#';
+  document.getElementById('setSocialTiktok').value = s.socialTiktok || '#';
+  document.getElementById('setSocialWa').value = s.socialWa || '201121740271';
+
+  document.getElementById('setPrcShower').value = s.prcShower || '4500';
+  document.getElementById('setPrcShutter').value = s.prcShutter || '1800';
+  document.getElementById('setPrcAluminum').value = s.prcAluminum || '1500';
+  document.getElementById('setPrcUPVC').value = s.prcUPVC || '1650';
+  document.getElementById('setPrcPlisse').value = s.prcPlisse || '650';
+  document.getElementById('setPrcFacades').value = s.prcFacades || '1400';
+  document.getElementById('setPrcAccordion').value = s.prcAccordion || '1800';
+  document.getElementById('setPrcPhotocell').value = s.prcPhotocell || '3200';
+  document.getElementById('setPrcUmbrellas').value = s.prcUmbrellas || '2400';
+  document.getElementById('setPrcFoldingGlass').value = s.prcFoldingGlass || '2800';
   renderSliderManager();
+  applyAdminCategoryLabels();
 }
 window.loadSiteSettings = loadSiteSettings;
 
 function renderSliderManager() {
+  heroSlidesList = heroSlidesList.filter(Boolean).slice(0, MAX_HERO_SLIDES);
   const grid = document.getElementById('heroSlidesAdminGrid');
+  const badge = document.getElementById('sliderCountBadge');
+  const upBtn = document.getElementById('sliderUploadBtn');
+  if (badge) badge.textContent = `${heroSlidesList.length} / ${MAX_HERO_SLIDES} صور`;
+  if (upBtn) {
+    upBtn.disabled = heroSlidesList.length >= MAX_HERO_SLIDES;
+    upBtn.style.opacity = heroSlidesList.length >= MAX_HERO_SLIDES ? '0.55' : '1';
+  }
   if (!grid) return;
   if (!heroSlidesList.length) {
-    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--silver);border:1px dashed rgba(255,255,255,0.2);border-radius:14px;">لم تضف صور مخصصة بعد (تظهر الصور الافتراضية في الرئيسية). اضغط «اختيار صور» لإضافة صورك فوراً.</div>';
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--silver);border:1px dashed var(--border-strong);border-radius:14px;">لم تضف صور عرض مخصصة بعد (تظهر 4 صور افتراضية في الرئيسية). اضغط «اختيار صور» لرفع حتى 4 صور من جهازك فوراً.</div>';
     return;
   }
   grid.innerHTML = heroSlidesList.map((url, idx) => `
@@ -998,7 +1714,7 @@ function renderSliderManager() {
         <div style="display:flex;gap:6px;">
           <button type="button" class="btn-action" aria-label="تقديم الصورة" onclick="moveHeroSlide(${idx}, -1)">↑</button>
           <button type="button" class="btn-action" aria-label="تأخير الصورة" onclick="moveHeroSlide(${idx}, 1)">↓</button>
-          <button type="button" class="btn-action" aria-label="حذف الصورة" style="background:rgba(239,68,68,0.18);color:#fca5a5;" onclick="deleteHeroSlide(${idx})">🗑️</button>
+          <button type="button" class="btn-action btn-danger-soft" aria-label="حذف الصورة" onclick="deleteHeroSlide(${idx})">🗑️</button>
         </div>
       </div>
     </div>
@@ -1008,9 +1724,16 @@ function renderSliderManager() {
 async function handleSliderMultiUpload(input) {
   if (!input.files || !input.files.length) return;
   const st = document.getElementById('sliderUploadStatus');
-  st.textContent = `⏳ جاري ضغط ${input.files.length} صورة...`;
+  const remaining = MAX_HERO_SLIDES - heroSlidesList.length;
+  if (remaining <= 0) {
+    input.value = '';
+    showToast(`⚠️ الحد الأقصى لصور العرض المتحركة هو ${MAX_HERO_SLIDES} صور فقط — احذف صورة لإضافة أخرى`);
+    return;
+  }
+  const filesToProcess = Math.min(input.files.length, remaining);
+  st.textContent = `⏳ جاري ضغط ${filesToProcess} صورة...`;
   let added = 0;
-  for (let i = 0; i < input.files.length; i++) {
+  for (let i = 0; i < filesToProcess; i++) {
     const f = input.files[i];
     if (!f.type.startsWith('image/')) continue;
     try {
@@ -1019,18 +1742,10 @@ async function handleSliderMultiUpload(input) {
       added++;
     } catch (e) {}
   }
+  const hadExtra = input.files.length > remaining;
   input.value = '';
-  st.textContent = added ? `✅ تمت إضافة ${added} صورة` : '❌ لم يتم قبول أي صورة';
-  renderSliderManager();
-  saveSliderManager();
-}
-
-function addSliderUrl() {
-  const inp = document.getElementById('sliderUrlInput');
-  const url = inp.value.trim();
-  if (!url) return showToast('⚠️ اكتب رابط الصورة أولاً');
-  heroSlidesList.push(url);
-  inp.value = '';
+  st.textContent = added ? `✅ تمت إضافة ${added} صورة (${Math.min(heroSlidesList.length, MAX_HERO_SLIDES)} / ${MAX_HERO_SLIDES})` : '❌ لم يتم قبول أي صورة';
+  if (hadExtra) showToast(`⚠️ تم قبول ${added} صورة فقط — الحد الأقصى ${MAX_HERO_SLIDES} صور`);
   renderSliderManager();
   saveSliderManager();
 }
@@ -1051,22 +1766,19 @@ function deleteHeroSlide(idx) {
   saveSliderManager();
 }
 
-function syncSettingsBgFieldsFromList() {
-  for (let i = 1; i <= 10; i++) {
-    const el = document.getElementById('setHeroBg' + i);
-    if (el) el.value = heroSlidesList[i - 1] || '';
-  }
-}
-
 function saveSliderManager() {
-  syncSettingsBgFieldsFromList();
+  heroSlidesList = heroSlidesList.filter(Boolean).slice(0, MAX_HERO_SLIDES);
   let s = {};
   try { s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}'); } catch (e) {}
   s.heroSlides = heroSlidesList.slice();
-  for (let i = 1; i <= 10; i++) s['heroBg' + i] = heroSlidesList[i - 1] || '';
+  for (let i = 1; i <= 10; i++) {
+    if (i <= MAX_HERO_SLIDES) s['heroBg' + i] = heroSlidesList[i - 1] || '';
+    else delete s['heroBg' + i];
+  }
   try {
     localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(s));
-    showToast('✅ تم حفظ الصور المتحركة وستظهر فوراً في الصفحة الرئيسية');
+    broadcastSync('settings');
+    showToast('✅ تم حفظ الصور المتحركة (حد أقصى 4 صور) وستظهر فوراً في الواجهة');
   } catch (e) {
     showToast('❌ المساحة امتلأت! احذف صورة أو قلل العدد');
   }
@@ -1074,32 +1786,20 @@ function saveSliderManager() {
 
 function saveSiteSettings() {
   let mapVal = document.getElementById('setMapAddress').value.trim();
+  let companyMapLink = (document.getElementById('setCompanyMapLink') ? document.getElementById('setCompanyMapLink').value.trim() : '');
   if (mapVal.includes('<iframe') && mapVal.includes('src="')) {
     const match = mapVal.match(/src="([^"]+)"/);
     if (match) mapVal = match[1];
   } else if (mapVal.startsWith('http') && !mapVal.includes('embed') && !mapVal.includes('output=')) {
-    alert("عفواً! الروابط العادية المنسوخة (مثل maps.app.goo.gl) لا تظهر في الموقع.\n\nالطريقة الصحيحة:\n1. من جوجل ماب اختر 'مشاركة' (Share).\n2. اختر 'تضمين خريطة' (Embed a map).\n3. اضغط على 'نسخ محتوى HTML' والصقه هنا.\n\nأو بكل بساطة: اكتب اسم المنطقة فقط ككلمات وسيقوم النظام ببرمجتها تلقائياً.");
-    return;
+    if (!companyMapLink) companyMapLink = mapVal;
   }
 
-  const manualSlides = [];
-  for (let i = 1; i <= 10; i++) {
-    const v = document.getElementById('setHeroBg' + i).value.trim();
-    if (v) manualSlides.push(v);
-  }
-  if (manualSlides.length) heroSlidesList = manualSlides;
-
+  heroSlidesList = heroSlidesList.filter(Boolean).slice(0, MAX_HERO_SLIDES);
   const s = {
-    heroBg1: document.getElementById('setHeroBg1').value,
-    heroBg2: document.getElementById('setHeroBg2').value,
-    heroBg3: document.getElementById('setHeroBg3').value,
-    heroBg4: document.getElementById('setHeroBg4').value,
-    heroBg5: document.getElementById('setHeroBg5').value,
-    heroBg6: document.getElementById('setHeroBg6').value,
-    heroBg7: document.getElementById('setHeroBg7').value,
-    heroBg8: document.getElementById('setHeroBg8').value,
-    heroBg9: document.getElementById('setHeroBg9').value,
-    heroBg10: document.getElementById('setHeroBg10').value,
+    heroBg1: heroSlidesList[0] || '',
+    heroBg2: heroSlidesList[1] || '',
+    heroBg3: heroSlidesList[2] || '',
+    heroBg4: heroSlidesList[3] || '',
     heroSlides: heroSlidesList.slice(),
     heroDesc: document.getElementById('setHeroDesc').value,
     aboutTitle: document.getElementById('setAboutTitle').value,
@@ -1108,11 +1808,14 @@ function saveSiteSettings() {
     catShutter: document.getElementById('setCatShutter').value,
     catAluminum: document.getElementById('setCatAluminum').value,
     catUPVC: document.getElementById('setCatUPVC').value,
-    catPlisse: document.getElementById('setCatPlisse').value,
     catFacades: document.getElementById('setCatFacades').value,
     catAccordion: document.getElementById('setCatAccordion').value,
-    catMontal: document.getElementById('setCatMontal').value,
+    catPhotocell: document.getElementById('setCatPhotocell').value,
+    catUmbrellas: document.getElementById('setCatUmbrellas').value,
+    catFoldingGlass: document.getElementById('setCatFoldingGlass').value,
+    catImages: Object.assign({}, catImagesMap),
     mapAddress: mapVal,
+    companyMapLink: companyMapLink,
     complaintPhone: document.getElementById('setComplaintPhone').value,
     socialFb: document.getElementById('setSocialFb').value,
     socialInsta: document.getElementById('setSocialInsta').value,
@@ -1124,12 +1827,17 @@ function saveSiteSettings() {
     prcUPVC: document.getElementById('setPrcUPVC').value,
     prcPlisse: document.getElementById('setPrcPlisse').value,
     prcFacades: document.getElementById('setPrcFacades').value,
-    prcMontal: document.getElementById('setPrcMontal').value,
-    prcAccordion: document.getElementById('setPrcAccordion').value
+    prcAccordion: document.getElementById('setPrcAccordion').value,
+    prcPhotocell: document.getElementById('setPrcPhotocell').value,
+    prcUmbrellas: document.getElementById('setPrcUmbrellas').value,
+    prcFoldingGlass: document.getElementById('setPrcFoldingGlass').value
   };
   try {
     localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(s));
+    broadcastSync('settings');
     renderSliderManager();
+    applyAdminCategoryLabels(s);
+    renderProductsGrid();
     showToast('✅ تم حفظ إعدادات الموقع. ستظهر التعديلات فوراً للعملاء.');
   } catch (e) {
     showToast('❌ المساحة امتلأت! قلل حجم أو عدد الصور');
@@ -1145,6 +1853,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadDashboardData();
   calcAdminUpdate();
   loadSiteSettings();
+  renderWorkersGrid();
 });
 
 function loadDashboardData() {
@@ -1163,6 +1872,7 @@ function loadDashboardData() {
   renderProductsGrid();
   renderInventoryTable();
   renderDispatchTable();
+  if (typeof renderFinanceDashboard === 'function') renderFinanceDashboard();
 }
 window.loadDashboardData = loadDashboardData;
 
@@ -1193,21 +1903,63 @@ function switchTab(tabId) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// ── RENDER ORDERS & WAYBILLS TABLE ────────────────────────
+// ── RENDER ORDERS & WAYBILLS TABLE (Scalable 1000+ Orders) ──────
+let ordersVisibleLimit = 30;
+function onOrderFilterChange() {
+  ordersVisibleLimit = 30;
+  renderOrdersTable();
+}
+window.onOrderFilterChange = onOrderFilterChange;
+
+function loadMoreOrders(showAll) {
+  ordersVisibleLimit = showAll ? allOrders.length : (ordersVisibleLimit + 30);
+  renderOrdersTable();
+}
+window.loadMoreOrders = loadMoreOrders;
+
+function getFilteredOrderPairs() {
+  const q = ((document.getElementById('ordSearchInput') || {}).value || '').trim().toLowerCase();
+  const st = (document.getElementById('ordStatusFilter') || {}).value || 'all';
+  const pairs = [];
+  allOrders.forEach((o, idx) => {
+    if (st !== 'all' && o.status !== st) return;
+    if (q) {
+      const hay = [o.order_number, o.customer_name, o.customer_phone, o.governorate, o.district, o.full_address, o.product_name, o.color, o.service_type, o.notes].join(' ').toLowerCase();
+      if (!hay.includes(q)) return;
+    }
+    pairs.push({ o, idx });
+  });
+  return pairs;
+}
+
 function renderOrdersTable() {
   const tbody = document.getElementById('ordersTableBody');
-  if (!allOrders.length) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--silver);">لا توجد طلبات مسجلة حالياً من العملاء. بمجرد قيام عميل بطلب أوردر في الموقع، سيظهر هنا فوراً.</td></tr>';
+  const stats = document.getElementById('ordFilterStats');
+  const pager = document.getElementById('ordersPager');
+  const filtered = getFilteredOrderPairs();
+  const totalCount = allOrders.length;
+  const sliced = filtered.slice(0, ordersVisibleLimit);
+  if (stats) {
+    stats.textContent = filtered.length === totalCount
+      ? `${totalCount} طلب`
+      : `${filtered.length} من ${totalCount} طلب`;
+  }
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--silver);">لا توجد طلبات مطابقة للبحث حالياً. بمجرد تسجيل طلب من العميل أو الإدارة سيظهر هنا فوراً.</td></tr>';
+    if (pager) pager.style.display = 'none';
     return;
   }
 
-  tbody.innerHTML = allOrders.map((o, idx) => {
+  tbody.innerHTML = sliced.map(({ o, idx }) => {
     const dims = (o.width_cm && o.height_cm)
       ? `${o.width_cm}${o.length_cm ? '×' + o.length_cm : ''}×${o.height_cm} سم`
       : (o.width_cm || 'مقاس المعاينة');
     const dest = o.full_address || o.governorate || 'غير محدد';
     const qtyTxt = o.quantity ? `الكمية: ${o.quantity}` : 'الكمية: 1';
     const colorTxt = o.color ? `اللون: ${o.color}` : 'اللون: حسب المعاينة';
+    const svcTxt = o.service_type ? ` | 🛠️ ${o.service_type}` : '';
+    const wrkTxt = o.worker_name ? `<div style="font-size:12px;color:var(--gold);font-weight:800;">👷 الفني: ${o.worker_name}</div>` : '';
 
     return `
     <tr>
@@ -1217,17 +1969,18 @@ function renderOrdersTable() {
         <div style="font-size:13px;color:var(--silver);font-family:'Inter',sans-serif;direction:ltr;text-align:start;">${o.customer_phone}</div>
       </td>
       <td>
-        <div style="font-weight:700;">${o.governorate || '—'}</div>
-        <div style="font-size:13px;color:var(--silver);">${dest}</div>
+        <div style="font-weight:700;">${o.governorate || '—'}${o.district ? ' — ' + o.district : ''}</div>
+        <div style="font-size:12.5px;color:var(--silver);">${dest}</div>
       </td>
       <td>
         <div style="font-weight:800;">${o.product_name}</div>
-        <div style="font-size:13px;color:var(--silver);">${colorTxt} | ${dims} | ${qtyTxt}</div>
+        <div style="font-size:12.5px;color:var(--silver);">${colorTxt} | ${dims} | ${qtyTxt}${svcTxt}</div>
+        ${wrkTxt}
       </td>
       <td style="font-weight:900;color:var(--gold);">${o.estimated_price ? Number(o.estimated_price).toLocaleString() + ' ج.م' : 'تحدد بالمعاينة'}</td>
       <td style="font-size:13px;color:var(--silver);">${o.created_at_ar || 'اليوم'}</td>
       <td>
-        <select onchange="changeOrderStatus(${idx}, this.value)" aria-label="حالة الطلب" style="background:var(--navy-dark);color:#fff;border:1px solid var(--silver);padding:6px 10px;border-radius:8px;font-size:14px;font-weight:700;">
+        <select class="adm-status-select" onchange="changeOrderStatus(${idx}, this.value)" aria-label="حالة الطلب">
           <option value="new" ${o.status === 'new' ? 'selected' : ''}>🆕 طلب جديد</option>
           <option value="contacted" ${o.status === 'contacted' ? 'selected' : ''}>📞 تم التواصل</option>
           <option value="in_production" ${o.status === 'in_production' ? 'selected' : ''}>⚙️ قيد التصنيع</option>
@@ -1237,14 +1990,95 @@ function renderOrdersTable() {
       </td>
       <td>
         <div class="order-actions">
-          <button type="button" class="btn-action btn-waybill-qr" onclick="openAdminWaybillModal(${idx})">📄 بوليصة (QR)</button>
-          <button type="button" class="btn-action btn-wa" onclick="openWaChat('${o.customer_phone}', '${o.customer_name}', '${o.order_number}', '${o.product_name}')">💬 وتساب</button>
-          <button type="button" class="btn-action" aria-label="حذف الطلب" style="background:rgba(239,68,68,0.18);color:#fca5a5;" onclick="deleteOrder(${idx})">🗑️</button>
+          <button type="button" class="btn-action" aria-label="عرض تفاصيل الطلب" onclick="openOrderDetailsModal(${idx})">👁️ تفاصيل</button>
+          <button type="button" class="btn-action btn-waybill-qr" aria-label="بوليصة الشحن QR" onclick="openAdminWaybillModal(${idx})">📄 بوليصة</button>
+          <button type="button" class="btn-action btn-wa" aria-label="تواصل واتساب" onclick="openWaChatByIdx(${idx})">💬</button>
+          <button type="button" class="btn-action btn-danger-soft" aria-label="حذف الطلب" onclick="deleteOrder(${idx})">🗑️</button>
         </div>
       </td>
     </tr>`;
   }).join('');
+
+  if (pager) {
+    if (filtered.length > sliced.length) {
+      const rem = filtered.length - sliced.length;
+      pager.style.display = 'flex';
+      pager.innerHTML = `<button type="button" class="btn-action btn-waybill-qr" onclick="loadMoreOrders(false)">⬇️ عرض 30 طلب إضافي (متبقي ${rem})</button><button type="button" class="btn-action" onclick="loadMoreOrders(true)">عرض الكل (${filtered.length})</button>`;
+    } else {
+      pager.style.display = 'none';
+    }
+  }
 }
+
+function openOrderDetailsModal(idx) {
+  const o = allOrders[idx];
+  if (!o) return;
+  const sub = document.getElementById('odmSub');
+  const body = document.getElementById('odmBody');
+  if (sub) sub.textContent = `رقم البوليصة: ${o.order_number || ('ANW-' + idx)} — التاريخ: ${o.created_at_ar || 'اليوم'}`;
+  const dims = (o.width_cm && o.height_cm)
+    ? `${o.width_cm}${o.length_cm ? ' × ' + o.length_cm : ''} × ${o.height_cm} سم`
+    : (o.width_cm || 'تُحدد بالمعاينة');
+  const rows = [
+    ['اسم العميل بالكامل', o.customer_name || '—'],
+    ['أرقام الهاتف / الواتساب', o.customer_phone || '—'],
+    ['نوع الخدمة', o.service_type || 'حسب الاتفاق'],
+    ['المحافظة والمنطقة', [o.governorate, o.district].filter(Boolean).join(' — ') || '—'],
+    ['العنوان الكامل', o.full_address || '—'],
+    ['المنتج المطلوب', o.product_name || '—'],
+    ['اللون والكمية', `${o.color || 'حسب المعاينة'} — الكمية: ${o.quantity || 1}`],
+    ['المقاسات المطلوبة', dims],
+    ['السعر التقديري', o.estimated_price ? `${Number(o.estimated_price).toLocaleString()} ج.م` : 'تحدد بالمعاينة'],
+    ['ملاحظات العميل / الإدارة', o.notes || 'لا توجد ملاحظات']
+  ];
+  const workers = getStoredWorkers();
+  const wrkOpts = '<option value="">بدون تعيين فني حتى الآن</option>' +
+    workers.map(w => `<option value="${w.id}" ${o.worker_id === w.id ? 'selected' : ''}>${w.name} (${w.role || 'فني'})</option>`).join('');
+  if (body) {
+    body.innerHTML = rows.map(r => `<div class="ord-detail-box"><div class="ord-detail-lbl">${r[0]}</div><div class="ord-detail-val">${r[1]}</div></div>`).join('') +
+      `<div class="ord-detail-box" style="grid-column:1/-1;">
+        <div class="ord-detail-lbl">👷 تعيين / تغيير الفني المسؤول عن التنفيذ</div>
+        <select class="adm-status-select" style="max-width:100%;margin-top:4px;" onchange="assignWorkerToOrder(${idx}, this.value)" aria-label="تعيين فني للطلب">${wrkOpts}</select>
+      </div>`;
+  }
+  const wbBtn = document.getElementById('odmWaybillBtn');
+  const waBtn = document.getElementById('odmWaBtn');
+  if (wbBtn) wbBtn.onclick = () => { closeOrderDetailsModal(); openAdminWaybillModal(idx); };
+  if (waBtn) waBtn.onclick = () => openWaChat(o.customer_phone, o.customer_name, o.order_number, o.product_name);
+  document.getElementById('orderDetailsModal').classList.add('open');
+}
+function assignWorkerToOrder(idx, workerId) {
+  const o = allOrders[idx];
+  if (!o) return;
+  const w = workerId ? getStoredWorkers().find(x => x.id === workerId) : null;
+  o.worker_id = w ? w.id : '';
+  o.worker_name = w ? w.name : '';
+  saveStoredOrders(allOrders);
+  renderOrdersTable();
+  showToast(w ? `👷 تم تعيين الفني "${w.name}" للطلب ${o.order_number}` : 'تم إلغاء تعيين الفني للطلب');
+}
+window.assignWorkerToOrder = assignWorkerToOrder;
+function closeOrderDetailsModal() { document.getElementById('orderDetailsModal').classList.remove('open'); }
+window.openOrderDetailsModal = openOrderDetailsModal;
+window.closeOrderDetailsModal = closeOrderDetailsModal;
+
+function exportOrdersCSV() {
+  if (!allOrders.length) return showToast('⚠️ لا توجد طلبات لتصديرها');
+  const head = ['رقم البوليصة', 'العميل', 'الهاتف', 'المحافظة', 'العنوان', 'الخدمة', 'المنتج', 'اللون', 'المقاس', 'الكمية', 'السعر', 'الحالة', 'التاريخ', 'الملاحظات'];
+  const csvEsc = v => '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"';
+  const rows = allOrders.map(o => {
+    const dims = (o.width_cm && o.height_cm) ? `${o.width_cm}${o.length_cm ? '×' + o.length_cm : ''}×${o.height_cm} سم` : (o.width_cm || '');
+    return [o.order_number, o.customer_name, o.customer_phone, o.governorate, o.full_address, o.service_type || '', o.product_name, o.color, dims, o.quantity || 1, o.estimated_price || 0, o.status, o.created_at_ar || '', o.notes || ''].map(csvEsc).join(',');
+  });
+  const blob = new Blob(['\uFEFF' + [head.map(csvEsc).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `alanwar-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  showToast('📥 تم تصدير سجل الطلبات الكامل كملف Excel/CSV');
+}
+window.exportOrdersCSV = exportOrdersCSV;
 
 function adjustProductStockByOrder(o, delta) {
   if (!o) return true;
@@ -1292,6 +2126,13 @@ function deleteOrder(idx) {
     showToast('🗑️ تم حذف الطلب');
   }
 }
+
+function openWaChatByIdx(idx) {
+  const o = allOrders[idx];
+  if (!o) return;
+  openWaChat(o.customer_phone, o.customer_name, o.order_number, o.product_name);
+}
+window.openWaChatByIdx = openWaChatByIdx;
 
 function openWaChat(phone, name, orderRef, prod) {
   let firstPhone = String(phone || '').split('|')[0];
@@ -1374,19 +2215,105 @@ function filterAdminGrid(cat, btnElement) {
   renderProductsGrid();
 }
 
+let catImagesMap = {};
+const CAT_DEFAULT_EMOJI = { shower:'🚿', shutter:'🛡️', aluminum:'🏢', upvc:'⬜', facades:'🏙️', accordion:'🚪', photocell:'⚡', umbrellas:'☂️', folding_glass:'🔷' };
+const CAT_DEFAULT_IMGS = { photocell:'images/sta21_cover.jpg', umbrellas:'images/cat_umbrellas.jpg', folding_glass:'images/cat_folding_glass.jpg' };
+function openCatLogosSettings() {
+  switchTab('settings');
+  const acc = document.getElementById('accCatLogos');
+  if (acc) {
+    acc.open = true;
+    setTimeout(() => acc.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  }
+}
+window.openCatLogosSettings = openCatLogosSettings;
+function applyAdminCategoryLabels(settingsObj) {
+  let s = settingsObj;
+  if (!s) {
+    try { s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}'); } catch (e) { s = {}; }
+  }
+  const map = {
+    shower: s.catShower || '', shutter: s.catShutter || '', aluminum: s.catAluminum || '',
+    upvc: (s.catUPVC && s.catUPVC !== 'قسم UPVC') ? s.catUPVC : '',
+    facades: s.catFacades || '', accordion: s.catAccordion || '',
+    photocell: s.catPhotocell || '', umbrellas: s.catUmbrellas || '', folding_glass: s.catFoldingGlass || ''
+  };
+  const pm = document.getElementById('pmCat');
+  Object.keys(map).forEach(k => {
+    if (!map[k]) return;
+    const btn = document.querySelector(`.admin-cat-filters button[data-cat-btn="${k}"]`);
+    if (btn) btn.textContent = (CAT_DEFAULT_EMOJI[k] || '') + ' ' + map[k];
+    if (pm) {
+      const opt = pm.querySelector(`option[value="${k}"]`);
+      if (opt) opt.textContent = map[k];
+    }
+  });
+}
+function renderCatCoverPreviews() {
+  Object.keys(CAT_DEFAULT_EMOJI).forEach(k => {
+    const el = document.getElementById('catCovPrev_' + k);
+    if (!el) return;
+    const raw = catImagesMap[k];
+    const src = raw === '__ICON__' ? '' : (raw || CAT_DEFAULT_IMGS[k]);
+    if (src) el.innerHTML = `<img src="${src}" alt="${k}">`;
+    else el.textContent = CAT_DEFAULT_EMOJI[k];
+  });
+}
+async function handleCatCoverUpload(input, key) {
+  if (!input.files || !input.files.length) return;
+  const file = input.files[0];
+  if (!file.type.startsWith('image/')) return showToast('❌ يرجى اختيار ملف صورة صحيح');
+  try {
+    catImagesMap[key] = await compressImageToBase64(file, 480, 0.75);
+    renderCatCoverPreviews();
+    showToast('✅ تم تعيين صورة (لوجو) القسم — اضغط «حفظ إعدادات الموقع» للتطبيق');
+  } catch (e) {
+    showToast('❌ تعذر معالجة الصورة');
+  } finally {
+    input.value = '';
+  }
+}
+function clearCatCover(key) {
+  catImagesMap[key] = '__ICON__';
+  renderCatCoverPreviews();
+  showToast('🗑️ تم إرجاع الأيقونة الافتراضية — اضغط «حفظ إعدادات الموقع» للتأكيد');
+}
+window.handleCatCoverUpload = handleCatCoverUpload;
+window.clearCatCover = clearCatCover;
+
+function isAdminProductPriceVisible(p) {
+  if (!p) return false;
+  if (p.price_mode === 'contact') return false;
+  if (p.price_mode === 'price') return true;
+  return p.category === 'shower' || p.show_price === true;
+}
+
 function renderProductsGrid() {
   const grid = document.getElementById('productsAdminGrid');
-  let prodsToShow = currentAdminGridFilter === 'all' ? allProducts : allProducts.filter(p => p.category === currentAdminGridFilter);
+  let prodsToShow = currentAdminGridFilter === 'all'
+    ? allProducts
+    : allProducts.filter(p => currentAdminGridFilter === 'upvc'
+        ? (p.category === 'upvc' || p.category === 'plisse')
+        : p.category === currentAdminGridFilter);
 
   if (!prodsToShow.length) {
-    grid.innerHTML = '<div style="text-align:center;color:var(--silver);padding:40px;grid-column:1/-1;">لا توجد منتجات مضافة في هذا القسم. اضغط على (+ إضافة منتج وعرض صور جديد) للبدء.</div>';
+    grid.innerHTML = '<div style="text-align:center;color:var(--silver);padding:40px;grid-column:1/-1;">لا توجد منتجات مضافة في هذا القسم. اضغط على (+ إضافة منتج) للبدء.</div>';
     return;
   }
 
+  let stg = {};
+  try { stg = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}'); } catch (e) {}
   const catNames = {
-    shower: '🚿 كبائن شاور', shutter: '🪟 شيش حصير شطر', aluminum: '🏢 ألومنيوم وقطاعات',
-    upvc: '⬜ قطاعات UPVC', plisse: '🕸️ سلك بليسيه', facades: '🏙️ واجهات وهاندريل',
-    accordion: '🚪 أبواب أكورديون', montal: 'مومنتال كلاسيك'
+    shower: '🚿 ' + (stg.catShower || 'كبائن شاور'),
+    shutter: '🛡️ ' + (stg.catShutter || 'شيش حصير شطر'),
+    aluminum: '🏢 ' + (stg.catAluminum || 'ألومنيوم وقطاعات'),
+    upvc: '⬜ ' + ((stg.catUPVC && stg.catUPVC !== 'قسم UPVC') ? stg.catUPVC : 'UPVC و البليسيه'),
+    plisse: '⬜ ' + ((stg.catUPVC && stg.catUPVC !== 'قسم UPVC') ? stg.catUPVC : 'UPVC و البليسيه'),
+    facades: '🏙️ ' + (stg.catFacades || 'واجهات وهاندريل'),
+    accordion: '🚪 ' + (stg.catAccordion || 'أبواب أكورديون'),
+    photocell: '⚡ ' + (stg.catPhotocell || 'الفوتوسيل'),
+    umbrellas: '☂️ ' + (stg.catUmbrellas || 'الشماسي والمظلات'),
+    folding_glass: '🔷 ' + (stg.catFoldingGlass || 'الزجاج الفولدنج')
   };
 
   grid.innerHTML = prodsToShow.map((p) => {
@@ -1394,30 +2321,40 @@ function renderProductsGrid() {
     const imgs = Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images || '[]') : []);
     const thumb = imgs.length ? imgs[0] : 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=80';
     const hasStock = p.stock !== undefined && p.stock !== null && p.stock !== '';
-    const stockTag = hasStock ? `<span style="font-size:12px;background:${Number(p.stock) > 0 ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'};color:${Number(p.stock) > 0 ? '#34D399' : '#fca5a5'};padding:3px 10px;border-radius:12px;font-weight:800;">📦 المخزون: ${p.stock}</span>` : '';
-    const showPrice = p.category === 'shower' || p.show_price === true;
+    const stockTag = hasStock ? `<span class="adm-pill-badge adm-stock-pill${Number(p.stock) > 0 ? '' : ' is-out'}">📦 المخزون: ${p.stock}</span>` : '';
+    const costNum = Number(p.cost_price) || 0;
+    const sellNum = Number(p.base_price) || 0;
+    const unitProfit = (sellNum > 0 && costNum > 0) ? (sellNum - costNum) : 0;
+    const profitTag = costNum > 0
+      ? `<p class="adm-meta-line" style="color:var(--success);">💵 التكلفة: ${costNum.toLocaleString()} ج.م${sellNum > 0 ? ' | صافي الربح: ' + unitProfit.toLocaleString() + ' ج.م' : ''}</p>`
+      : '';
+    const showPrice = isAdminProductPriceVisible(p);
 
     return `
     <div class="prod-admin-card">
       <div class="prod-admin-img">
         <img src="${thumb}" alt="${p.name_ar}" width="400" height="300" loading="lazy">
-        <span class="prod-img-count">📷 ${imgs.length} صور في السلايدر</span>
+        <span class="prod-img-count">📷 ${Math.min(imgs.length, 4)} / 4 صور</span>
       </div>
       <div class="prod-admin-body">
         <div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-            <span style="font-size:12px;background:rgba(201,168,76,0.2);color:var(--gold);padding:3px 10px;border-radius:12px;font-weight:800;">${catNames[p.category] || 'عام'}</span>
+            <span class="adm-pill-badge adm-cat-pill">${catNames[p.category] || 'عام'}</span>
             ${stockTag}
           </div>
           <h4 style="margin-top:8px;">${p.name_ar}</h4>
           <p>${p.description || 'بدون وصف إضافي'}</p>
-          ${(p.dimensions || (Array.isArray(p.colors) && p.colors.length)) ? `<p style="font-size:12.5px;color:var(--gold-light);">${p.dimensions ? '📐 ' + p.dimensions : ''} ${Array.isArray(p.colors) && p.colors.length ? ' | 🎨 ' + p.colors.join('، ') : ''}</p>` : ''}
+          ${(p.dimensions || (Array.isArray(p.colors) && p.colors.length)) ? `<p class="adm-meta-line">${p.dimensions ? '📐 ' + p.dimensions : ''} ${Array.isArray(p.colors) && p.colors.length ? ' | 🎨 ' + p.colors.join('، ') : ''}</p>` : ''}
+          ${profitTag}
         </div>
         <div class="prod-admin-footer">
-          <div class="prod-price" style="${showPrice ? '' : 'display:none;'}">${Number(p.base_price).toLocaleString()} <span style="font-size:12px;color:var(--silver);">ج.م / ${p.price_unit}</span></div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px; ${!showPrice ? 'width:100%; justify-content:flex-end;' : ''}">
+          ${showPrice
+            ? `<div class="prod-price">${Number(p.base_price).toLocaleString()} <span style="font-size:12px;color:var(--silver);">ج.م / ${p.price_unit}</span></div>`
+            : `<div class="adm-contact-pill">💬 تواصل واتساب/فون (تغير الأسعار)</div>`
+          }
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button type="button" class="btn-action" onclick="editProduct(${originalIdx})">✏️ تعديل</button>
-            <button type="button" class="btn-action" aria-label="حذف المنتج" style="background:rgba(239,68,68,0.18);color:#fca5a5;" onclick="deleteProduct(${originalIdx})">🗑️</button>
+            <button type="button" class="btn-action btn-danger-soft" aria-label="حذف المنتج" onclick="deleteProduct(${originalIdx})">🗑️</button>
           </div>
         </div>
       </div>
@@ -1426,62 +2363,81 @@ function renderProductsGrid() {
 }
 window.renderProductsGrid = renderProductsGrid;
 
+function togglePmPriceMode() {
+  const mode = (document.getElementById('pmPriceMode') || {}).value || 'price';
+  const box = document.getElementById('pmPriceBox');
+  const note = document.getElementById('pmContactNote');
+  if (box) box.style.display = mode === 'price' ? 'grid' : 'none';
+  if (note) note.style.display = mode === 'contact' ? 'block' : 'none';
+  updatePmProfitHint();
+}
+window.togglePmPriceMode = togglePmPriceMode;
+
+function updatePmProfitHint() {
+  const el = document.getElementById('pmProfitHint');
+  if (!el) return;
+  const sell = parseFloat((document.getElementById('pmPrice') || {}).value) || 0;
+  const cost = parseFloat((document.getElementById('pmCostPrice') || {}).value) || 0;
+  const mode = (document.getElementById('pmPriceMode') || {}).value || 'price';
+  if (mode !== 'price') {
+    el.innerHTML = cost > 0 ? `التكلفة المسجلة: <b>${cost.toLocaleString()} ج.م</b> (البيع بالاتفاق)` : 'سعر البيع بالتواصل (تُحدد التكلفة حسب المقاس)';
+    return;
+  }
+  const profit = sell - cost;
+  el.innerHTML = `الربح للوحدة: <b style="color:${profit < 0 ? 'var(--danger)' : 'var(--success)'};">${profit.toLocaleString()} ج.م</b> (${sell.toLocaleString()} - ${cost.toLocaleString()})`;
+}
+window.updatePmProfitHint = updatePmProfitHint;
+
 // ── ADD / EDIT PRODUCT MODAL & GALLERY ────────────────────
 function openAddProductModal(defaultCat) {
-  document.getElementById('pmTitle').textContent = 'إضافة منتج / نوع كابينة جديد';
+  document.getElementById('pmTitle').textContent = 'إضافة منتج جديد (حتى 4 صور)';
   document.getElementById('pmId').value = '';
   document.getElementById('pmNameAr').value = '';
   document.getElementById('pmNameEn').value = '';
   document.getElementById('pmCat').value = defaultCat || 'shower';
   document.getElementById('pmBadge').value = '';
+  document.getElementById('pmPriceMode').value = 'price';
   document.getElementById('pmPrice').value = '4500';
+  if (document.getElementById('pmCostPrice')) document.getElementById('pmCostPrice').value = '';
+  togglePmPriceMode();
   document.getElementById('pmUnit').value = (defaultCat || 'shower') === 'shower' ? 'قطعة' : 'م²';
   document.getElementById('pmStock').value = '20';
   document.getElementById('pmDims').value = '90 × 90 × 190 سم';
   document.getElementById('pmColors').value = 'أبيض ، أسود مط ، فضي ألومنيوم ، فاميه ، شفاف';
-  document.getElementById('pmShowPrice').checked = true;
   document.getElementById('pmDesc').value = '';
   document.getElementById('pmFeats').value = 'زجاج سيكوريت 10مم ، إكسسوار ستانلس 304 عالي المتانة ، مانع تسريب مياه';
   document.getElementById('pmImages').value = '';
-  document.getElementById('pmImagesPreview').innerHTML = '';
-  document.getElementById('pmPriceBox').style.display = 'grid';
+  document.getElementById('pmUploadStatus').textContent = '';
+  renderImagePreviews();
   document.getElementById('productModal').classList.add('open');
 }
 
 function setPresetImages(cat) {
-  const list = PRESET_GALLERIES[cat] || PRESET_GALLERIES.shower;
+  const list = (PRESET_GALLERIES[cat] || PRESET_GALLERIES.shower).slice(0, 4);
   document.getElementById('pmImages').value = list.join('\n');
-}
-
-async function handleHeroBgUpload(input, index) {
-  if (!input.files || !input.files.length) return;
-  const statusEl = document.getElementById('heroBgStatus' + index);
-  statusEl.textContent = '⏳ جاري ضغط ورفع الصورة...';
-  try {
-    const file = input.files[0];
-    if (!file.type.startsWith('image/')) {
-      statusEl.textContent = '❌ يرجى اختيار ملف صورة صحيح';
-      return;
-    }
-    const base64 = await compressImageToBase64(file, 1200, 0.74);
-    document.getElementById('setHeroBg' + index).value = base64;
-    statusEl.textContent = '✅ تم إرفاق الصورة بنجاح (اضغط حفظ)';
-  } catch (e) {
-    console.error(e);
-    statusEl.textContent = '❌ حدث خطأ أثناء ضغط الصورة';
-  }
+  renderImagePreviews();
 }
 
 async function handleLocalImageUpload(input, targetTextAreaId) {
   if (!input.files || !input.files.length) return;
+  const MAX_PROD_IMGS = 4;
   const statusEl = document.getElementById('pmUploadStatus');
   const targetArea = document.getElementById(targetTextAreaId);
-  statusEl.textContent = `جاري رفع وضغط ${input.files.length} صورة...`;
+  const existingLines = targetArea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const remaining = MAX_PROD_IMGS - existingLines.length;
+  if (remaining <= 0) {
+    showToast('⚠️ الحد الأقصى 4 صور لكل منتج — احذف صورة لإضافة أخرى');
+    input.value = '';
+    return;
+  }
 
-  let currentVal = targetArea.value.trim();
+  const filesToProcess = Math.min(input.files.length, remaining);
+  statusEl.textContent = `جاري رفع وضغط ${filesToProcess} صورة...`;
+
+  let currentVal = existingLines.join('\n');
   let addedCount = 0;
 
-  for (let i = 0; i < input.files.length; i++) {
+  for (let i = 0; i < filesToProcess; i++) {
     const file = input.files[i];
     if (!file.type.startsWith('image/')) continue;
     try {
@@ -1492,21 +2448,35 @@ async function handleLocalImageUpload(input, targetTextAreaId) {
   }
 
   targetArea.value = currentVal;
-  statusEl.textContent = `✅ تم رفع وإضافة ${addedCount} صورة بنجاح`;
+  if (input.files.length > remaining) {
+    showToast(`⚠️ تم قبول ${addedCount} صور فقط (الحد الأقصى للمنتج 4 صور)`);
+  }
+  statusEl.textContent = `✅ تم رفع ${addedCount} صورة (${existingLines.length + addedCount} / 4)`;
   input.value = '';
   renderImagePreviews();
   setTimeout(() => { statusEl.textContent = ''; }, 4000);
 }
 
 function renderImagePreviews() {
+  const MAX_PROD_IMGS = 4;
   const container = document.getElementById('pmImagesPreview');
   const textarea = document.getElementById('pmImages');
+  const badge = document.getElementById('pmImgCountBadge');
+  const uploadBtn = document.getElementById('pmUploadBtn');
   container.innerHTML = '';
-  const lines = textarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const allLines = textarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const lines = allLines.slice(0, MAX_PROD_IMGS);
+  if (allLines.length > MAX_PROD_IMGS) textarea.value = lines.join('\n');
+
+  if (badge) badge.textContent = `${lines.length} / 4 صور`;
+  if (uploadBtn) {
+    uploadBtn.disabled = lines.length >= MAX_PROD_IMGS;
+    uploadBtn.style.opacity = lines.length >= MAX_PROD_IMGS ? '0.55' : '1';
+  }
 
   lines.forEach((imgUrl, index) => {
     const wrapper = document.createElement('div');
-    wrapper.style.cssText = 'position:relative;width:88px;height:88px;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,0.16);';
+    wrapper.style.cssText = 'position:relative;width:88px;height:88px;border-radius:12px;overflow:hidden;border:1.5px solid var(--border-strong);background:var(--surface);';
 
     const img = document.createElement('img');
     img.src = imgUrl; img.alt = 'معاينة صورة ' + (index + 1);
@@ -1515,7 +2485,7 @@ function renderImagePreviews() {
     const delBtn = document.createElement('button');
     delBtn.type = 'button'; delBtn.innerHTML = '🗑️';
     delBtn.setAttribute('aria-label', 'حذف الصورة');
-    delBtn.style.cssText = 'position:absolute;top:2px;inset-inline-end:2px;background:rgba(0,0,0,0.75);color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+    delBtn.style.cssText = 'position:absolute;top:2px;inset-inline-end:2px;background:rgba(0,0,0,0.78);color:#fff;border:none;border-radius:50%;width:44px;height:44px;min-width:44px;min-height:44px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;';
     delBtn.onclick = () => {
       lines.splice(index, 1);
       textarea.value = lines.join('\n');
@@ -1558,26 +2528,28 @@ function compressImageToBase64(file, maxSize, quality) {
 function editProduct(idx) {
   const p = allProducts[idx];
   if (!p) return;
-  document.getElementById('pmTitle').textContent = 'تعديل بيانات وصور المنتج';
+  document.getElementById('pmTitle').textContent = 'تعديل بيانات وصور المنتج (حتى 4 صور)';
   document.getElementById('pmId').value = p.id;
   document.getElementById('pmNameAr').value = p.name_ar || '';
   document.getElementById('pmNameEn').value = p.name_en || '';
-  document.getElementById('pmCat').value = p.category || 'shower';
+  document.getElementById('pmCat').value = (p.category === 'plisse' ? 'upvc' : (p.category || 'shower'));
   document.getElementById('pmBadge').value = p.badge || '';
-  document.getElementById('pmPrice').value = p.base_price || 1000;
+  document.getElementById('pmPrice').value = p.base_price || '';
+  if (document.getElementById('pmCostPrice')) document.getElementById('pmCostPrice').value = (p.cost_price !== undefined && p.cost_price !== null) ? p.cost_price : '';
   document.getElementById('pmUnit').value = p.price_unit || 'قطعة';
   document.getElementById('pmStock').value = (p.stock !== undefined && p.stock !== null) ? p.stock : '';
   document.getElementById('pmDims').value = p.dimensions || '';
   document.getElementById('pmColors').value = Array.isArray(p.colors) ? p.colors.join(' ، ') : (p.colors || '');
-  document.getElementById('pmShowPrice').checked = p.category === 'shower' || p.show_price === true;
-  document.getElementById('pmPriceBox').style.display = 'grid';
+  document.getElementById('pmPriceMode').value = isAdminProductPriceVisible(p) ? 'price' : 'contact';
+  togglePmPriceMode();
   document.getElementById('pmDesc').value = p.description || '';
 
   const feats = Array.isArray(p.features) ? p.features.join(' ، ') : '';
   document.getElementById('pmFeats').value = feats;
 
-  const imgs = Array.isArray(p.images) ? p.images.join('\n') : '';
-  document.getElementById('pmImages').value = imgs;
+  const imgsArr = Array.isArray(p.images) ? p.images.slice(0, 4) : [];
+  document.getElementById('pmImages').value = imgsArr.join('\n');
+  document.getElementById('pmUploadStatus').textContent = '';
 
   document.getElementById('productModal').classList.add('open');
   renderImagePreviews();
@@ -1586,11 +2558,12 @@ function editProduct(idx) {
 function saveProduct() {
   const nameAr = document.getElementById('pmNameAr').value.trim();
   const cat = document.getElementById('pmCat').value;
+  const priceMode = document.getElementById('pmPriceMode').value || 'price';
   const price = parseFloat(document.getElementById('pmPrice').value) || 0;
   const stockRaw = document.getElementById('pmStock').value.trim();
   const stockVal = stockRaw === '' ? '' : Math.max(0, parseInt(stockRaw, 10) || 0);
   if (!nameAr) return showToast('⚠️ يرجى كتابة اسم المنتج بالعربي');
-  if (cat === 'shower' && !price) return showToast('⚠️ يرجى إدخال السعر المبدئي لقسم الشاور');
+  if (priceMode === 'price' && !price) return showToast('⚠️ يرجى كتابة سعر المنتج أو اختيار «برجاء التواصل معنا»');
 
   const id = document.getElementById('pmId').value || ('prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
   const featsRaw = document.getElementById('pmFeats').value;
@@ -1598,7 +2571,7 @@ function saveProduct() {
   const colorsRaw = document.getElementById('pmColors').value;
   const colors = colorsRaw ? colorsRaw.split(/[،,]/).map(s => s.trim()).filter(Boolean) : [];
   const imgsRaw = document.getElementById('pmImages').value;
-  const images = imgsRaw ? imgsRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
+  const images = imgsRaw ? imgsRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 4) : [];
 
   const prodObj = {
     id: id,
@@ -1606,9 +2579,11 @@ function saveProduct() {
     name_en: document.getElementById('pmNameEn').value.trim(),
     category: cat,
     badge: document.getElementById('pmBadge').value.trim(),
-    base_price: price,
+    base_price: priceMode === 'price' ? price : 0,
+    cost_price: parseFloat((document.getElementById('pmCostPrice') || {}).value) || 0,
     price_unit: document.getElementById('pmUnit').value,
-    show_price: document.getElementById('pmShowPrice').checked,
+    price_mode: priceMode,
+    show_price: priceMode === 'price',
     stock: stockVal,
     dimensions: document.getElementById('pmDims').value.trim(),
     colors: colors,
@@ -1722,16 +2697,22 @@ function filterInvGrid(cat, btn) {
 function renderInventoryTable() {
   const tbody = document.getElementById('inventoryTableBody');
   if (!tbody) return;
-  const list = currentInvFilter === 'all' ? allProducts : allProducts.filter(p => p.category === currentInvFilter);
+  const q = ((document.getElementById('invSearchInput') || {}).value || '').trim().toLowerCase();
+  const baseList = currentInvFilter === 'all'
+    ? allProducts
+    : allProducts.filter(p => currentInvFilter === 'upvc'
+        ? (p.category === 'upvc' || p.category === 'plisse')
+        : p.category === currentInvFilter);
+  const list = q ? baseList.filter(p => [p.name_ar, p.badge, p.dimensions, (p.colors || []).join(' ')].join(' ').toLowerCase().includes(q)) : baseList;
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--silver);">لا توجد أصناف مضافة في المخزون.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--silver);">لا توجد أصناف مطابقة في المخزن.</td></tr>';
     return;
   }
   tbody.innerHTML = list.map((p) => {
     const idx = allProducts.indexOf(p);
     const hasStock = p.stock !== undefined && p.stock !== null && p.stock !== '';
     const st = hasStock ? Number(p.stock) : 'غير محدد';
-    const stColor = !hasStock ? 'var(--silver)' : (st <= 0 ? '#fca5a5' : (st <= 4 ? '#FBBF24' : '#34D399'));
+    const stColor = !hasStock ? 'var(--silver)' : (st <= 0 ? 'var(--danger)' : (st <= 4 ? 'var(--warn)' : 'var(--success)'));
     const cols = Array.isArray(p.colors) && p.colors.length ? p.colors.join('، ') : 'حسب الطلب';
     return `
     <tr>
@@ -1749,13 +2730,38 @@ function renderInventoryTable() {
         <div class="inv-row-actions">
           <button type="button" class="btn-action" aria-label="إنقاص الرصيد" onclick="adjustProductStock(${idx}, -1)">−</button>
           <button type="button" class="btn-action" aria-label="زيادة الرصيد" onclick="adjustProductStock(${idx}, 1)">+</button>
-          <button type="button" class="btn-action" style="background:var(--gold);color:var(--navy);font-weight:900;" onclick="openManualOrderModal('${p.id}')">📤 إخراج / بيع</button>
-          <button type="button" class="btn-action" onclick="editProduct(${idx})">✏️</button>
+          <button type="button" class="btn-action" onclick="openQuickStockModal(${idx})">🔢 كمية</button>
+          <button type="button" class="btn-action btn-gold-solid" onclick="openManualOrderModal('${p.id}')">📤 بيع</button>
         </div>
       </td>
     </tr>`;
   }).join('');
 }
+
+function openQuickStockModal(idx) {
+  const p = allProducts[idx];
+  if (!p) return;
+  document.getElementById('qsmProdIdx').value = idx;
+  document.getElementById('qsmProdName').textContent = p.name_ar;
+  document.getElementById('qsmQtyInput').value = (p.stock !== undefined && p.stock !== null && p.stock !== '') ? p.stock : 1;
+  document.getElementById('quickStockModal').classList.add('open');
+}
+function closeQuickStockModal() { document.getElementById('quickStockModal').classList.remove('open'); }
+function saveQuickStockModal() {
+  const idx = parseInt(document.getElementById('qsmProdIdx').value, 10);
+  const val = parseInt(document.getElementById('qsmQtyInput').value, 10);
+  const p = allProducts[idx];
+  if (!p || isNaN(val) || val < 0) return showToast('⚠️ أدخل رقم كمية صحيح للمخزن');
+  p.stock = val;
+  saveStoredProducts(allProducts);
+  renderInventoryTable();
+  renderProductsGrid();
+  closeQuickStockModal();
+  showToast(`✅ تم تحديث المخزن لـ "${p.name_ar}" إلى ${val} — يظهر الآن بالمتجر`);
+}
+window.openQuickStockModal = openQuickStockModal;
+window.closeQuickStockModal = closeQuickStockModal;
+window.saveQuickStockModal = saveQuickStockModal;
 
 function adjustProductStock(idx, delta) {
   const p = allProducts[idx];
@@ -1837,7 +2843,9 @@ function onMomProductChange() {
     document.getElementById('momCustomColor').style.display = 'none';
     if (p.dimensions) document.getElementById('momDims').value = p.dimensions;
     if (p.base_price) document.getElementById('momPrice').value = Number(p.base_price) * qty;
+    if (document.getElementById('momCost')) document.getElementById('momCost').value = p.cost_price ? (Number(p.cost_price) * qty) : '';
   }
+  updateMomProfitPreview();
 }
 
 function onMomQtyChange() {
@@ -1845,16 +2853,35 @@ function onMomQtyChange() {
   const p = allProducts.find(x => x.id === sel.value);
   const qty = Math.max(1, parseInt(document.getElementById('momQty').value, 10) || 1);
   if (p && p.base_price) document.getElementById('momPrice').value = Number(p.base_price) * qty;
+  if (p && document.getElementById('momCost')) document.getElementById('momCost').value = p.cost_price ? (Number(p.cost_price) * qty) : '';
+  updateMomProfitPreview();
+}
+
+function updateMomProfitPreview() {
+  const box = document.getElementById('momProfitHint');
+  if (!box) return;
+  const sell = parseFloat((document.getElementById('momPrice') || {}).value) || 0;
+  const cost = parseFloat((document.getElementById('momCost') || {}).value) || 0;
+  const profit = sell - cost;
+  box.innerHTML = `الربح من الطلب: <b style="color:${profit < 0 ? 'var(--danger)' : 'var(--success)'};">${profit.toLocaleString()} ج.م</b>`;
 }
 
 function openManualOrderModal(preselectProductId) {
   document.getElementById('momName').value = '';
   document.getElementById('momPhone').value = '';
+  if (document.getElementById('momPhone2')) document.getElementById('momPhone2').value = '';
+  if (document.getElementById('momServiceType')) document.getElementById('momServiceType').value = 'توريد وتركيب';
   document.getElementById('momGov').value = '';
   document.getElementById('momAddress').value = '';
   document.getElementById('momQty').value = '1';
   document.getElementById('momDims').value = '';
   document.getElementById('momPrice').value = '';
+  if (document.getElementById('momCost')) document.getElementById('momCost').value = '';
+  const mWrk = document.getElementById('momWorkerId');
+  if (mWrk) {
+    const wrks = typeof getStoredWorkers === 'function' ? getStoredWorkers() : [];
+    mWrk.innerHTML = '<option value="">بدون تعيين الآن</option>' + wrks.map(w => `<option value="${w.id}">${w.name} (${w.role || 'فني'})</option>`).join('');
+  }
   document.getElementById('momNotes').value = '';
   populateMomProducts(preselectProductId);
   document.getElementById('manualOrderModal').classList.add('open');
@@ -1866,7 +2893,10 @@ function closeManualOrderModal() {
 
 function submitManualOrder() {
   const name = document.getElementById('momName').value.trim();
-  const phone = document.getElementById('momPhone').value.trim();
+  const phone1 = document.getElementById('momPhone').value.trim();
+  const phone2 = (document.getElementById('momPhone2') ? document.getElementById('momPhone2').value.trim() : '');
+  const phone = phone2 ? `${phone1} | ${phone2}` : phone1;
+  const serviceType = (document.getElementById('momServiceType') ? document.getElementById('momServiceType').value : 'توريد وتركيب');
   const gov = document.getElementById('momGov').value.trim();
   const address = document.getElementById('momAddress').value.trim();
   const prodId = document.getElementById('momProduct').value;
@@ -1904,21 +2934,28 @@ function submitManualOrder() {
     loadInventory();
   }
 
+  const mWrkId = (document.getElementById('momWorkerId') || {}).value || '';
+  const mWrkObj = mWrkId ? getStoredWorkers().find(x => x.id === mWrkId) : null;
   const order = {
     id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     order_number: 'ANW-' + Math.floor(100000 + Math.random() * 900000),
     customer_name: name,
     customer_phone: phone,
+    service_type: serviceType,
     governorate: gov,
     full_address: `${gov} — ${address}`,
     product_id: prodObj ? prodObj.id : '',
+    category: prodObj ? (prodObj.category === 'plisse' ? 'upvc' : prodObj.category) : 'shower',
     product_name: prodName,
     color: color,
     quantity: qty,
     stock_deducted: stockDeducted,
     width_cm: dims,
+    worker_id: mWrkObj ? mWrkObj.id : '',
+    worker_name: mWrkObj ? mWrkObj.name : '',
     notes: 'صادر من الإدارة | ' + (notes || '—'),
     estimated_price: price,
+    cost_price: parseFloat((document.getElementById('momCost') || {}).value) || (prodObj && prodObj.cost_price ? Number(prodObj.cost_price) * qty : 0),
     status: 'new',
     created_at: new Date().toISOString(),
     created_at_ar: new Date().toLocaleDateString('ar-EG')
@@ -1935,11 +2972,713 @@ function submitManualOrder() {
   setTimeout(() => openAdminWaybillModal(0), 350);
 }
 
+// ── WORKERS HR SYSTEM (الحضور، الانصراف، السُلف، الخصم والباقي) ────
+const STORAGE_KEY_WORKERS = 'alanwar_workers_v1';
+function getStoredWorkers() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_WORKERS);
+    return raw ? (JSON.parse(raw) || []) : [];
+  } catch (e) { return []; }
+}
+function saveStoredWorkers(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY_WORKERS, JSON.stringify(list));
+    return true;
+  } catch (e) {
+    showToast('❌ تعذر حفظ بيانات العمال');
+    return false;
+  }
+}
+function todayIsoDate() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function nowLocalDateTimeInput() {
+  const d = new Date();
+  return todayIsoDate() + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function formatAdvDateTimeLabel(isoStr) {
+  if (!isoStr) return 'الآن';
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return isoStr;
+  return d.toLocaleString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+}
+function calcWorkerPayroll(w) {
+  const base = Number(w.baseSalary) || 0;
+  const advances = Array.isArray(w.advances) ? w.advances : [];
+  const totalAdv = advances.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+  const net = base - totalAdv;
+  return { base, totalAdv, net, advances };
+}
+function getTodayAttendance(w) {
+  const today = todayIsoDate();
+  const list = Array.isArray(w.attendance) ? w.attendance : [];
+  return list.find(a => a.date === today) || null;
+}
+
+function renderWorkersGrid() {
+  const workers = getStoredWorkers();
+  const today = todayIsoDate();
+  const grid = document.getElementById('workersCardsGrid');
+  const q = ((document.getElementById('wrkSearchInput') || {}).value || '').trim().toLowerCase();
+  const flt = (document.getElementById('wrkFilterSelect') || {}).value || 'all';
+
+  let totalAdvAll = 0, totalNetAll = 0, presentTodayCount = 0;
+  workers.forEach(w => {
+    const p = calcWorkerPayroll(w);
+    totalAdvAll += p.totalAdv;
+    totalNetAll += Math.max(0, p.net);
+    const att = getTodayAttendance(w);
+    if (att && (att.status === 'present' || att.status === 'out')) presentTodayCount++;
+  });
+  const elTot = document.getElementById('wrkKpiTotal');
+  const elPres = document.getElementById('wrkKpiPresent');
+  const elAdv = document.getElementById('wrkKpiAdvances');
+  const elNet = document.getElementById('wrkKpiNetPay');
+  if (elTot) elTot.textContent = workers.length;
+  if (elPres) elPres.textContent = `${presentTodayCount} / ${workers.length}`;
+  if (elAdv) elAdv.textContent = totalAdvAll.toLocaleString() + ' ج.م';
+  if (elNet) elNet.textContent = totalNetAll.toLocaleString() + ' ج.م';
+
+  if (!grid) return;
+  const shown = workers.filter(w => {
+    const att = getTodayAttendance(w);
+    const p = calcWorkerPayroll(w);
+    if (flt === 'present' && !(att && (att.status === 'present' || att.status === 'out'))) return false;
+    if (flt === 'absent' && !(att && att.status === 'absent')) return false;
+    if (flt === 'has_adv' && p.totalAdv <= 0) return false;
+    if (q) {
+      const hay = [w.name, w.role, w.phone].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!shown.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:36px 16px;color:var(--silver);border:1px dashed var(--border-strong);border-radius:16px;">لا يوجد عمال مطابقون الآن. اضغط «+ إضافة عامل» لتسجيل أسماء العمال والبدء في متابعة الحضور والانصراف والسُلف والمرتبات.</div>';
+    return;
+  }
+
+  grid.innerHTML = shown.map(w => {
+    const { base, totalAdv, net, advances } = calcWorkerPayroll(w);
+    const att = getTodayAttendance(w);
+    let attBadge = '<span class="worker-att-pill is-none">لم يُسجَّل اليوم</span>';
+    if (att) {
+      if (att.status === 'out' || att.checkOut) attBadge = `<span class="worker-att-pill is-out">🚪 انصرف ${att.checkOut || ''}</span>`;
+      else if (att.status === 'present') attBadge = `<span class="worker-att-pill is-present">✅ حاضر ${att.checkIn || ''}</span>`;
+      else if (att.status === 'absent') attBadge = '<span class="worker-att-pill is-absent">🚫 غياب اليوم</span>';
+    }
+    const initials = (w.name || 'ع').trim().charAt(0);
+    const advHtml = advances.length
+      ? advances.slice().reverse().slice(0, 4).map(a => `
+        <div class="worker-adv-item">
+          <div class="worker-adv-meta">
+            <span class="worker-adv-amt">💸 سُلفة: ${Number(a.amount).toLocaleString()} ج.م</span>
+            <span class="worker-adv-dt">🕒 خدها إمتى: ${a.dateLabel || formatAdvDateTimeLabel(a.datetime)}${a.note ? ' — ' + a.note : ''}</span>
+          </div>
+          <button type="button" class="btn-action btn-danger-soft" aria-label="حذف السلفة" onclick="deleteAdvance('${w.id}', '${a.id}')">🗑️</button>
+        </div>`).join('')
+      : '<div style="font-size:12px;color:var(--muted);text-align:center;padding:6px;">لم يأخذ سُلفاً هذا الشهر</div>';
+
+    return `
+    <div class="worker-card" data-worker-id="${w.id}">
+      <div class="worker-head">
+        <div class="worker-id-wrap">
+          <div class="worker-avatar">${initials}</div>
+          <div>
+            <div class="worker-name">${w.name}</div>
+            <div class="worker-role">${w.role || 'فني'}${w.phone ? ' • ' + w.phone : ''}</div>
+          </div>
+        </div>
+        ${attBadge}
+      </div>
+
+      <div class="worker-deduct-summary">
+        ${totalAdv > 0
+          ? `تم خصم (<strong>${totalAdv.toLocaleString()} ج.م</strong> سُلف) من راتب <strong>${base.toLocaleString()} ج.م</strong> — المتبقي من مرتبه (الباقي): <strong>${net.toLocaleString()} ج.م</strong>`
+          : `لا توجد سُلف مخصومة — كامل المرتب المتبقي: <strong>${net.toLocaleString()} ج.م</strong>`
+        }
+      </div>
+
+      <div class="worker-payroll-strip">
+        <div class="wp-cell"><span class="wp-lbl">المرتب</span><span class="wp-val">${base.toLocaleString()}</span></div>
+        <div class="wp-cell is-deduct"><span class="wp-lbl">خصم السُلف</span><span class="wp-val">-${totalAdv.toLocaleString()}</span></div>
+        <div class="wp-cell is-net ${net < 0 ? 'is-over' : ''}"><span class="wp-lbl">الباقي</span><span class="wp-val">${net.toLocaleString()}</span></div>
+      </div>
+
+      <div class="worker-adv-list">${advHtml}</div>
+
+      <div class="worker-actions">
+        <button type="button" class="btn-action btn-wa" onclick="recordWorkerAttendance('${w.id}', 'present')">✅ حضور</button>
+        <button type="button" class="btn-action" onclick="recordWorkerAttendance('${w.id}', 'out')">🚪 انصراف</button>
+        <button type="button" class="btn-action btn-danger-soft" onclick="recordWorkerAttendance('${w.id}', 'absent')">🚫 غياب</button>
+        <button type="button" class="btn-action btn-waybill-qr" onclick="openAdvanceModal('${w.id}')">💸 سُلفة</button>
+        <button type="button" class="btn-action" onclick="openWorkerLogModal('${w.id}')">📅 السجل</button>
+        <button type="button" class="btn-action" onclick="openWorkerModal('${w.id}')">✏️ تعديل</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+window.renderWorkersGrid = renderWorkersGrid;
+
+function openWorkerModal(workerId) {
+  const list = getStoredWorkers();
+  const w = workerId ? list.find(x => x.id === workerId) : null;
+  document.getElementById('wmTitle').textContent = w ? '✏️ تعديل بيانات العامل' : '👷 إضافة عامل / موظف جديد';
+  document.getElementById('wmId').value = w ? w.id : '';
+  document.getElementById('wmName').value = w ? w.name : '';
+  document.getElementById('wmRole').value = w ? (w.role || '') : '';
+  document.getElementById('wmPhone').value = w ? (w.phone || '') : '';
+  document.getElementById('wmSalary').value = w ? (w.baseSalary || 0) : '';
+  document.getElementById('workerModal').classList.add('open');
+}
+function closeWorkerModal() { document.getElementById('workerModal').classList.remove('open'); }
+function saveWorkerModal() {
+  const id = document.getElementById('wmId').value;
+  const name = document.getElementById('wmName').value.trim();
+  const role = document.getElementById('wmRole').value.trim();
+  const phone = document.getElementById('wmPhone').value.trim();
+  const salary = parseFloat(document.getElementById('wmSalary').value) || 0;
+  if (!name || !role || salary < 0) return showToast('⚠️ اكتب اسم العامل والمهنة والمرتب الأساسي');
+  const list = getStoredWorkers();
+  if (id) {
+    const ex = list.find(x => x.id === id);
+    if (ex) { ex.name = name; ex.role = role; ex.phone = phone; ex.baseSalary = salary; }
+  } else {
+    list.unshift({ id: 'wrk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, role, phone, baseSalary: salary, advances: [], attendance: [] });
+  }
+  if (!saveStoredWorkers(list)) return;
+  closeWorkerModal();
+  renderWorkersGrid();
+  showToast('✅ تم حفظ بيانات العامل بنجاح');
+}
+window.openWorkerModal = openWorkerModal;
+window.closeWorkerModal = closeWorkerModal;
+window.saveWorkerModal = saveWorkerModal;
+
+function recordWorkerAttendance(workerId, status) {
+  const list = getStoredWorkers();
+  const w = list.find(x => x.id === workerId);
+  if (!w) return;
+  if (!Array.isArray(w.attendance)) w.attendance = [];
+  const today = todayIsoDate();
+  const timeNow = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+  let rec = w.attendance.find(a => a.date === today);
+  if (!rec) {
+    rec = { id: 'att_' + Date.now(), date: today, status: status, checkIn: '', checkOut: '' };
+    w.attendance.unshift(rec);
+  }
+  rec.status = status;
+  if (status === 'present') { rec.checkIn = rec.checkIn || timeNow; rec.checkOut = ''; }
+  else if (status === 'out') { rec.checkIn = rec.checkIn || timeNow; rec.checkOut = timeNow; }
+  else if (status === 'absent') { rec.checkIn = ''; rec.checkOut = ''; }
+  saveStoredWorkers(list);
+  renderWorkersGrid();
+  const msgMap = { present: `✅ تم تسجيل حضور "${w.name}" (${rec.checkIn})`, out: `🚪 تم تسجيل انصراف "${w.name}" (${rec.checkOut})`, absent: `🚫 تم تسجيل غياب "${w.name}" اليوم` };
+  showToast(msgMap[status] || '✅ تم التحديث');
+}
+window.recordWorkerAttendance = recordWorkerAttendance;
+
+function openAdvanceModal(preselectWorkerId) {
+  const workers = getStoredWorkers();
+  if (!workers.length) return showToast('⚠️ أضف عاملاً أولاً قبل صرف السُلفة');
+  const sel = document.getElementById('amWorkerId');
+  sel.innerHTML = workers.map(w => `<option value="${w.id}">${w.name} (${w.role || 'فني'})</option>`).join('');
+  if (preselectWorkerId && workers.some(w => w.id === preselectWorkerId)) sel.value = preselectWorkerId;
+  document.getElementById('amAmount').value = '';
+  document.getElementById('amDateTime').value = nowLocalDateTimeInput();
+  document.getElementById('amNote').value = '';
+  updateAdvancePreview();
+  document.getElementById('advanceModal').classList.add('open');
+}
+function closeAdvanceModal() { document.getElementById('advanceModal').classList.remove('open'); }
+function updateAdvancePreview() {
+  const box = document.getElementById('amPreviewBox');
+  const wid = (document.getElementById('amWorkerId') || {}).value;
+  const amt = parseFloat((document.getElementById('amAmount') || {}).value) || 0;
+  const w = getStoredWorkers().find(x => x.id === wid);
+  if (!box || !w) return;
+  const p = calcWorkerPayroll(w);
+  const newDeduct = p.totalAdv + amt;
+  const newNet = p.base - newDeduct;
+  box.innerHTML = `المرتب الأساسي: <b>${p.base.toLocaleString()} ج.م</b> | السُلف السابقة + الجديدة: <b>${newDeduct.toLocaleString()} ج.م</b> | المتبقي من مرتبه بعد الخصم: <b style="color:${newNet < 0 ? 'var(--danger)' : 'var(--success)'};">${newNet.toLocaleString()} ج.م</b>`;
+}
+function submitAdvanceModal() {
+  const wid = document.getElementById('amWorkerId').value;
+  const amt = parseFloat(document.getElementById('amAmount').value);
+  const dt = document.getElementById('amDateTime').value || nowLocalDateTimeInput();
+  const note = document.getElementById('amNote').value.trim();
+  if (!wid || isNaN(amt) || amt <= 0) return showToast('⚠️ أدخل مبلغ السُلفة بشكل صحيح');
+  const list = getStoredWorkers();
+  const w = list.find(x => x.id === wid);
+  if (!w) return;
+  if (!Array.isArray(w.advances)) w.advances = [];
+  w.advances.push({
+    id: 'adv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    amount: amt,
+    datetime: dt,
+    dateLabel: formatAdvDateTimeLabel(dt),
+    note: note
+  });
+  saveStoredWorkers(list);
+  closeAdvanceModal();
+  renderWorkersGrid();
+  const p = calcWorkerPayroll(w);
+  showToast(`✅ تم صرف سُلفة ${amt.toLocaleString()} ج.م لـ "${w.name}" — المتبقي: ${p.net.toLocaleString()} ج.م`);
+}
+function deleteAdvance(workerId, advId) {
+  const list = getStoredWorkers();
+  const w = list.find(x => x.id === workerId);
+  if (!w || !Array.isArray(w.advances)) return;
+  w.advances = w.advances.filter(a => a.id !== advId);
+  saveStoredWorkers(list);
+  renderWorkersGrid();
+  if (document.getElementById('workerLogModal').classList.contains('open')) openWorkerLogModal(workerId);
+  showToast('🗑️ تم حذف السُلفة وإعادة احتساب الباقي');
+}
+window.openAdvanceModal = openAdvanceModal;
+window.closeAdvanceModal = closeAdvanceModal;
+window.updateAdvancePreview = updateAdvancePreview;
+window.submitAdvanceModal = submitAdvanceModal;
+window.deleteAdvance = deleteAdvance;
+
+function openWorkerLogModal(workerId) {
+  const list = getStoredWorkers();
+  const w = list.find(x => x.id === workerId);
+  if (!w) return;
+  const p = calcWorkerPayroll(w);
+  document.getElementById('wlmSub').textContent = `${w.name} (${w.role || 'فني'})`;
+  document.getElementById('wlmPayrollBox').innerHTML = `<div class="worker-deduct-summary">الراتب الأساسي: <b>${p.base.toLocaleString()} ج.م</b> | تم خصم (<b>${p.totalAdv.toLocaleString()} ج.م</b> سلفه) | المتبقي من مرتبه (الباقي): <b>${p.net.toLocaleString()} ج.م</b></div>`;
+  const attRows = (w.attendance || []).slice(0, 31).map(a => {
+    const lbl = a.status === 'out' ? `انصراف (${a.checkIn || '-'} ← ${a.checkOut || '-'})` : (a.status === 'present' ? `حاضر (${a.checkIn || '-'})` : 'غياب');
+    return `<div class="worker-adv-item"><span style="font-weight:800;">📅 ${a.date}</span><span style="font-weight:700;color:var(--silver);">${lbl}</span></div>`;
+  }).join('') || '<div style="font-size:13px;color:var(--muted);">لا يوجد سجل حضور مسجل بعد.</div>';
+  const advRows = p.advances.slice().reverse().map(a => `
+    <div class="worker-adv-item">
+      <div class="worker-adv-meta"><span class="worker-adv-amt">💸 ${Number(a.amount).toLocaleString()} ج.م</span><span class="worker-adv-dt">خدها إمتى: ${a.dateLabel || formatAdvDateTimeLabel(a.datetime)}${a.note ? ' — ' + a.note : ''}</span></div>
+      <button type="button" class="btn-action btn-danger-soft" aria-label="حذف" onclick="deleteAdvance('${w.id}','${a.id}')">🗑️</button>
+    </div>`).join('') || '<div style="font-size:13px;color:var(--muted);">لا توجد سُلف هذا الشهر.</div>';
+  document.getElementById('wlmContent').innerHTML = `
+    <div class="calc-admin-box"><h4 style="margin-bottom:8px;">💸 سجل السُلف (${p.advances.length})</h4><div style="display:grid;gap:6px;">${advRows}</div></div>
+    <div class="calc-admin-box"><h4 style="margin-bottom:8px;">🕒 سجل الحضور والانصراف (${(w.attendance || []).length})</h4><div style="display:grid;gap:6px;">${attRows}</div></div>`;
+  const settleBtn = document.getElementById('wlmSettleBtn');
+  if (settleBtn) {
+    settleBtn.onclick = () => {
+      if (confirm(`تأكيد صرف المتبقي (${p.net.toLocaleString()} ج.م) لـ "${w.name}" وتصفير السُلف لبداية شهر جديد؟`)) {
+        w.advances = [];
+        saveStoredWorkers(list);
+        renderWorkersGrid();
+        openWorkerLogModal(workerId);
+        showToast(`✅ تم صرف وتسوية حساب "${w.name}" للشهر الجديد`);
+      }
+    };
+  }
+  document.getElementById('workerLogModal').classList.add('open');
+}
+function closeWorkerLogModal() { document.getElementById('workerLogModal').classList.remove('open'); }
+window.openWorkerLogModal = openWorkerLogModal;
+window.closeWorkerLogModal = closeWorkerLogModal;
+
+// ── PER-CATEGORY FINANCE & ALL-CATEGORIES COMBINER ─────────
+const STORAGE_KEY_FINANCE = 'alanwar_finance_entries_v1';
+const FIN_CATEGORY_KEYS = ['shower', 'shutter', 'aluminum', 'upvc', 'facades', 'accordion', 'photocell', 'umbrellas', 'folding_glass'];
+let selectedFinanceCats = new Set(FIN_CATEGORY_KEYS);
+
+function getStoredFinanceEntries() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_FINANCE);
+    return raw ? (JSON.parse(raw) || []) : [];
+  } catch (e) { return []; }
+}
+function saveStoredFinanceEntries(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY_FINANCE, JSON.stringify(list));
+    return true;
+  } catch (e) {
+    showToast('❌ تعذر حفظ القيد المالي');
+    return false;
+  }
+}
+
+function getFinanceCatMeta() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}'); } catch (e) {}
+  return {
+    shower: { name: s.catShower || 'قسم الكبائن', emoji: '🚿' },
+    shutter: { name: s.catShutter || 'شيش حصير (شطر)', emoji: '🛡️' },
+    aluminum: { name: s.catAluminum || 'قسم الألومنيوم', emoji: '🏢' },
+    upvc: { name: (s.catUPVC && s.catUPVC !== 'قسم UPVC') ? s.catUPVC : 'قسم UPVC و البليسيه', emoji: '⬜' },
+    facades: { name: s.catFacades || 'الواجهات والهاندريل', emoji: '🏙️' },
+    accordion: { name: s.catAccordion || 'الأبواب الأكورديون', emoji: '🚪' },
+    photocell: { name: s.catPhotocell || 'الفوتوسيل', emoji: '⚡', img: (s.catImages && s.catImages.photocell !== '__ICON__' ? (s.catImages.photocell || 'images/sta21_cover.jpg') : '') },
+    umbrellas: { name: s.catUmbrellas || 'الشماسي المتحركه والمظلات', emoji: '☂️', img: (s.catImages && s.catImages.umbrellas !== '__ICON__' ? (s.catImages.umbrellas || 'images/cat_umbrellas.jpg') : '') },
+    folding_glass: { name: s.catFoldingGlass || 'الزجاج الفولدنج والمنطبق', emoji: '🔷', img: (s.catImages && s.catImages.folding_glass !== '__ICON__' ? (s.catImages.folding_glass || 'images/cat_folding_glass.jpg') : '') }
+  };
+}
+
+function resolveOrderCategory(o) {
+  if (!o) return 'shower';
+  let cat = o.category === 'plisse' ? 'upvc' : o.category;
+  if (FIN_CATEGORY_KEYS.includes(cat)) return cat;
+  const p = o.product_id ? allProducts.find(x => x.id === o.product_id) : allProducts.find(x => x.name_ar === o.product_name);
+  if (p) {
+    const pc = p.category === 'plisse' ? 'upvc' : p.category;
+    if (FIN_CATEGORY_KEYS.includes(pc)) return pc;
+  }
+  const n = String(o.product_name || '').toLowerCase();
+  if (n.includes('شطر') || n.includes('حصير')) return 'shutter';
+  if (n.includes('upvc') || n.includes('بليسيه') || n.includes('وين تك')) return 'upvc';
+  if (n.includes('فوتوسيل') || n.includes('sta')) return 'photocell';
+  if (n.includes('شماس') || n.includes('مظل')) return 'umbrellas';
+  if (n.includes('فولدنج') && n.includes('زجاج')) return 'folding_glass';
+  if (n.includes('أكورديون') || n.includes('اكورديون')) return 'accordion';
+  if (n.includes('واجه') || n.includes('هاندريل') || n.includes('كيرتن')) return 'facades';
+  if (n.includes('ألومنيوم') || n.includes('تانجو') || n.includes('جامبو') || n.includes('p.s') || n.includes('valve')) return 'aluminum';
+  return 'shower';
+}
+
+function resolveOrderCost(o) {
+  if (o.cost_price !== undefined && o.cost_price !== null && o.cost_price !== '') return Number(o.cost_price) || 0;
+  const p = o.product_id ? allProducts.find(x => x.id === o.product_id) : allProducts.find(x => x.name_ar === o.product_name);
+  const qty = Number(o.quantity) || 1;
+  return (p && p.cost_price) ? (Number(p.cost_price) * qty) : 0;
+}
+
+function buildFinanceCategoryData() {
+  const meta = getFinanceCatMeta();
+  const entries = getStoredFinanceEntries();
+  const map = {};
+  FIN_CATEGORY_KEYS.forEach(k => {
+    map[k] = { key: k, name: meta[k].name, emoji: meta[k].emoji, img: meta[k].img || '', sales: 0, cost: 0, profit: 0, ordCount: 0, manualCount: 0, items: [] };
+  });
+  allOrders.forEach((o, idx) => {
+    if (o.status === 'cancelled') return;
+    const cat = resolveOrderCategory(o);
+    const sAmt = Number(o.estimated_price) || 0;
+    const cAmt = resolveOrderCost(o);
+    map[cat].sales += sAmt;
+    map[cat].cost += cAmt;
+    map[cat].profit += (sAmt - cAmt);
+    map[cat].ordCount++;
+    map[cat].items.push({ kind: 'order', idx, title: `${o.product_name} (${o.customer_name})`, date: o.created_at_ar || 'اليوم', sales: sAmt, cost: cAmt, profit: sAmt - cAmt });
+  });
+  entries.forEach(e => {
+    const cat = FIN_CATEGORY_KEYS.includes(e.category) ? e.category : 'shower';
+    const sAmt = Number(e.price) || 0;
+    const cAmt = Number(e.cost) || 0;
+    map[cat].sales += sAmt;
+    map[cat].cost += cAmt;
+    map[cat].profit += (sAmt - cAmt);
+    map[cat].manualCount++;
+    map[cat].items.push({ kind: 'manual', id: e.id, title: e.title || 'عملية يدوية', date: e.date || '', note: e.note || '', sales: sAmt, cost: cAmt, profit: sAmt - cAmt });
+  });
+  return map;
+}
+
+function toggleFinanceCatSelection(catKey) {
+  if (selectedFinanceCats.has(catKey)) selectedFinanceCats.delete(catKey);
+  else selectedFinanceCats.add(catKey);
+  renderFinanceDashboard();
+}
+function selectAllFinanceCats(on) {
+  if (on) selectedFinanceCats = new Set(FIN_CATEGORY_KEYS);
+  else selectedFinanceCats.clear();
+  renderFinanceDashboard();
+  if (on) showToast('🧮 تم تجميع حسابات وأرباح كل الأقسام (الـ 9 أقسام)');
+}
+window.toggleFinanceCatSelection = toggleFinanceCatSelection;
+window.selectAllFinanceCats = selectAllFinanceCats;
+
+function renderFinanceDashboard() {
+  const dataMap = buildFinanceCategoryData();
+  const grid = document.getElementById('finCategoriesGrid');
+  let grandSales = 0, grandCost = 0, grandProfit = 0, grandOps = 0;
+
+  FIN_CATEGORY_KEYS.forEach(k => {
+    if (selectedFinanceCats.has(k)) {
+      const c = dataMap[k];
+      grandSales += c.sales;
+      grandCost += c.cost;
+      grandProfit += c.profit;
+      grandOps += (c.ordCount + c.manualCount);
+    }
+  });
+
+  const workers = getStoredWorkers();
+  const totalWrkAdv = workers.reduce((acc, w) => acc + calcWorkerPayroll(w).totalAdv, 0);
+  const expensesList = typeof getStoredExpenses === 'function' ? getStoredExpenses() : [];
+  const totalExp = expensesList.reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
+  const includeWrk = !!((document.getElementById('finIncludeWorkersChk') || {}).checked);
+  const includeExp = !!((document.getElementById('finIncludeExpensesChk') || {}).checked);
+  const netFinal = grandProfit - (includeWrk ? totalWrkAdv : 0) - (includeExp ? totalExp : 0);
+
+  const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setTxt('finSelectedNote', selectedFinanceCats.size === FIN_CATEGORY_KEYS.length ? 'مجموع كل الأقسام (9 من 9 أقسام)' : `مجموع الأقسام المختارة: ${selectedFinanceCats.size} من 9 أقسام`);
+  setTxt('finGrandSales', grandSales.toLocaleString() + ' ج.م');
+  setTxt('finGrandCost', grandCost.toLocaleString() + ' ج.م');
+  setTxt('finGrandProfit', grandProfit.toLocaleString() + ' ج.م');
+  setTxt('finGrandCount', String(grandOps));
+  setTxt('finWorkersAdvSpan', totalWrkAdv.toLocaleString() + ' ج.م');
+  setTxt('finExpensesSpan', totalExp.toLocaleString() + ' ج.م');
+  const netEl = document.getElementById('finNetAfterWorkers');
+  if (netEl) netEl.innerHTML = (includeWrk || includeExp) ? `الصافي النهائي بعد الخصومات: <span style="color:${netFinal < 0 ? '#FCA5A5' : '#34D399'};">${netFinal.toLocaleString()} ج.م</span>` : `صافي فلوس الأقسام المختارة: ${grandProfit.toLocaleString()} ج.م`;
+  if (typeof renderExpensesList === 'function') renderExpensesList();
+
+  if (!grid) return;
+  let stg = {};
+  try { stg = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}'); } catch (e) {}
+  grid.innerHTML = FIN_CATEGORY_KEYS.map(k => {
+    const c = dataMap[k];
+    const isOn = selectedFinanceCats.has(k);
+    const customImg = (stg.catImages && stg.catImages[k] && stg.catImages[k] !== '__ICON__') ? stg.catImages[k] : c.img;
+    const iconHtml = customImg ? `<img src="${customImg}" alt="${c.name}">` : c.emoji;
+    const totalTx = c.ordCount + c.manualCount;
+    return `
+    <div class="fin-cat-card${isOn ? ' is-selected' : ''}">
+      <div class="fin-cat-head">
+        <div class="fin-cat-title">
+          <span class="fin-cat-ic">${iconHtml}</span>
+          <div>
+            <div class="fin-cat-name">${c.name}</div>
+            <div class="fin-cat-cnt">${c.ordCount} طلب + ${c.manualCount} قيد</div>
+          </div>
+        </div>
+        <label class="fin-cat-chk">
+          <input type="checkbox" ${isOn ? 'checked' : ''} onchange="toggleFinanceCatSelection('${k}')">
+          <span>جمع</span>
+        </label>
+      </div>
+      <div class="fin-cat-metrics">
+        <div class="fin-m"><span>سعر المنتجات</span><strong>${c.sales.toLocaleString()}</strong></div>
+        <div class="fin-m"><span>التكلفة</span><strong>${c.cost.toLocaleString()}</strong></div>
+        <div class="fin-m is-profit ${c.profit < 0 ? 'is-neg' : ''}"><span>الربح</span><strong>${c.profit.toLocaleString()}</strong></div>
+      </div>
+      <div class="fin-cat-acts">
+        <button type="button" class="btn-action btn-gold-solid" onclick="openFinanceEntryModal('${k}')">➕ إضافة مبلغ</button>
+        <button type="button" class="btn-action" onclick="openFinanceCatModal('${k}')">👁️ الكشف (${totalTx})</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+window.renderFinanceDashboard = renderFinanceDashboard;
+
+function openFinanceEntryModal(catKey) {
+  const meta = getFinanceCatMeta();
+  const sel = document.getElementById('femCategory');
+  if (sel) {
+    sel.innerHTML = FIN_CATEGORY_KEYS.map(k => `<option value="${k}">${meta[k].emoji} ${meta[k].name}</option>`).join('');
+    if (catKey && FIN_CATEGORY_KEYS.includes(catKey)) sel.value = catKey;
+  }
+  document.getElementById('femDate').value = todayIsoDate();
+  document.getElementById('femTitleInput').value = '';
+  document.getElementById('femPrice').value = '';
+  document.getElementById('femCost').value = '';
+  document.getElementById('femNote').value = '';
+  updateFemPreview();
+  document.getElementById('financeEntryModal').classList.add('open');
+}
+function closeFinanceEntryModal() { document.getElementById('financeEntryModal').classList.remove('open'); }
+function updateFemPreview() {
+  const box = document.getElementById('femPreviewBox');
+  if (!box) return;
+  const prc = parseFloat((document.getElementById('femPrice') || {}).value) || 0;
+  const cst = parseFloat((document.getElementById('femCost') || {}).value) || 0;
+  const prof = prc - cst;
+  box.innerHTML = `سعر المنتج/البيع: <b>${prc.toLocaleString()} ج.م</b> | التكلفة: <b>${cst.toLocaleString()} ج.م</b> | صافي ربح القسم: <b style="color:${prof < 0 ? 'var(--danger)' : 'var(--success)'};">${prof.toLocaleString()} ج.م</b>`;
+}
+function submitFinanceEntry() {
+  const cat = document.getElementById('femCategory').value;
+  const date = document.getElementById('femDate').value || todayIsoDate();
+  const title = document.getElementById('femTitleInput').value.trim();
+  const price = parseFloat(document.getElementById('femPrice').value);
+  const cost = parseFloat(document.getElementById('femCost').value) || 0;
+  const note = document.getElementById('femNote').value.trim();
+  if (!title || isNaN(price) || price < 0) return showToast('⚠️ اكتب اسم المنتج/البيان وسعر البيع');
+  const list = getStoredFinanceEntries();
+  list.unshift({ id: 'fin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), category: cat, date, title, price, cost, note });
+  if (!saveStoredFinanceEntries(list)) return;
+  closeFinanceEntryModal();
+  renderFinanceDashboard();
+  if (document.getElementById('financeCatModal').classList.contains('open')) openFinanceCatModal(cat);
+  showToast('✅ تم إضافة المبلغ والربح إلى خزينة القسم بنجاح');
+}
+function deleteFinanceEntry(id, catKey) {
+  const list = getStoredFinanceEntries().filter(x => x.id !== id);
+  saveStoredFinanceEntries(list);
+  renderFinanceDashboard();
+  if (catKey && document.getElementById('financeCatModal').classList.contains('open')) openFinanceCatModal(catKey);
+  showToast('🗑️ تم حذف القيد وإعادة تحديث حساب القسم');
+}
+function openFinanceCatModal(catKey) {
+  const data = buildFinanceCategoryData()[catKey];
+  if (!data) return;
+  document.getElementById('fcmTitle').textContent = `${data.emoji} كشف حساب: ${data.name}`;
+  document.getElementById('fcmSub').textContent = `إجمالي الحركات: ${data.ordCount} طلب + ${data.manualCount} قيد يدوي`;
+  document.getElementById('fcmSummaryBox').innerHTML = `إجمالي أسعار المنتجات: <b>${data.sales.toLocaleString()} ج.م</b> | التكلفة: <b>${data.cost.toLocaleString()} ج.م</b> | صافي ربح القسم: <b style="color:${data.profit < 0 ? 'var(--danger)' : 'var(--success)'};">${data.profit.toLocaleString()} ج.م</b>`;
+  const listEl = document.getElementById('fcmList');
+  if (listEl) {
+    listEl.innerHTML = data.items.length
+      ? data.items.map(it => `
+        <div class="worker-adv-item">
+          <div class="worker-adv-meta">
+            <span style="font-weight:900;font-size:13.5px;color:var(--text);">${it.kind === 'order' ? '📋' : '💰'} ${it.title}</span>
+            <span class="worker-adv-dt">${it.date}${it.note ? ' — ' + it.note : ''} | السعر: ${it.sales.toLocaleString()} | التكلفة: ${it.cost.toLocaleString()} | الربح: <b style="color:var(--success);">${it.profit.toLocaleString()} ج.م</b></span>
+          </div>
+          ${it.kind === 'manual' ? `<button type="button" class="btn-action btn-danger-soft" aria-label="حذف" onclick="deleteFinanceEntry('${it.id}','${catKey}')">🗑️</button>` : ''}
+        </div>`).join('')
+      : '<div style="text-align:center;color:var(--muted);padding:20px;">لا توجد مبيعات أو قيود مسجلة في هذا القسم بعد.</div>';
+  }
+  const addBtn = document.getElementById('fcmAddBtn');
+  if (addBtn) addBtn.onclick = () => { closeFinanceCatModal(); openFinanceEntryModal(catKey); };
+  document.getElementById('financeCatModal').classList.add('open');
+}
+function closeFinanceCatModal() { document.getElementById('financeCatModal').classList.remove('open'); }
+window.openFinanceEntryModal = openFinanceEntryModal;
+window.closeFinanceEntryModal = closeFinanceEntryModal;
+window.updateFemPreview = updateFemPreview;
+window.submitFinanceEntry = submitFinanceEntry;
+window.deleteFinanceEntry = deleteFinanceEntry;
+window.openFinanceCatModal = openFinanceCatModal;
+window.closeFinanceCatModal = closeFinanceCatModal;
+
+// ── GENERAL OVERHEAD EXPENSES + FULL JSON BACKUP / RESTORE ─────
+const STORAGE_KEY_EXPENSES = 'alanwar_expenses_v1';
+function getStoredExpenses() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_EXPENSES);
+    return raw ? (JSON.parse(raw) || []) : [];
+  } catch (e) { return []; }
+}
+function saveStoredExpenses(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(list));
+    return true;
+  } catch (e) { showToast('❌ تعذر حفظ المصروفات'); return false; }
+}
+function renderExpensesList() {
+  const el = document.getElementById('finExpensesList');
+  if (!el) return;
+  const list = getStoredExpenses();
+  el.innerHTML = list.length
+    ? list.map(ex => `
+      <div class="worker-adv-item">
+        <div class="worker-adv-meta">
+          <span style="font-weight:900;font-size:13.5px;color:var(--danger);">🧾 ${ex.title} — ${Number(ex.amount).toLocaleString()} ج.م</span>
+          <span class="worker-adv-dt">${ex.date || ''} • ${ex.category || 'عام'}</span>
+        </div>
+        <button type="button" class="btn-action btn-danger-soft" aria-label="حذف المصروف" onclick="deleteExpense('${ex.id}')">🗑️</button>
+      </div>`).join('')
+    : '<div style="font-size:12.5px;color:var(--muted);text-align:center;padding:8px;">لا توجد مصروفات عامة مسجلة حالياً.</div>';
+}
+function openExpenseModal() {
+  document.getElementById('exmTitleInput').value = '';
+  document.getElementById('exmAmount').value = '';
+  document.getElementById('exmCat').value = 'إيجار ومرافق';
+  document.getElementById('exmDate').value = todayIsoDate();
+  document.getElementById('expenseModal').classList.add('open');
+}
+function closeExpenseModal() { document.getElementById('expenseModal').classList.remove('open'); }
+function submitExpenseModal() {
+  const title = document.getElementById('exmTitleInput').value.trim();
+  const amount = parseFloat(document.getElementById('exmAmount').value);
+  const category = document.getElementById('exmCat').value;
+  const date = document.getElementById('exmDate').value || todayIsoDate();
+  if (!title || isNaN(amount) || amount <= 0) return showToast('⚠️ اكتب البند والمبلغ بشكل صحيح');
+  const list = getStoredExpenses();
+  list.unshift({ id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), title, amount, category, date });
+  if (!saveStoredExpenses(list)) return;
+  closeExpenseModal();
+  renderFinanceDashboard();
+  showToast('✅ تم تسجيل المصروف العام بنجاح');
+}
+function deleteExpense(id) {
+  saveStoredExpenses(getStoredExpenses().filter(x => x.id !== id));
+  renderFinanceDashboard();
+  showToast('🗑️ تم حذف المصروف');
+}
+window.openExpenseModal = openExpenseModal;
+window.closeExpenseModal = closeExpenseModal;
+window.submitExpenseModal = submitExpenseModal;
+window.deleteExpense = deleteExpense;
+
+function exportFullBackupJSON() {
+  const payload = {
+    app: 'Al-Anwar Management System',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    products: getStoredProducts(),
+    orders: getStoredOrders(),
+    workers: getStoredWorkers(),
+    finance: getStoredFinanceEntries(),
+    expenses: getStoredExpenses(),
+    settings: (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}'); } catch (e) { return {}; } })(),
+    acrylicStock: localStorage.getItem('anwar_acrylic_stock') || '100'
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `alanwar-full-backup-${todayIsoDate()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  showToast('💾 تم تحميل ملف النسخة الاحتياطية الكاملة (JSON)');
+}
+function importFullBackupJSON(input) {
+  if (!input.files || !input.files.length) return;
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data || typeof data !== 'object' || (!Array.isArray(data.products) && !Array.isArray(data.orders) && !Array.isArray(data.workers))) {
+        showToast('❌ ملف النسخة الاحتياطية غير صالح');
+        return;
+      }
+      if (!confirm('تأكيد استعادة النسخة الاحتياطية واستبدال البيانات الحالية؟')) return;
+      if (Array.isArray(data.products)) saveStoredProducts(data.products);
+      if (Array.isArray(data.orders)) saveStoredOrders(data.orders);
+      if (Array.isArray(data.workers)) saveStoredWorkers(data.workers);
+      if (Array.isArray(data.finance)) saveStoredFinanceEntries(data.finance);
+      if (Array.isArray(data.expenses)) saveStoredExpenses(data.expenses);
+      if (data.settings && typeof data.settings === 'object') {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(data.settings));
+        broadcastSync('settings');
+      }
+      if (data.acrylicStock !== undefined) localStorage.setItem('anwar_acrylic_stock', String(data.acrylicStock));
+      loadDashboardData();
+      loadInventory();
+      loadSiteSettings();
+      renderWorkersGrid();
+      renderFinanceDashboard();
+      showToast('✅ تم استعادة كافة بيانات النظام بنجاح');
+    } catch (err) {
+      showToast('❌ تعذر قراءة ملف النسخة الاحتياطية');
+    } finally {
+      input.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+window.exportFullBackupJSON = exportFullBackupJSON;
+window.importFullBackupJSON = importFullBackupJSON;
+
 window.addEventListener('storage', (e) => {
   if (e.key === STORAGE_KEY_ORDERS || e.key === STORAGE_KEY_PRODUCTS) loadDashboardData();
   if (e.key === 'anwar_acrylic_stock') loadInventory();
   if (e.key === STORAGE_KEY_SETTINGS) loadSiteSettings();
+  if (e.key === STORAGE_KEY_WORKERS) { renderWorkersGrid(); renderFinanceDashboard(); }
+  if (e.key === STORAGE_KEY_FINANCE || e.key === STORAGE_KEY_EXPENSES) renderFinanceDashboard();
 });
+try {
+  if (typeof BroadcastChannel !== 'undefined') {
+    new BroadcastChannel('alanwar_sync').onmessage = (ev) => {
+      if (!ev || !ev.data) return;
+      if (ev.data.type === 'orders' || ev.data.type === 'products' || ev.data.type === 'all') loadDashboardData();
+      if (ev.data.type === 'settings' || ev.data.type === 'all') loadSiteSettings();
+    };
+  }
+} catch (e) {}
+window.addEventListener('focus', () => { loadDashboardData(); renderWorkersGrid(); renderFinanceDashboard(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadDashboardData(); renderWorkersGrid(); renderFinanceDashboard(); } });
 
 // ── TOAST ─────────────────────────────────────────────────
 function showToast(msg) {
@@ -2189,11 +3928,13 @@ const LANG_MAP = {
   '🚿 شاور': '🚿 Shower',
   '🏢 ألومنيوم': '🏢 Aluminum',
   '🪟 شطر': '🪟 Shutter',
-  '⬜ UPVC': '⬜ UPVC',
-  '🕸️ بليسيه': '🕸️ Plisse',
+  '⬜ UPVC والبليسيه': '⬜ UPVC & Plisse',
   '🏙️ واجهات': '🏙️ Facades',
   '🚪 أكورديون': '🚪 Accordion',
   'مومنتال': 'Montal',
+  '⚡ فوتوسيل': '⚡ Photocell',
+  '☂️ شماسي ومظلات': '☂️ Umbrellas & Pergolas',
+  '🔷 زجاج فولدنج': '🔷 Folding Glass',
   'تعديل': 'Edit',
   'حذف': 'Delete',
   // ===== CALCULATOR TAB =====
@@ -2216,16 +3957,18 @@ const LANG_MAP = {
   'ألومنيوم جامبو Jumbo للفتحات العملاقة (1850 ج.م/م²)': 'Aluminum Jumbo Extra Large (1850 EGP/m²)',
   'ألومنيوم ألوميول Alumiul قطاع حديث (1650 ج.م/م²)': 'Aluminum Alumiul Modern Profile (1650 EGP/m²)',
   'ألومنيوم فولكانو Volcano عازل حراري دبل (1900 ج.م/م²)': 'Aluminum Volcano Double Thermal (1900 EGP/m²)',
-  '4. قسم UPVC': '4. UPVC',
+  '4. قسم UPVC و البليسيه': '4. UPVC & Plisse',
   'نوافذ UPVC وين تك WinTech تركي (1700 ج.م/م²)': 'UPVC WinTech Turkish Windows (1700 EGP/m²)',
   'نوافذ UPVC قطاع ema ben مصري معتمد (1550 ج.م/م²)': 'UPVC ema ben Egyptian Approved (1550 EGP/m²)',
-  '5. قسم البليسيه': '5. Plisse Wire',
   'سلك بليسيه قابل للطي ومروحة للحماية من الحشرات (650 ج.م/م²)': 'Folding Plisse Insect Screen (650 EGP/m²)',
-  '6. الواجهات والكيرتن وول': '6. Facades & Curtain Wall',
+  '5. الواجهات والكيرتن وول': '5. Facades & Curtain Wall',
   'هاندريل ستانلس 304 + زجاج سيكوريت 12مم (950 ج.م/م.ط)': 'Stainless 304 Handrail + Securit Glass 12mm (950 EGP/m)',
   'واجهات كيرتن وول Curtain Wall ألومنيوم ستركتشر (2200 ج.م/م²)': 'Aluminum Structure Curtain Wall Facade (2200 EGP/m²)',
-  '7. الأبواب الأكورديون': '7. Accordion Doors',
+  '6. الأبواب الأكورديون': '6. Accordion Doors',
   'أبواب أكورديون جلد ألماني عالي التحمل للمساحات (1800 ج.م/باب)': 'German Leather Accordion Doors (1800 EGP/door)',
+  '7. أبواب الفوتوسيل': '7. Photocell Doors',
+  '8. الشماسي المتحركه والمظلات': '8. Motorized Umbrellas & Pergolas',
+  '9. الزجاج الفولدنج والمنطبق': '9. Folding & Bi-Fold Glass',
   'وحدة القياس': 'Unit of Measurement',
   'المتر المربع (م² - يتم ضرب العرض × الارتفاع)': 'Square Meter (m² - Width x Height)',
   'المتر الطولي / المحيط (م.ط)': 'Linear Meter (perimeter)',
@@ -2278,6 +4021,9 @@ const LANG_MAP = {
   'سعر متر الواجهات والهاندريل': 'Facades m² Price',
   'سعر متر شبابيك مومنتال': 'Montal m² Price',
   'سعر الوحدة (قطعة) للأكورديون': 'Accordion Unit Price',
+  'سعر متر الفوتوسيل': 'Photocell m² Price',
+  'سعر متر الشماسي والمظلات': 'Umbrellas & Pergolas m² Price',
+  'سعر متر الزجاج الفولدنج': 'Folding Glass m² Price',
   'الخريطة وعنوان الشركة': 'Company Map & Address',
   'لإضافة مكانك بدقة: ابحث عن مكانك في جوجل ماب > اختر "مشاركة" > ثم "تضمين خريطة" > انسخ الكود أو الرابط وضعه هنا. أو يمكنك ببساطة كتابة اسم المكان.': 'To pin your location: Search on Google Maps > Share > Embed map > Copy link/code and paste here. Or simply type the place name.',
   'رابط تضمين الخريطة (Embed URL) أو اسم المكان': 'Map Embed URL or Place Name',
@@ -2369,6 +4115,17 @@ const LANG_MAP = {
   'لا توجد منتجات في هذا القسم': 'No products in this category',
   'لا توجد منتجات بعد, اضغط + إضافة منتج': 'No products yet, press + Add Product',
   'مضاف يدوياً من الإدارة': 'Manually added by admin',
+  'المخزن والبضائع': 'Warehouse & Stock',
+  'العمال والمرتبات': 'Workers & Payroll',
+  'حسابات وأرباح الأقسام': 'Department Accounts & Profits',
+  'إدارة العمال (الحضور والانصراف والسُلف والمرتبات)': 'Workers HR (Attendance, Advances & Payroll)',
+  'حسابات كل قسم وجمع الفلوس كلها': 'Per-Department Accounts & Combined Total',
+  '🧮 جمع فلوس كل الأقسام': '🧮 Combine All Departments',
+  'سجل المصروفات العامة والنثريات (إيجار، كهرباء، نقل، خامات عامة)': 'General Expenses (Rent, Utilities, Transport)',
+  '💾 النسخ الاحتياطي واستعادة كافة بيانات النظام (JSON Backup)': '💾 Full System Backup & Restore (JSON)',
+  '⬇️ تحميل نسخة احتياطية كاملة (JSON)': '⬇️ Download Full Backup (JSON)',
+  '📤 استعادة نسخة احتياطية': '📤 Restore Backup',
+  'الفني / العامل المسؤول عن التركيب': 'Assigned Technician / Worker'
 };
 
 
@@ -2445,31 +4202,24 @@ function toggleAdminLang() {
 document.addEventListener("DOMContentLoaded", () => {
   const acts = document.querySelector('.header-actions');
   if(acts) {
-    // Theme Toggle
+    // Theme Toggle (Light Executive Default -> Dark Mode Optional)
     const themeBtn = document.createElement('button');
     themeBtn.type = 'button';
     themeBtn.className = 'btn-site-link';
     themeBtn.setAttribute('aria-label', 'تبديل الوضع الليلي والنهاري');
-    themeBtn.style.background = 'transparent';
-    themeBtn.style.width = '44px';
-    themeBtn.style.height = '44px';
-    themeBtn.style.padding = '0';
-    themeBtn.style.justifyContent = 'center';
-    themeBtn.style.fontSize = '20px';
-    themeBtn.style.borderRadius = '50%';
-    const currentTheme = localStorage.getItem('adminTheme') || 'dark';
-    if (currentTheme === 'light') document.body.classList.add('light-mode');
-    themeBtn.innerHTML = currentTheme === 'light' ? '🌙' : '☀️';
+    themeBtn.style.fontSize = '19px';
+    const currentTheme = localStorage.getItem('alanwar_admin_theme') || 'light';
+    if (currentTheme === 'dark') document.body.classList.add('dark-mode');
+    themeBtn.innerHTML = currentTheme === 'dark' ? '☀️' : '🌙';
     themeBtn.onclick = () => {
       themeBtn.classList.remove('flip-3d');
-      void themeBtn.offsetWidth; // trigger reflow
+      void themeBtn.offsetWidth;
       themeBtn.classList.add('flip-3d');
-      
       setTimeout(() => {
-        const isLight = document.body.classList.toggle('light-mode');
-        localStorage.setItem('adminTheme', isLight ? 'light' : 'dark');
-        themeBtn.innerHTML = isLight ? '🌙' : '☀️';
-      }, 150); // change icon midway through flip
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem('alanwar_admin_theme', isDark ? 'dark' : 'light');
+        themeBtn.innerHTML = isDark ? '☀️' : '🌙';
+      }, 150);
     };
     acts.prepend(themeBtn);
 
@@ -2479,15 +4229,9 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.id = 'langToggleBtn';
     btn.className = 'btn-site-link';
     btn.setAttribute('aria-label', 'تبديل اللغة عربي أو إنجليزي');
-    btn.style.background = 'var(--steel)';
-    btn.style.width = '44px';
-    btn.style.height = '44px';
-    btn.style.padding = '0';
-    btn.style.justifyContent = 'center';
     btn.style.fontWeight = '900';
-    btn.style.fontSize = '15px';
+    btn.style.fontSize = '14px';
     btn.onclick = toggleAdminLang;
-    // Set lang toggle button text based on current language
     btn.innerHTML = currentAdminLang === 'en' ? 'AR' : 'EN';
     acts.prepend(btn);
   }
