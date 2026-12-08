@@ -792,24 +792,17 @@ select option { background: var(--navy); color: var(--white); }
   <div class="sec-header reveal">
     <span class="sec-eyebrow">Instant Quotation · حاسبة الأسعار التقديرية</span>
     <h2>احسب تكلفة مشروعك الآن بدقة</h2>
-    <p>أدخل المقاسات ونوع القطاع لمعرفة السعر التقديري الشامل للتوريد والتركيب فوراً</p>
+    <p>قسم الكبائن (أكريلك / فولدنج / بوليسترين) — أدخل المقاسات ونوع الكابينة لمعرفة السعر التقديري الشامل للتوريد والتركيب فوراً</p>
   </div>
 
   <div class="calc-workstation reveal">
     <div class="calc-form-box">
       <div class="form-row">
-        <label for="calcProduct">1. اختر نوع العمل المطلوب</label>
+        <label for="calcProduct">1. اختر نوع الكابينة المطلوب (قسم الكبائن فقط)</label>
         <select id="calcProduct" onchange="updateCalcProduct()">
-          <option value="shower">قسم الكبائن (شاور فولدنج / بولسترين / سيكوريت)</option>
-          <option value="shutter">شيش حصير شطر (شركة النيل / شطر مدار)</option>
-          <option value="aluminum">قطاعات ألومنيوم (P.S / تانجو / VALVE / جامبو / ألوميول)</option>
-          <option value="upvc">قسم UPVC و البليسيه (وين تك تركي / ema ben مصري)</option>
-          <option value="plisse">قسم UPVC و البليسيه — سلك بليسيه مروحة وطي للحماية</option>
-          <option value="facades">الواجهات الكيرتن وول والهاندريل</option>
-          <option value="accordion">الأبواب الأكورديون جلد ألماني</option>
-          <option value="photocell">أبواب الفوتوسيل الأوتوماتيك record STA 21 (E-STA / D-STA / TSA)</option>
-          <option value="umbrellas">الشماسي المتحركه والمظلات الخارجية</option>
-          <option value="folding_glass">الزجاج الفولدنج والمنطبق للتراسات والمحلات</option>
+          <option value="shower_acrylic">كبينة شاور أكريلك (قسم الكبائن)</option>
+          <option value="shower_folding">كبينة شاور فولدنج (قسم الكبائن)</option>
+          <option value="shower_polystyrene">كبينة شاور بوليسترين (قسم الكبائن)</option>
         </select>
       </div>
 
@@ -846,7 +839,6 @@ select option { background: var(--navy); color: var(--white); }
           <select id="calcServiceType" aria-label="نوع الخدمة">
             <option value="توريد وتركيب">توريد وتركيب</option>
             <option value="شحن فقط">شحن فقط</option>
-            <option value="استلام من المعرض">استلام من المعرض</option>
           </select>
         </div>
       </div>
@@ -858,7 +850,7 @@ select option { background: var(--navy); color: var(--white); }
       <div class="calc-result-box" id="calcResult">
         <div class="result-title">السعر الإجمالي المقدر للطلب</div>
         <div class="result-grand-price"><span id="resultPrice">0</span> ج.م</div>
-        <div class="result-disclaimer">* الأسعار تشمل خامات الألومنيوم أو الزجاج السيكوريت والتوريد والتركيب التقديري — يتم تأكيد المقاس النهائي بواسطة مهندس المعاينة في موقعك.</div>
+        <div class="result-disclaimer">* الأسعار التقديرية متاحة لقسم الكبائن (أكريلك / فولدنج / بوليسترين فقط) وتشمل الخامات والتوريد والتركيب التقديري — يتم تأكيد المقاس النهائي بواسطة مهندس المعاينة في موقعك.</div>
 
         <div class="breakdown-list" id="breakdown"></div>
 
@@ -916,20 +908,16 @@ select option { background: var(--navy); color: var(--white); }
               <option value="" selected>-- نوع الخدمة --</option>
               <option value="توريد وتركيب">توريد وتركيب</option>
               <option value="شحن فقط">شحن فقط</option>
-              <option value="استلام من المعرض">استلام من المعرض</option>
             </select>
           </div>
           <div class="field-err" id="err_oServiceType"></div>
         </div>
       </div>
 
-      <div class="oform-note-inline">💡 <b>ملاحظة:</b> التوريد والتركيب لمحافظات محددة، بينما <b>الشحن</b> و<b>الاستلام</b> لكل المحافظات.</div>
+      <div class="oform-note-inline">💡 <b>ملاحظة:</b> التوريد والتركيب للقاهرة والجيزة ومحافظات الدلتا والقناة والفيوم، بينما الغردقة وشرم الشيخ والصعيد عبر <b>شركة شحن</b>.</div>
       
       <div class="oform-gps-bar">
         <span class="gps-bar-title">📍 العنوان (رايحة فين) *</span>
-        <button type="button" class="btn-gps" onclick="getLocationGPS()">📍 تحديد موقعي (GPS)</button>
-        <input type="hidden" id="oGPSLink" value="">
-        <span id="gpsStatusText" style="font-size: 12.5px; font-weight:700; color: #15803d; display: none; width:100%;">تم التقاط الموقع بنجاح ✓</span>
       </div>
 
       <div class="oform-addr-grid">
@@ -937,14 +925,27 @@ select option { background: var(--navy); color: var(--white); }
           <label for="oGov">المحافظة *</label>
           <select id="oGov" onchange="updateDistricts()">
             <option value="">-- المحافظة --</option>
-            <option value="القاهرة">القاهرة (العاصمة)</option><option value="الجيزة">الجيزة</option><option value="الإسكندرية">الإسكندرية</option>
-            <option value="القليوبية">القليوبية (بنها)</option><option value="المنوفية">المنوفية</option><option value="الشرقية">الشرقية</option>
-            <option value="الدقهلية">الدقهلية (المنصورة)</option><option value="البحيرة">البحيرة</option><option value="كفر الشيخ">كفر الشيخ</option>
-            <option value="الغربية">الغربية</option><option value="الفيوم">الفيوم</option><option value="بني سويف">بني سويف</option>
-            <option value="المنيا">المنيا</option><option value="أسيوط">أسيوط</option><option value="سوهاج">سوهاج</option>
-            <option value="قنا">قنا</option><option value="الأقصر">الأقصر</option><option value="أسوان">أسوان</option>
-            <option value="السويس">السويس</option><option value="بورسعيد">بورسعيد</option><option value="الإسماعيلية">الإسماعيلية</option>
-            <option value="دمياط">دمياط</option><option value="مطروح">مطروح (الساحل الشمالي)</option>
+            <option value="القاهرة">القاهرة (العاصمة)</option>
+            <option value="الجيزة">الجيزة</option>
+            <option value="الإسكندرية">الإسكندرية (نقل وتركيب +800 ج.م)</option>
+            <option value="القليوبية">القليوبية (نقل وتركيب +800 ج.م)</option>
+            <option value="المنوفية">المنوفية (نقل وتركيب +800 ج.م)</option>
+            <option value="الدقهلية">المنصورة / الدقهلية (نقل وتركيب +800 ج.م)</option>
+            <option value="الشرقية">الشرقية (نقل وتركيب +800 ج.م)</option>
+            <option value="الغربية">طنطا / الغربية (نقل وتركيب +800 ج.م)</option>
+            <option value="الفيوم">الفيوم (نقل وتركيب +800 ج.م)</option>
+            <option value="السويس">السويس (نقل وتركيب +800 ج.م)</option>
+            <option value="بورسعيد">بورسعيد (نقل وتركيب +800 ج.م)</option>
+            <option value="الإسماعيلية">الإسماعيلية (نقل وتركيب +800 ج.م)</option>
+            <option value="الغردقة">الغردقة (شحن بواسطة شركة شحن)</option>
+            <option value="شرم الشيخ">شرم الشيخ (شحن بواسطة شركة شحن)</option>
+            <option value="بني سويف">بني سويف (شحن بواسطة شركة شحن)</option>
+            <option value="المنيا">المنيا (شحن بواسطة شركة شحن)</option>
+            <option value="أسيوط">أسيوط (شحن بواسطة شركة شحن)</option>
+            <option value="سوهاج">سوهاج (شحن بواسطة شركة شحن)</option>
+            <option value="قنا">قنا (شحن بواسطة شركة شحن)</option>
+            <option value="الأقصر">الأقصر (شحن بواسطة شركة شحن)</option>
+            <option value="أسوان">أسوان (شحن بواسطة شركة شحن)</option>
           </select>
           <div class="field-err" id="err_oGov"></div>
         </div>
@@ -1048,7 +1049,7 @@ select option { background: var(--navy); color: var(--white); }
     </details>
     <details class="anwar-acc">
       <summary>🚚 ما هي مناطق التغطية والشحن والتركيب؟</summary>
-      <div class="acc-body">التوريد والتركيب متاح داخل القاهرة والجيزة والإسكندرية ومحافظات الدلتا والقناة ومطروح، كما تتوفر خدمة الشحن فقط أو الاستلام المباشر من معرضنا بزهراء المعادي لجميع المحافظات.</div>
+      <div class="acc-body">التوريد والتركيب متاح في القاهرة والجيزة، وبنقل وتركيب (+800 ج.م) في الإسكندرية والقليوبية والمنوفية والدقهلية (المنصورة) والشرقية والغربية (طنطا) والفيوم والسويس وبورسعيد والإسماعيلية، بينما يتم الشحن عبر شركة شحن إلى الغردقة وشرم الشيخ وبني سويف والمنيا وأسيوط وسوهاج وقنا والأقصر وأسوان.</div>
     </details>
   </div>
 </section>
@@ -1148,7 +1149,7 @@ select option { background: var(--navy); color: var(--white); }
     </a>
   </div>
 
-  <p style="margin-top:10px;">للتواصل مع الإدارة والمكتب الفني: <a href="tel:01121740271">01121740271</a> | <a href="mailto:alanwarcompany862@gmail.com">alanwarcompany862@gmail.com</a></p>
+  <p style="margin-top:10px;">للتواصل مع الإدارة والمكتب الفني: <a id="dynTechPhone" href="tel:01121740271">01121740271</a> | <a id="dynTechEmail" href="mailto:alanwarcompany862@gmail.com">alanwarcompany862@gmail.com</a></p>
   <p style="margin-top:16px;font-size:13px;opacity:.8;">© 2026 Al-Anwar Aluminum & Glass Portal. All Rights Reserved.</p>
 </footer>
 
@@ -1878,6 +1879,18 @@ function applySiteSettings() {
         document.getElementById('dynComplaintPhone').textContent = s.complaintPhone;
         document.getElementById('dynComplaintPhone').href = `tel:${s.complaintPhone}`;
       }
+      const techPhone = (s.techPhone || '').trim() || (s.complaintPhone || '').trim();
+      const dynTechPhone = document.getElementById('dynTechPhone');
+      if (dynTechPhone && techPhone) {
+        dynTechPhone.textContent = techPhone;
+        dynTechPhone.href = `tel:${techPhone}`;
+      }
+      const techEmail = (s.techEmail || '').trim();
+      const dynTechEmail = document.getElementById('dynTechEmail');
+      if (dynTechEmail && techEmail) {
+        dynTechEmail.textContent = techEmail;
+        dynTechEmail.href = `mailto:${techEmail}`;
+      }
       if (s.socialFb) document.getElementById('dynSocialFb').href = s.socialFb;
       if (s.socialInsta) document.getElementById('dynSocialInsta').href = s.socialInsta;
       if (s.socialTiktok) document.getElementById('dynSocialTiktok').href = s.socialTiktok;
@@ -1888,16 +1901,8 @@ function applySiteSettings() {
         if (waNum) document.getElementById('dynSocialWa').href = `https://wa.me/${waNum}`;
       }
 
-      if (s.prcShower) priceRules.shower.base = Number(s.prcShower) / 10000;
-      if (s.prcShutter) priceRules.shutter.base = Number(s.prcShutter) / 10000;
-      if (s.prcAluminum) priceRules.aluminum.base = Number(s.prcAluminum) / 10000;
-      if (s.prcUPVC) priceRules.upvc.base = Number(s.prcUPVC) / 10000;
-      if (s.prcPlisse) priceRules.plisse.base = Number(s.prcPlisse) / 10000;
-      if (s.prcFacades) priceRules.facades.base = Number(s.prcFacades) / 10000;
-      if (s.prcAccordion) priceRules.accordion.base = Number(s.prcAccordion);
-      if (s.prcPhotocell) priceRules.photocell.base = Number(s.prcPhotocell) / 10000;
-      if (s.prcUmbrellas) priceRules.umbrellas.base = Number(s.prcUmbrellas) / 10000;
-      if (s.prcFoldingGlass) priceRules.folding_glass.base = Number(s.prcFoldingGlass) / 10000;
+      if (typeof syncCabinCalcRatesFromSettings === 'function') syncCabinCalcRatesFromSettings(s);
+      if (typeof calculatePrice === 'function' && document.getElementById('calcResult')?.classList.contains('show')) calculatePrice();
     } catch (e) {
       console.error("Error in applySiteSettings:", e);
     } finally {
@@ -2177,7 +2182,9 @@ function openProductInfoModal(pid) {
       if (telLink) telLink.href = `tel:${s.complaintPhone || '01121740271'}`;
     }
   }
-  document.getElementById('pimBtnCalc').style.display = showPrice ? 'flex' : 'none';
+  const calcBtn = document.getElementById('pimBtnCalc');
+  const isCabinCalcItem = p.category === 'shower' && /أكريلك|أكريليك|فولدنج|بوليسترين|بولسترين|acrylic|folding|polystyrene/i.test(`${p.name_ar || ''} ${p.name_en || ''}`);
+  calcBtn.style.display = (showPrice && isCabinCalcItem) ? 'flex' : 'none';
 
   const outOfStock = hasTrackedStock(p) && Number(p.stock) <= 0;
   const orderBtn = document.getElementById('pimBtnOrder');
@@ -2186,9 +2193,9 @@ function openProductInfoModal(pid) {
     ? '<span>❌</span> نفدت الكمية المتاحة في المخزن حالياً'
     : '<span>📋</span> اطلب بوليصة معاينة رسمية لهذا المنتج الآن ←';
 
-  document.getElementById('pimBtnCalc').onclick = () => {
+  calcBtn.onclick = () => {
     closeProductInfoModal();
-    openCalcFor(p.category, p.base_price);
+    openCalcFor(p.category, p.base_price, p.name_ar);
   };
   orderBtn.onclick = () => {
     if (outOfStock) return;
@@ -2309,46 +2316,46 @@ function filterProducts(cat, tabEl) {
   loadProducts(window.__currentIdxCat);
 }
 
-let priceRules = {
-  shower:   { base: 0.45, byArea: true, label: 'كبائن شاور (أكريلك فولدنج / بولسترين / سيكوريت)' },
-  shutter:  { base: 0.18, byArea: true,  label: 'شيش حصير شطر (شركة النيل / شطر مدار)' },
-  aluminum: { base: 0.15, byArea: true,  label: 'قطاعات ألومنيوم (P.S / تانجو / VALVE / جامبو / ألوميول)' },
-  upvc:     { base: 0.165, byArea: true,  label: 'قسم UPVC و البليسيه (وين تك تركي / ema ben مصري)' },
-  plisse:   { base: 0.065, byArea: true,  label: 'قسم UPVC و البليسيه — سلك بليسيه مروحة وطي' },
-  facades:  { base: 0.14, byArea: true,  label: 'واجهات كيرتن وول وهاندريل ستانلس وسيكوريت' },
-  accordion:     { base: 1800,  byArea: false, label: 'أبواب أكورديون جلد ألماني فاخر' },
-  photocell:     { base: 0.32,  byArea: true,  label: 'أبواب الفوتوسيل الأوتوماتيك بحساس حركة' },
-  umbrellas:     { base: 0.24,  byArea: true,  label: 'الشماسي المتحركه والمظلات الخارجية' },
-  folding_glass: { base: 0.28,  byArea: true,  label: 'أنظمة الزجاج الفولدنج والمنطبق' }
+const priceRules = {
+  shower_acrylic:     { base: 0.38, byArea: true, label: 'قسم الكبائن — كبينة شاور أكريلك' },
+  shower_folding:     { base: 0.38, byArea: true, label: 'قسم الكبائن — كبينة شاور فولدنج' },
+  shower_polystyrene: { base: 0.42, byArea: true, label: 'قسم الكبائن — كبينة شاور بوليسترين' }
 };
+
+function syncCabinCalcRatesFromSettings(s) {
+  if (!s || typeof priceRules === 'undefined') return;
+  const legacy = (s.prcShower && Number(s.prcShower) !== 4500) ? Number(s.prcShower) : 0;
+  const acrylic = Number(s.prcShowerAcrylic) || legacy || 3800;
+  const folding = Number(s.prcShowerFolding) || legacy || 3800;
+  const poly = Number(s.prcShowerPolystyrene) || 4200;
+  if (acrylic > 0) priceRules.shower_acrylic.base = Number((acrylic / 10000).toFixed(6));
+  if (folding > 0) priceRules.shower_folding.base = Number((folding / 10000).toFixed(6));
+  if (poly > 0) priceRules.shower_polystyrene.base = Number((poly / 10000).toFixed(6));
+}
+
+function resolveCabinCalcKey(catOrName) {
+  const raw = String(catOrName || '').toLowerCase();
+  if (raw === 'shower_acrylic' || raw === 'shower_folding' || raw === 'shower_polystyrene') return raw;
+  if (/بوليسترين|بولسترين|polystyrene/.test(raw)) return 'shower_polystyrene';
+  if (/فولدنج|folding/.test(raw) && !/أكريلك|أكريليك|acrylic/.test(raw)) return 'shower_folding';
+  return 'shower_acrylic';
+}
 
 // Override prices from Admin Settings if available
 try {
   const savedSettings = localStorage.getItem('alanwar_settings_v2');
-  if (savedSettings) {
-    const s = JSON.parse(savedSettings);
-    if (s.prcShower) priceRules.shower.base = Number(s.prcShower) / 10000;
-    if (s.prcShutter) priceRules.shutter.base = Number(s.prcShutter) / 10000;
-    if (s.prcAluminum) priceRules.aluminum.base = Number(s.prcAluminum) / 10000;
-    if (s.prcUPVC) priceRules.upvc.base = Number(s.prcUPVC) / 10000;
-    if (s.prcPlisse) priceRules.plisse.base = Number(s.prcPlisse) / 10000;
-    if (s.prcFacades) priceRules.facades.base = Number(s.prcFacades) / 10000;
-    if (s.prcAccordion) priceRules.accordion.base = Number(s.prcAccordion);
-    if (s.prcPhotocell) priceRules.photocell.base = Number(s.prcPhotocell) / 10000;
-    if (s.prcUmbrellas) priceRules.umbrellas.base = Number(s.prcUmbrellas) / 10000;
-    if (s.prcFoldingGlass) priceRules.folding_glass.base = Number(s.prcFoldingGlass) / 10000;
-  }
+  if (savedSettings) syncCabinCalcRatesFromSettings(JSON.parse(savedSettings));
 } catch (e) {
   console.error('Failed to load custom prices from admin settings', e);
 }
 
-function openCalcFor(cat, basePrice) {
+function openCalcFor(cat, basePrice, prodName) {
   const sel = document.getElementById('calcProduct');
-  if (cat && sel.querySelector(`option[value="${cat}"]`)) sel.value = cat;
-  if (basePrice) {
-    const rule = priceRules[cat] || { byArea: true };
-    const scaled = (rule.byArea && basePrice > 50) ? basePrice / 10000 : basePrice;
-    priceRules[cat] = { ...rule, base: scaled };
+  const key = resolveCabinCalcKey(prodName || cat);
+  if (sel && sel.querySelector(`option[value="${key}"]`)) sel.value = key;
+  if (basePrice && priceRules[key]) {
+    const scaled = (priceRules[key].byArea && basePrice > 50) ? basePrice / 10000 : basePrice;
+    priceRules[key] = { ...priceRules[key], base: scaled };
   }
   document.getElementById('calculator').scrollIntoView({ behavior: 'smooth' });
   updateCalcProduct();
@@ -2370,7 +2377,7 @@ function calculatePrice() {
   if (!prod) { showToast('⚠️ يرجى اختيار نوع العمل أولاً'); return; }
   if (!w && !l) { showToast('⚠️ يرجى إدخال العرض أو الطول بالسنتيمتر'); return; }
   if (!h) { showToast('⚠️ يرجى اختيار الارتفاع'); return; }
-  const rule = priceRules[prod] || { base: 0.06, byArea: true, label: 'أعمال ألومنيوم وزجاج سيكوريت' };
+  const rule = priceRules[prod] || priceRules.shower_acrylic;
   const areaCm = (w + l) * h;
   const perimCm = (w + l + h) * 2;
   let unitCount, calcLabel;
@@ -2379,11 +2386,12 @@ function calculatePrice() {
   else { unitCount = 1; calcLabel = 'لكل قطعة قائمة'; }
   const unitTotal = rule.base * unitCount * fmult;
   const grand = Math.round(unitTotal * qty);
+  const meterRate = rule.byArea ? Math.round(rule.base * 10000) : Math.round(rule.base);
   document.getElementById('resultPrice').textContent = grand.toLocaleString();
   document.getElementById('breakdown').innerHTML = `
     <div class="breakdown-row"><span>القسم المختار</span><span class="breakdown-val">${rule.label}</span></div>
     <div class="breakdown-row"><span>المقاس والأبعاد</span><span class="breakdown-val">${calcLabel}</span></div>
-    <div class="breakdown-row"><span>سعر الوحدة الأساسي</span><span class="breakdown-val">${rule.base} ج.م</span></div>
+    <div class="breakdown-row"><span>سعر المتر الأساسي</span><span class="breakdown-val">${meterRate.toLocaleString()} ج.م${rule.byArea ? ' / م²' : ''}</span></div>
     ${qty > 1 ? `<div class="breakdown-row"><span>الكمية المطلوبة</span><span class="breakdown-val">× ${qty}</span></div>` : ''}
     <div class="breakdown-row" style="color:var(--gold);font-weight:900;font-size:16.5px;padding-top:14px;"><span>الإجمالي المقدر للطلب</span><span class="breakdown-val">${grand.toLocaleString()} ج.م</span></div>`;
   document.getElementById('calcResult').classList.add('show');
@@ -2399,29 +2407,27 @@ function goToOrder() {
 }
 
 const districtsByGov = {
-  "القاهرة": ["وسط البلد", "جاردن سيتي", "الزمالك", "المنيل", "مصر القديمة", "الفسطاط", "السيدة زينب", "السيدة عائشة", "القلعة", "الدرب الأحمر", "العتبة", "الموسكي", "باب اللوق", "باب الشعرية", "شبرا", "روض الفرج", "الخلفاوي", "المظلات", "الزاوية الحمراء", "الشرابية", "العباسية", "الوايلي", "غمرة", "الدمرداش", "حدائق القبة", "سراي القبة", "حلمية الزيتون", "الزيتون", "المطرية", "عين شمس", "عزبة النخل", "المرج", "المرج الجديدة", "مصر الجديدة", "روكسي", "أرض الجولف", "ألماظة", "شيراتون", "النزهة", "مدينة نصر", "الحي العاشر", "الزهراء", "التجمع الأول", "التجمع الثالث", "التجمع الخامس", "الرحاب", "القطامية", "المقطم", "الأسمرات", "مدينة السلام", "النهضة", "مدينة الحرفيين", "المعادي", "زهراء المعادي", "دجلة المعادي", "ثكنات المعادي", "دار السلام", "حدائق المعادي", "طرة", "المعصرة", "حلوان", "جامعة حلوان", "وادي حوف", "حدائق حلوان", "مدينتي (+300 ج.م شحن وتركيب)", "الشروق (+300 ج.م شحن وتركيب)", "مدينة بدر (+300 ج.م شحن وتركيب)", "حدائق العاصمة (+300 ج.م شحن وتركيب)", "15 مايو (+300 ج.م شحن وتركيب)", "محطات المترو الخط الأول", "محطات المترو الخط الثاني", "محطات المترو الخط الثالث", "أخرى"],
-  "الجيزة": ["الدقي", "المهندسين", "العجوزة", "إمبابة", "الكيت كات", "الوراق", "كرداسة", "أبو رواش", "بولاق الدكرور", "جامعة القاهرة", "فيصل", "الطوابق", "المريوطية فيصل", "الهرم", "المريوطية هرم", "الرماية", "حدائق الأهرام", "المنيب", "أم المصريين", "ساقية مكي", "ضواحي الجيزة", "أبو النمرس", "الحوامدية", "البدرشين", "أطفيح", "الواحات", "الشيخ زايد (+300 ج.م شحن وتركيب)", "6 أكتوبر (+300 ج.م شحن وتركيب)", "حدائق أكتوبر (+300 ج.م شحن وتركيب)", "العياط (+300 ج.م شحن وتركيب)", "ناهية (+300 ج.م شحن وتركيب)", "بشتيل (+300 ج.م شحن وتركيب)", "الصف (+300 ج.م شحن وتركيب)", "أخرى"],
+  "القاهرة": ["وسط البلد", "جاردن سيتي", "الزمالك", "المنيل", "مصر القديمة", "الفسطاط", "السيدة زينب", "السيدة عائشة", "القلعة", "الدرب الأحمر", "العتبة", "الموسكي", "باب اللوق", "باب الشعرية", "شبرا", "روض الفرج", "الخلفاوي", "المظلات", "الزاوية الحمراء", "الشرابية", "العباسية", "الوايلي", "غمرة", "الدمرداش", "حدائق القبة", "سراي القبة", "حلمية الزيتون", "الزيتون", "المطرية", "عين شمس", "عزبة النخل", "المرج", "المرج الجديدة", "مصر الجديدة", "روكسي", "أرض الجولف", "ألماظة", "شيراتون", "النزهة", "مدينة نصر", "الحي العاشر", "الزهراء", "التجمع الأول", "التجمع الثالث", "التجمع الخامس", "الرحاب", "القطامية", "المقطم", "الأسمرات", "مدينة السلام", "النهضة", "مدينة الحرفيين", "المعادي", "زهراء المعادي", "دجلة المعادي", "ثكنات المعادي", "دار السلام", "حدائق المعادي", "طرة", "المعصرة", "حلوان", "جامعة حلوان", "وادي حوف", "حدائق حلوان", "الشروق", "15 مايو", "مدينتي (+500 ج.م رسوم زيادة)", "مدينة بدر (+500 ج.م رسوم زيادة)", "حدائق العاصمة (+500 ج.م رسوم زيادة)", "العاصمة الإدارية (+500 ج.م رسوم زيادة)", "محطات المترو الخط الأول", "محطات المترو الخط الثاني", "محطات المترو الخط الثالث", "أخرى"],
+  "الجيزة": ["الدقي", "المهندسين", "العجوزة", "إمبابة", "الكيت كات", "الوراق", "كرداسة", "أبو رواش", "بولاق الدكرور", "جامعة القاهرة", "فيصل", "الطوابق", "المريوطية فيصل", "الهرم", "المريوطية هرم", "الرماية", "حدائق الأهرام", "المنيب", "أم المصريين", "ساقية مكي", "ضواحي الجيزة", "أبو النمرس", "الحوامدية", "البدرشين", "أطفيح", "الواحات", "العياط", "ناهية", "بشتيل", "الصف", "الشيخ زايد (+400 ج.م رسوم زيادة)", "6 أكتوبر (+400 ج.م رسوم زيادة)", "حدائق أكتوبر (+400 ج.م رسوم زيادة)", "أخرى"],
   "الإسكندرية": ["سموحة", "ميامي", "سيدي بشر", "المنتزه", "العصافرة", "المندرة", "سيدي جابر", "كليوباترا", "محطة الرمل", "كامب شيزار", "الإبراهيمية", "الشاطبي", "بحري", "الأنفوشي", "المنشية", "الورديان", "الدخيلة", "العجمي", "البيطاش", "الهانوفيل", "كينج مريوط", "العامرية", "برج العرب", "السيوف", "العوايد", "باكوس", "محرم بك", "كرموز", "أخرى"],
-  "القليوبية": ["بنها (+700 ج.م شحن وتركيب)", "شبرا الخيمة", "بهتيم", "القناطر الخيرية", "العبور", "مدينة العبور الجديدة", "الخانكة", "أبو زعبل", "طوخ", "قها", "شبين القناطر", "كفر شكر", "قليوب", "مسطرد (+300 ج.م شحن وتركيب)", "أخرى"],
-  "الشرقية": ["الزقازيق", "العاشر من رمضان (+700 ج.م شحن وتركيب)", "بلبيس", "منيا القمح", "أبو حماد", "فاقوس", "الحسينية", "كفر صقر", "أولاد صقر", "أبو كبير", "ديرب نجم", "الإبراهيمية", "مشتول السوق", "ههيا", "الصالحية الجديدة", "أخرى"],
+  "القليوبية": ["بنها", "شبرا الخيمة", "بهتيم", "القناطر الخيرية", "العبور", "مدينة العبور الجديدة", "الخانكة", "أبو زعبل", "طوخ", "قها", "شبين القناطر", "كفر شكر", "قليوب", "مسطرد", "أخرى"],
+  "الشرقية": ["الزقازيق", "العاشر من رمضان", "بلبيس", "منيا القمح", "أبو حماد", "فاقوس", "الحسينية", "كفر صقر", "أولاد صقر", "أبو كبير", "ديرب نجم", "الإبراهيمية", "مشتول السوق", "ههيا", "الصالحية الجديدة", "أخرى"],
   "الغربية": ["طنطا", "المحلة الكبرى", "زفتى", "السنطة", "كفر الزيات", "بسيون", "قطور", "سمنود", "أخرى"],
-  "الدقهلية": ["المنصورة (+700 ج.م شحن وتركيب)", "طلخا", "ميت غمر", "دكرنس", "أجا", "منية النصر", "السنبلاوين", "بلقاس", "شربين", "المنزلة", "الجمالية", "المطرية", "تمي الأمديد", "جمصة", "أخرى"],
+  "الدقهلية": ["المنصورة", "طلخا", "ميت غمر", "دكرنس", "أجا", "منية النصر", "السنبلاوين", "بلقاس", "شربين", "المنزلة", "الجمالية", "المطرية", "تمي الأمديد", "جمصة", "أخرى"],
   "المنوفية": ["شبين الكوم", "منوف", "مدينة السادات", "قويسنا", "أشمون", "الباجور", "تلا", "بركة السبع", "سرس الليان", "الشهداء", "أخرى"],
-  "البحيرة": ["دمنهور", "كفر الدوار", "إيتاي البارود", "أبو حمص", "حوش عيسى", "رشيد", "المحمودية", "الرحمانية", "شبراخيت", "الدلنجات", "كوم حمادة", "وادي النطرون", "أبو المطامير", "إدكو", "النوبارية الجديدة", "أخرى"],
-  "كفر الشيخ": ["كفر الشيخ", "دسوق", "فوه", "مطوبس", "بلطيم", "مصيف بلطيم", "الحامول", "بيلا", "الرياض", "سيدي سالم", "قلين", "البرلس", "أخرى"],
   "الفيوم": ["الفيوم", "إطسا", "طامية", "سنورس", "أبشواي", "يوسف الصديق", "مدينة الفيوم الجديدة", "أخرى"],
+  "السويس": ["حي السويس", "الأربعين", "عتاقة", "الجناين", "فيصل", "مدينة السلام", "بورتوفيق", "أخرى"],
+  "بورسعيد": ["حي الشرق", "حي العرب", "حي المناخ", "حي الضواحي", "حي الزهور", "حي الجنوب", "مدينة بورفؤاد", "أخرى"],
+  "الإسماعيلية": ["الإسماعيلية", "القنطرة شرق", "القنطرة غرب", "التل الكبير", "القصاصين", "أبو صوير", "فايد", "أخرى"],
+  "الغردقة": ["الغردقة", "الدهار", "السقالة", "الممشى السياحي", "الجونة", "سهل حشيش", "مكادي باي", "سفاجا", "أخرى"],
+  "شرم الشيخ": ["شرم الشيخ", "خليج نعمة", "الهضبة", "حي النور", "نبق", "الرويسات", "السوق القديم", "أخرى"],
   "بني سويف": ["بني سويف", "الواسطى", "ناصر", "إهناسيا", "ببا", "سمسطا", "الفشن", "مدينة بني سويف الجديدة", "أخرى"],
   "المنيا": ["المنيا", "مغاغة", "بني مزار", "مطاي", "سمالوط", "أبو قرقاص", "ملوي", "دير مواس", "العدوة", "مدينة المنيا الجديدة", "أخرى"],
   "أسيوط": ["أسيوط", "ديروط", "القوصية", "أبنوب", "منفلوط", "أبو تيج", "الغنايم", "ساحل سليم", "البداري", "صدفا", "مدينة أسيوط الجديدة", "أخرى"],
   "سوهاج": ["سوهاج", "أخميم", "البلينا", "جرجا", "دار السلام", "جهينة", "طهطا", "طما", "المراغة", "المنشأة", "ساقلتة", "مدينة سوهاج الجديدة", "أخرى"],
   "قنا": ["قنا", "نجع حمادي", "قوص", "نقادة", "فرشوط", "أبو تشت", "الوقف", "دشنا", "قفط", "مدينة قنا الجديدة", "أخرى"],
   "الأقصر": ["الأقصر", "الكرنك", "إسنا", "أرمنت", "الطود", "البياضية", "الزينية", "طيبة الجديدة", "أخرى"],
-  "أسوان": ["أسوان", "إدفو", "كوم أمبو", "دراو", "نصر النوبة", "أبو سمبل", "أسوان الجديدة", "أخرى"],
-  "السويس": ["حي السويس", "الأربعين", "عتاقة", "الجناين", "فيصل", "مدينة السلام", "بورتوفيق", "أخرى"],
-  "بورسعيد": ["حي الشرق", "حي العرب", "حي المناخ", "حي الضواحي", "حي الزهور", "حي الجنوب", "مدينة بورفؤاد", "أخرى"],
-  "الإسماعيلية": ["الإسماعيلية", "القنطرة شرق", "القنطرة غرب", "التل الكبير", "القصاصين", "أبو صوير", "فايد", "أخرى"],
-  "دمياط": ["دمياط", "رأس البر", "دمياط الجديدة", "كفر سعد", "فارسكور", "الزرقا", "السرو", "ميت أبو غالب", "الروضة", "كفر البطيخ", "عزبة البرج", "أخرى"],
-  "مطروح": ["مرسى مطروح", "الحمام", "العلمين", "سيدي عبد الرحمن", "الضبعة", "النجيلة", "سيدي براني", "السلوم", "سيوة", "الساحل الشمالي", "أخرى"]
+  "أسوان": ["أسوان", "إدفو", "كوم أمبو", "دراو", "نصر النوبة", "أبو سمبل", "أسوان الجديدة", "أخرى"]
 };
 
 function updateDistricts() {
@@ -2439,89 +2445,6 @@ function updateDistricts() {
     distSelect.innerHTML += '<option value="المدينة/المركز الرئيسي">المدينة/المركز الرئيسي</option><option value="أخرى">أخرى</option>';
   } else {
     distSelect.innerHTML = '<option value="">-- يرجى اختيار المحافظة أولاً --</option>';
-  }
-}
-
-function getLocationGPS() {
-  if (navigator.geolocation) {
-    const status = document.getElementById('gpsStatusText');
-    status.textContent = 'جاري تحديد الموقع... ⏳';
-    status.style.display = 'inline-block';
-    status.style.color = 'orange';
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const lat = position.coords.latitude;
-        const lon = position.coords.longitude;
-        const mapsLink = `https://www.google.com/maps?q=${lat},${lon}`;
-        document.getElementById('oGPSLink').value = mapsLink;
-        
-        try {
-          status.textContent = 'جاري جلب تفاصيل العنوان... ⏳';
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ar`);
-          if (!res.ok) throw new Error("API error");
-          const data = await res.json();
-          
-          if (data && data.address) {
-            const road = data.address.road || data.address.pedestrian || '';
-            const suburb = data.address.suburb || data.address.neighbourhood || data.address.city_district || data.address.town || '';
-            const state = data.address.state || data.address.city || data.address.county || '';
-            
-            if (state) {
-              const govSelect = document.getElementById('oGov');
-              for (let i = 0; i < govSelect.options.length; i++) {
-                const optVal = govSelect.options[i].value;
-                if (!optVal) continue;
-                if (state.includes(optVal) || optVal.includes(state.replace('محافظة', '').trim())) {
-                  govSelect.selectedIndex = i;
-                  updateDistricts();
-                  break;
-                }
-              }
-            }
-
-            if (suburb) {
-              const distSelect = document.getElementById('oDistrict');
-              let found = false;
-              for (let i = 0; i < distSelect.options.length; i++) {
-                const optVal = distSelect.options[i].value;
-                if (!optVal) continue;
-                if (suburb.includes(optVal) || optVal.includes(suburb)) {
-                  distSelect.selectedIndex = i;
-                  found = true;
-                  break;
-                }
-              }
-              if (!found) {
-                const opt = document.createElement('option');
-                opt.value = suburb;
-                opt.textContent = suburb;
-                distSelect.appendChild(opt);
-                distSelect.value = suburb;
-              }
-            }
-
-            if (road) {
-              document.getElementById('oStreet').value = road;
-            }
-          }
-        } catch (e) {
-          console.error("Geocoding failed", e);
-        }
-
-        status.textContent = 'تم التقاط موقعك الحالي بنجاح ✓';
-        status.style.color = 'green';
-      },
-      (error) => {
-        let msg = 'فشل تحديد الموقع. ';
-        if (error.code === 1) msg += 'يرجى السماح بصلاحية الموقع في المتصفح.';
-        else msg += 'يرجى تشغيل الـ GPS.';
-        status.textContent = msg;
-        status.style.color = 'red';
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
-  } else {
-    alert("متصفحك لا يدعم تحديد الموقع.");
   }
 }
 
@@ -2557,7 +2480,6 @@ function submitOrder() {
   const house = document.getElementById('oHouse').value.trim();
   const floor = document.getElementById('oFloor').value.trim();
   const landmark = document.getElementById('oLandmark').value.trim();
-  const gpsLink = document.getElementById('oGPSLink').value;
 
   const prodSelect = document.getElementById('oProduct');
   const prod = prodSelect.value;
@@ -2628,7 +2550,7 @@ function submitOrder() {
     localStorage.setItem('anwar_acrylic_stock', String(acrylicStockAfter));
   }
 
-  const fullAddress = `${govText} - منطقة ${district} - شارع ${street} - عقار ${house} - دور/شقة ${floor}` + (landmark ? ` - علامة مميزة: ${landmark}` : '') + (gpsLink ? ` - [رابط GPS: ${gpsLink}]` : '');
+  const fullAddress = `${govText} - منطقة ${district} - شارع ${street} - عقار ${house} - دور/شقة ${floor}` + (landmark ? ` - علامة مميزة: ${landmark}` : '');
   btn.disabled = true; btn.textContent = '⏳ جاري إرسال الطلب وإصدار البوليصة...';
 
   const now = new Date();
@@ -2648,9 +2570,9 @@ function submitOrder() {
     estPrice = estPrice * qty;
   }
 
-  let extraFee = 0;
-  if (district.includes('300')) extraFee = 300;
-  else if (district.includes('700') || govText.includes('700')) extraFee = 700;
+  const dMatch = district.match(/\+(\d+)\s*ج\.م/);
+  const gMatch = govText.match(/\+(\d+)\s*ج\.م/);
+  let extraFee = (dMatch ? Number(dMatch[1]) : 0) + (gMatch ? Number(gMatch[1]) : 0);
   if (extraFee > 0 && estPrice > 0) estPrice += extraFee;
 
   const orderObj = {
@@ -2890,14 +2812,27 @@ window.addEventListener('focus', () => syncFromAdminChanges(false));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromAdminChanges(false); });
 
 const allGovOptions = [
-  {val: "القاهرة", text: "القاهرة (العاصمة)"}, {val: "الجيزة", text: "الجيزة"}, {val: "الإسكندرية", text: "الإسكندرية (+700 ج.م شحن وتركيب)"},
-  {val: "القليوبية", text: "القليوبية (+700 ج.م شحن وتركيب)"}, {val: "المنوفية", text: "المنوفية (+700 ج.م شحن وتركيب)"}, {val: "الشرقية", text: "الشرقية (+700 ج.م شحن وتركيب)"},
-  {val: "الدقهلية", text: "الدقهلية (+700 ج.م شحن وتركيب)"}, {val: "البحيرة", text: "البحيرة (+700 ج.م شحن وتركيب)"}, {val: "كفر الشيخ", text: "كفر الشيخ"},
-  {val: "الغربية", text: "الغربية (+700 ج.م شحن وتركيب)"}, {val: "الفيوم", text: "الفيوم (+700 ج.م شحن وتركيب)"}, {val: "بني سويف", text: "بني سويف"},
-  {val: "المنيا", text: "المنيا"}, {val: "أسيوط", text: "أسيوط"}, {val: "سوهاج", text: "سوهاج"},
-  {val: "قنا", text: "قنا"}, {val: "الأقصر", text: "الأقصر"}, {val: "أسوان", text: "أسوان"},
-  {val: "السويس", text: "السويس (+700 ج.م شحن وتركيب)"}, {val: "بورسعيد", text: "بورسعيد (+700 ج.م شحن وتركيب)"}, {val: "الإسماعيلية", text: "الإسماعيلية (+700 ج.م شحن وتركيب)"},
-  {val: "دمياط", text: "دمياط"}, {val: "مطروح", text: "مطروح (الساحل الشمالي) (+700 ج.م شحن وتركيب)"}
+  { val: "القاهرة", text: "القاهرة (العاصمة)" },
+  { val: "الجيزة", text: "الجيزة" },
+  { val: "الإسكندرية", text: "الإسكندرية (نقل وتركيب +800 ج.م)" },
+  { val: "القليوبية", text: "القليوبية (نقل وتركيب +800 ج.م)" },
+  { val: "المنوفية", text: "المنوفية (نقل وتركيب +800 ج.م)" },
+  { val: "الدقهلية", text: "المنصورة / الدقهلية (نقل وتركيب +800 ج.م)" },
+  { val: "الشرقية", text: "الشرقية (نقل وتركيب +800 ج.م)" },
+  { val: "الغربية", text: "طنطا / الغربية (نقل وتركيب +800 ج.م)" },
+  { val: "الفيوم", text: "الفيوم (نقل وتركيب +800 ج.م)" },
+  { val: "السويس", text: "السويس (نقل وتركيب +800 ج.م)" },
+  { val: "بورسعيد", text: "بورسعيد (نقل وتركيب +800 ج.م)" },
+  { val: "الإسماعيلية", text: "الإسماعيلية (نقل وتركيب +800 ج.م)" },
+  { val: "الغردقة", text: "الغردقة (شحن بواسطة شركة شحن)" },
+  { val: "شرم الشيخ", text: "شرم الشيخ (شحن بواسطة شركة شحن)" },
+  { val: "بني سويف", text: "بني سويف (شحن بواسطة شركة شحن)" },
+  { val: "المنيا", text: "المنيا (شحن بواسطة شركة شحن)" },
+  { val: "أسيوط", text: "أسيوط (شحن بواسطة شركة شحن)" },
+  { val: "سوهاج", text: "سوهاج (شحن بواسطة شركة شحن)" },
+  { val: "قنا", text: "قنا (شحن بواسطة شركة شحن)" },
+  { val: "الأقصر", text: "الأقصر (شحن بواسطة شركة شحن)" },
+  { val: "أسوان", text: "أسوان (شحن بواسطة شركة شحن)" }
 ];
 
 function updateGovsByService() {
@@ -2905,32 +2840,25 @@ function updateGovsByService() {
   const govSelect = document.getElementById('oGov');
   if (!govSelect) return;
   const currVal = govSelect.value;
-  
-  govSelect.innerHTML = '';
-  
-  if (!srvType) {
-    // If no service type is selected yet, we'll display ALL governorates.
-    govSelect.innerHTML = '<option value="">-- اختر المحافظة --</option>';
-  } else {
-    govSelect.innerHTML = '<option value="">-- اختر المحافظة --</option>';
-  }
-  
-  const allowedGovs = ['القاهرة', 'الجيزة', 'الإسكندرية', 'بورسعيد', 'البحيرة', 'الغربية', 'الشرقية', 'السويس', 'دمياط', 'المنوفية', 'القليوبية', 'الفيوم', 'الإسماعيلية', 'الدقهلية', 'مطروح'];
-  
+
+  govSelect.innerHTML = '<option value="">-- اختر المحافظة --</option>';
+
+  const allowedInstallGovs = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'المنوفية', 'الدقهلية', 'الشرقية', 'الغربية', 'الفيوم', 'السويس', 'بورسعيد', 'الإسماعيلية'];
+
   allGovOptions.forEach(g => {
-    if (srvType === 'توريد وتركيب' && !allowedGovs.includes(g.val)) {
-      return; // Skip if it's Installation but governorate is not allowed
+    if (srvType === 'توريد وتركيب' && !allowedInstallGovs.includes(g.val)) {
+      return;
     }
     const opt = document.createElement('option');
     opt.value = g.val;
     opt.textContent = g.text;
     govSelect.appendChild(opt);
   });
-  
+
   const restored = Array.from(govSelect.options).find(o => o.value === currVal);
   if (restored) govSelect.value = currVal;
   else if (currVal) {
-    showToast('⚠️ تم إعادة تعيين المحافظة لأن التوريد والتركيب غير متاح بها.');
+    showToast('⚠️ تم إعادة تعيين المحافظة لأن هذه المحافظة متاحة للشحن عبر شركة شحن فقط.');
     updateDistricts();
   }
 }
