@@ -12,10 +12,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<!-- Supabase SDK -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<!-- QRCode.js SDK -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 :root {
   --navy: #0A1628;
@@ -330,66 +326,100 @@ nav {
   display: flex; align-items: center; gap: 8px;
 }
 .btn-calc:hover { background: var(--gold); color: var(--navy); box-shadow: 0 6px 18px rgba(201,168,76,0.35); }
+.product-footer.is-contact-footer { flex-direction: column; align-items: stretch; gap: 10px; }
+.contact-footer-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.btn-contact-quote-box {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(201,168,76,0.1); border: 1.5px solid rgba(201,168,76,0.45);
+  color: var(--navy); font-size: 12.5px; font-weight: 800; line-height: 1.55; text-align: center;
+}
+.contact-channels-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn-channel-wa, .btn-channel-tel {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 8px 10px; border-radius: 9px; font-size: 12.5px; font-weight: 800; text-decoration: none;
+  font-family: 'Cairo', sans-serif; transition: transform .18s ease, opacity .18s ease;
+}
+.btn-channel-wa { background: #16A34A; color: #FFFFFF; }
+.btn-channel-tel { background: var(--navy); color: #FFFFFF; }
+.btn-channel-wa:hover, .btn-channel-tel:hover { transform: translateY(-1px); opacity: 0.94; }
 
-/* ── SMART QUOTATION WORKSTATION (`حاسبة التكلفة الذكية`) ── */
+.calc-pill-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.calc-pill-group.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.calc-choice-btn {
+  background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.22);
+  border-radius: 10px; padding: 7px 6px; color: #FFFFFF; cursor: pointer;
+  font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 12.5px; line-height: 1.25;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  transition: all .18s ease; text-align: center; min-height: 38px;
+}
+.calc-choice-btn.active {
+  background: var(--gold-grad); color: var(--navy); border-color: var(--gold-light);
+  box-shadow: 0 4px 12px rgba(201,168,76,0.3);
+}
+.calc-2col-compact { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; align-items: end; }
+@media(max-width: 520px) { .calc-2col-compact { grid-template-columns: 1fr; gap: 10px; } }
+
+/* ── SMART QUOTATION WORKSTATION (`حاسبة الكبائن الفولدنج المصغّرة`) ── */
 .calc-section {
   background: linear-gradient(155deg, #0A1628 0%, #13284C 100%);
-  color: var(--white); position: relative;
+  color: var(--white); position: relative; padding: 38px 5% !important;
 }
-.calc-section .sec-header h2 { color: #FFFFFF; }
-.calc-section .sec-header p { color: var(--silver); }
+.calc-section .sec-header { margin-bottom: 18px !important; }
+.calc-section .sec-header h2 { color: #FFFFFF; font-size: clamp(1.3rem, 2.3vw, 1.85rem); margin-bottom: 4px; }
+.calc-section .sec-header p { color: var(--silver); font-size: 13.5px; }
 .calc-workstation {
-  max-width: 1300px; margin: 0 auto;
-  display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 40px; align-items: start;
+  max-width: 540px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start;
 }
-@media(max-width: 950px) { .calc-workstation { grid-template-columns: 1fr; } }
 
 .calc-form-box {
   background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 24px; padding: 36px; backdrop-filter: blur(16px);
-  box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  border-radius: 18px; padding: 18px 20px; backdrop-filter: blur(14px);
+  box-shadow: 0 14px 34px rgba(0,0,0,0.3);
 }
-.form-row { margin-bottom: 22px; }
-.form-row label { display: block; font-size: 15px; font-weight: 700; color: #FFFFFF; margin-bottom: 8px; }
+.calc-form-box .form-row { margin-bottom: 12px; }
+.calc-form-box .form-row:last-of-type { margin-bottom: 10px; }
+.form-row { margin-bottom: 14px; }
+.form-row label { display: block; font-size: 13px; font-weight: 700; color: #FFFFFF; margin-bottom: 5px; }
 .form-row select, .form-row input {
   width: 100%; background: rgba(255, 255, 255, 0.09); border: 1.5px solid rgba(255, 255, 255, 0.25);
-  border-radius: 14px; padding: 14px 18px; color: var(--white); font-size: 16px; font-family: 'Cairo', sans-serif;
+  border-radius: 10px; padding: 8px 12px; min-height: 40px; color: var(--white); font-size: 14px; font-family: 'Cairo', sans-serif;
   outline: none; transition: all .2s;
 }
-.form-row select:focus, .form-row input:focus { border-color: var(--gold); background: rgba(255, 255, 255, 0.15); box-shadow: 0 0 0 4px rgba(201,168,76,0.25); }
+.form-row select:focus, .form-row input:focus { border-color: var(--gold); background: rgba(255, 255, 255, 0.15); box-shadow: 0 0 0 3px rgba(201,168,76,0.22); }
 .form-row select option { background: var(--navy); color: var(--white); }
-.dims-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.sub-label { font-size: 12.5px; color: rgba(255, 255, 255, 0.6); margin-bottom: 6px; display: block; font-weight: 600; }
+.dims-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sub-label { font-size: 11.5px; color: rgba(255, 255, 255, 0.72); margin-bottom: 4px; display: block; font-weight: 600; }
 .btn-calculate-main {
   width: 100%; background: var(--gold-grad); color: var(--navy);
-  border: none; padding: 18px; border-radius: 14px; font-size: 19px; font-weight: 900; cursor: pointer;
-  font-family: 'Cairo', sans-serif; transition: all .25s; margin-top: 12px;
-  box-shadow: 0 8px 25px rgba(201,168,76,0.4); display: flex; align-items: center; justify-content: center; gap: 10px;
+  border: none; padding: 11px 16px; min-height: 44px; border-radius: 12px; font-size: 15.5px; font-weight: 900; cursor: pointer;
+  font-family: 'Cairo', sans-serif; transition: all .25s; margin-top: 4px;
+  box-shadow: 0 6px 18px rgba(201,168,76,0.35); display: flex; align-items: center; justify-content: center; gap: 8px;
 }
-.btn-calculate-main:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(201,168,76,0.6); }
+.btn-calculate-main:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(201,168,76,0.5); }
 
 .calc-result-box {
-  background: rgba(201, 168, 76, 0.12); border: 2px solid var(--gold);
-  border-radius: 24px; padding: 36px; display: none; backdrop-filter: blur(16px);
-  box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  background: rgba(201, 168, 76, 0.12); border: 1.5px solid var(--gold);
+  border-radius: 18px; padding: 16px 18px; display: none; backdrop-filter: blur(14px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.3);
 }
-.calc-result-box.show { display: block; animation: fadeInUp .4s ease; }
-@keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-.result-title { font-size: 15px; color: var(--silver); font-weight: 700; margin-bottom: 8px; }
-.result-grand-price { font-size: 54px; font-weight: 900; color: var(--gold); line-height: 1; margin-bottom: 6px; }
-.result-disclaimer { font-size: 13px; color: rgba(255, 255, 255, 0.6); margin-top: 8px; line-height: 1.5; }
-.breakdown-list { margin-top: 24px; }
-.breakdown-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); font-size: 14.5px; color: rgba(255, 255, 255, 0.85); }
+.calc-result-box.show { display: block; animation: fadeInUp .3s ease; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.result-title { font-size: 13px; color: var(--silver); font-weight: 700; margin-bottom: 4px; }
+.result-grand-price { font-size: clamp(1.75rem, 5vw, 2.25rem); font-weight: 900; color: var(--gold); line-height: 1.1; margin-bottom: 4px; }
+.result-disclaimer { font-size: 11.5px; color: rgba(255, 255, 255, 0.7); margin-top: 6px; line-height: 1.45; }
+.breakdown-list { margin-top: 10px; }
+.breakdown-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); font-size: 13px; color: rgba(255, 255, 255, 0.85); }
 .breakdown-row:last-child { border: none; }
 .breakdown-val { color: #FFFFFF; font-weight: 800; }
 .btn-proceed-order {
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  width: 100%; margin-top: 26px; background: #FFFFFF; color: var(--navy);
-  padding: 16px; border-radius: 14px; font-weight: 900; font-size: 17px;
-  text-decoration: none; cursor: pointer; border: none; font-family: 'Cairo', sans-serif; transition: all .25s;
-  box-shadow: 0 6px 20px rgba(255,255,255,0.25);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; margin-top: 12px; background: #FFFFFF; color: var(--navy);
+  padding: 11px 14px; min-height: 42px; border-radius: 11px; font-weight: 900; font-size: 14px;
+  text-decoration: none; cursor: pointer; border: none; font-family: 'Cairo', sans-serif; transition: all .2s;
+  box-shadow: 0 4px 14px rgba(255,255,255,0.2);
 }
-.btn-proceed-order:hover { background: var(--gold-light); transform: translateY(-3px); }
+.btn-proceed-order:hover { background: var(--gold-light); transform: translateY(-2px); }
 
 /* ── ORDER SUBMISSION STUDIO (`تأكيد وإصدار البوليصة`) ── */
 .order-section { background: var(--card-bg); }
@@ -463,17 +493,13 @@ nav {
 .waybill-ref-id { font-size: 19px; font-weight: 900; color: var(--navy); font-family: 'Outfit', sans-serif; }
 .waybill-date { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
 
-.waybill-body-grid { display: grid; grid-template-columns: 1fr 185px; gap: 28px; align-items: start; margin-bottom: 28px; }
+.waybill-body-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; margin-bottom: 24px; }
 @media(max-width: 620px) { .waybill-body-grid { grid-template-columns: 1fr; } }
 .waybill-details-box { background: #F8FAFC; border-radius: 14px; padding: 22px; border: 1.5px solid #E2E8F0; }
 .waybill-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed #CBD5E1; font-size: 14.5px; }
 .waybill-row:last-child { border: none; }
 .waybill-row .lbl { color: var(--text-muted); font-weight: 600; }
 .waybill-row .val { color: var(--navy); font-weight: 800; }
-
-.waybill-qr-box { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #FFFFFF; border: 2px dashed #CBD5E1; border-radius: 16px; padding: 18px; text-align: center; }
-.waybill-qr-box #qrcode { margin: 10px auto; display: flex; justify-content: center; }
-.waybill-qr-box span { font-size: 11px; color: var(--text-muted); font-weight: 700; margin-top: 6px; }
 
 .waybill-footer { display: flex; justify-content: space-between; align-items: center; border-top: 2.5px solid #F1F5F9; padding-top: 22px; margin-top: 22px; }
 .waybill-total { font-size: 16px; font-weight: 700; color: var(--navy); }
@@ -486,9 +512,16 @@ nav {
 
 @media print {
   body * { visibility: hidden !important; }
+  body::before { display: none !important; }
   .waybill-overlay, .waybill-modal, .waybill-modal * { visibility: visible !important; }
-  .waybill-overlay { position: absolute; left: 0; top: 0; width: 100%; height: auto; background: white !important; padding: 0; }
-  .waybill-modal { box-shadow: none !important; border: 1.5px solid #000 !important; width: 100% !important; max-width: 100% !important; }
+  .waybill-overlay { position: absolute; left: 0; top: 0; width: 100%; height: auto; background: white !important; padding: 0; display: block !important; }
+  .waybill-modal {
+    position: relative !important; box-shadow: none !important; border: 1.5px solid #C9A84C !important;
+    width: 100% !important; max-width: 100% !important; max-height: none !important; overflow: hidden !important;
+    background: #FFFFFF !important;
+    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+  }
+  .waybill-details-box { background: rgba(248, 250, 252, 0.58) !important; }
   .waybill-actions { display: none !important; }
 }
 
@@ -639,6 +672,7 @@ select option { background: var(--navy); color: var(--white); }
   </div>
 
   <div class="nav-actions">
+    <button type="button" id="siteLangBtn" class="btn-nav-lang" onclick="toggleSiteLang()" aria-label="تبديل اللغة عربي أو إنجليزي">🌐 EN</button>
     <a href="#order" class="btn-nav-cta shimmer-btn">🚀 اطلب منتج</a>
   </div>
 </nav>
@@ -672,7 +706,8 @@ select option { background: var(--navy); color: var(--white); }
       <a href="#order" class="hub-option-card">
         <div class="hub-icon">📋</div>
         <div class="hub-title">إصدار بوليصة معاينة</div>
-        <div class="hub-desc">سجل طلبك الآن واستلم بوليصة رسمية مزودة بـ QR Code لرفع المقاسات بضمان الشركة.</div>
+        <div class="hub-desc">سجل طلبك الآن واستلم بوليصة رسمية برقم مرجعي لرفع المقاسات بضمان الشركة.</div>
+        <div class="hub-insp-pill" id="hubInspectionPricePill">📋 رسوم المعاينة: 200 ج.م</div>
       </a>
       <a href="#why" class="hub-option-card">
         <div class="hub-icon">🛡️</div>
@@ -722,12 +757,12 @@ select option { background: var(--navy); color: var(--white); }
     <div class="cat-tab-card active" role="button" tabindex="0" onclick="filterProducts(null, this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts(null,this);}">
       <span class="cat-tab-icon">🌟</span>
       <h3>جميع المنتجات</h3>
-      <p>الكتالوج الكامل (9 أقسام)</p>
+      <p>الكتالوج الكامل (10 أقسام)</p>
     </div>
     <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('shower', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('shower',this);}">
       <span class="cat-tab-icon" id="dynCatIconShower">🚿</span>
       <h3 id="dynCatShower">قسم الكبائن</h3>
-      <p>أكريلك فولدنج، بولسترين، سيكوريت</p>
+      <p>أكريلك فولدنج (أسود / أبيض / بيج)، بولسترين، سيكوريت</p>
     </div>
     <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('shutter', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('shutter',this);}">
       <span class="cat-tab-icon" id="dynCatIconShutter">🛡️</span>
@@ -769,6 +804,11 @@ select option { background: var(--navy); color: var(--white); }
       <h3 id="dynCatFoldingGlass">الزجاج الفولدنج والمنطبق</h3>
       <p>أنظمة زجاج سيكوريت منطبق للتراسات</p>
     </div>
+    <div class="cat-tab-card" role="button" tabindex="0" onclick="filterProducts('custom_cat', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterProducts('custom_cat',this);}">
+      <span class="cat-tab-icon" id="dynCatIconCustom">✨</span>
+      <h3 id="dynCatCustom">منتجات إضافية</h3>
+      <p>منتجات وأعمال خاصة من الأنوار</p>
+    </div>
   </div>
 </section>
 
@@ -790,50 +830,65 @@ select option { background: var(--navy); color: var(--white); }
 <!-- ── SMART QUOTATION WORKSTATION ────────────────────── -->
 <section class="calc-section section" id="calculator">
   <div class="sec-header reveal">
-    <span class="sec-eyebrow">Instant Quotation · حاسبة الأسعار التقديرية</span>
-    <h2>احسب تكلفة مشروعك الآن بدقة</h2>
-    <p>قسم الكبائن (أكريلك / فولدنج / بوليسترين) — أدخل المقاسات ونوع الكابينة لمعرفة السعر التقديري الشامل للتوريد والتركيب فوراً</p>
+    <span class="sec-eyebrow">Folding Shower Calculator · حاسبة أسعار الكبائن الفولدنج</span>
+    <h2>احسب سعر كبينة الشاور الفولدنج حسب مقاسك</h2>
+    <p id="calcSectionSub">اختر شكل الكابينة والارتفاع (190 أو 150 سم) واللون المتاح واكتب مقاساتك ليظهر لك السعر النهائي فوراً</p>
   </div>
 
   <div class="calc-workstation reveal">
     <div class="calc-form-box">
       <div class="form-row">
-        <label for="calcProduct">1. اختر نوع الكابينة المطلوب (قسم الكبائن فقط)</label>
-        <select id="calcProduct" onchange="updateCalcProduct()">
-          <option value="shower_acrylic">كبينة شاور أكريلك (قسم الكبائن)</option>
-          <option value="shower_folding">كبينة شاور فولدنج (قسم الكبائن)</option>
-          <option value="shower_polystyrene">كبينة شاور بوليسترين (قسم الكبائن)</option>
-        </select>
+        <label>1. الشكل *</label>
+        <input type="hidden" id="calcShape" value="L">
+        <div class="calc-pill-group" role="group" aria-label="شكل الكابينة">
+          <button type="button" class="calc-choice-btn active" data-calc-shape="L" onclick="setCalcShape('L')">
+            <span><strong style="font-family:'Outfit',sans-serif;">L</strong> حرف L</span>
+          </button>
+          <button type="button" class="calc-choice-btn" data-calc-shape="curved" onclick="setCalcShape('curved')">
+            <span>◠ دوران</span>
+          </button>
+          <button type="button" class="calc-choice-btn" data-calc-shape="straight" onclick="setCalcShape('straight')">
+            <span>▬ عدل بين حائطين</span>
+          </button>
+        </div>
       </div>
 
-      <div class="form-row">
-        <label>2. الأبعاد والمقاسات التقديرية (بالسنتيمتر)</label>
-        <div class="dims-grid">
-          <div>
-            <label for="calcW" class="sub-label">العرض (سم)</label>
-            <input type="number" id="calcW" inputmode="decimal" placeholder="150" min="1" value="150">
+      <div class="form-row calc-2col-compact">
+        <div>
+          <label>2. الارتفاع الثابت *</label>
+          <input type="hidden" id="calcH" value="190">
+          <div class="calc-pill-group cols-2" role="group" aria-label="الارتفاع الثابت">
+            <button type="button" class="calc-choice-btn active" data-calc-height="190" onclick="setCalcHeight(190)"><span>190 سم</span></button>
+            <button type="button" class="calc-choice-btn" data-calc-height="150" onclick="setCalcHeight(150)"><span>150 سم</span></button>
           </div>
-          <div>
-            <label for="calcL" class="sub-label">الطول (سم)</label>
-            <input type="number" id="calcL" inputmode="decimal" placeholder="0" min="0" value="">
-          </div>
-          <div>
-            <label for="calcH" class="sub-label">الارتفاع (سم)</label>
-            <select id="calcH">
-              <option value="190">190 سم</option>
-              <option value="180">180 سم</option>
-              <option value="200">200 سم</option>
-              <option value="220">220 سم</option>
-              <option value="150">150 سم</option>
-              <option value="120">120 سم</option>
-              <option value="100">100 سم</option>
-            </select>
+        </div>
+        <div>
+          <label>3. اللون المتاح *</label>
+          <input type="hidden" id="calcColor" value="أسود">
+          <div class="calc-pill-group" role="group" aria-label="ألوان الكبائن الفولدنج">
+            <button type="button" class="calc-choice-btn active" data-calc-color="أسود" onclick="setCalcColor('أسود')"><span>⬛ أسود</span></button>
+            <button type="button" class="calc-choice-btn" data-calc-color="أبيض" onclick="setCalcColor('أبيض')"><span>⬜ أبيض</span></button>
+            <button type="button" class="calc-choice-btn" data-calc-color="بيج" onclick="setCalcColor('بيج')"><span>🟨 بيج</span></button>
           </div>
         </div>
       </div>
 
       <div class="form-row">
-        <label for="calcQty">3. الكمية ونوع الخدمة</label>
+        <label>4. المقاسات (سم) *</label>
+        <div class="dims-grid" id="calcDimsGrid">
+          <div>
+            <label for="calcW" class="sub-label">العرض (سم) *</label>
+            <input type="number" id="calcW" inputmode="decimal" placeholder="العرض بالسنتيمتر" min="1" value="">
+          </div>
+          <div id="calcLWrap">
+            <label for="calcL" class="sub-label">الطول (سم) *</label>
+            <input type="number" id="calcL" inputmode="decimal" placeholder="الطول بالسنتيمتر" min="0" value="">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label for="calcQty">5. الكمية ونوع الخدمة</label>
         <div class="qty-svc-row">
           <input type="number" id="calcQty" inputmode="numeric" value="1" min="1" aria-label="الكمية">
           <select id="calcServiceType" aria-label="نوع الخدمة">
@@ -843,19 +898,15 @@ select option { background: var(--navy); color: var(--white); }
         </div>
       </div>
 
-      <button type="button" class="btn-calculate-main shimmer-btn" onclick="calculatePrice()">⚡ احسب السعر التقديري الآن ←</button>
+      <button type="button" class="btn-calculate-main shimmer-btn" onclick="calculatePrice()">⚡ احسب السعر النهائي ←</button>
     </div>
 
-    <div>
-      <div class="calc-result-box" id="calcResult">
-        <div class="result-title">السعر الإجمالي المقدر للطلب</div>
-        <div class="result-grand-price"><span id="resultPrice">0</span> ج.م</div>
-        <div class="result-disclaimer">* الأسعار التقديرية متاحة لقسم الكبائن (أكريلك / فولدنج / بوليسترين فقط) وتشمل الخامات والتوريد والتركيب التقديري — يتم تأكيد المقاس النهائي بواسطة مهندس المعاينة في موقعك.</div>
-
-        <div class="breakdown-list" id="breakdown"></div>
-
-        <button class="btn-proceed-order" onclick="goToOrder()">📋 تأكيد وإصدار بوليصة المعاينة بهذا السعر ←</button>
-      </div>
+    <div class="calc-result-box" id="calcResult">
+      <div class="result-title">السعر النهائي للكبينة الفولدنج</div>
+      <div class="result-grand-price"><span id="resultPrice">0</span> ج.م</div>
+      <div class="result-disclaimer" id="calcDisclaimer">* السعر النهائي للكبينة الفولدنج فقط (بدون مصاريف النقل / الشحن) — يتم تأكيد المقاس النهائي بواسطة مهندس المعاينة في موقعك.</div>
+      <div class="breakdown-list" id="breakdown"></div>
+      <button type="button" class="btn-proceed-order" onclick="goToOrder()">📋 تأكيد وحجز معاينة بهذا المقاس ←</button>
     </div>
   </div>
 </section>
@@ -864,8 +915,8 @@ select option { background: var(--navy); color: var(--white); }
 <section class="order-section section" id="order">
   <div class="sec-header reveal">
     <span class="sec-eyebrow">Waybill Generation · إصدار بوليصة المعاينة</span>
-    <h2>تأكيد الطلب واستلام البوليصة (QR Code)</h2>
-    <p>سجل بياناتك للتواصل وسيتم إصدار بوليصة رسمية برقم مرجعي ورمز استجابة سريعة فوراً</p>
+    <h2>تأكيد الطلب واستلام البوليصة الرسمية</h2>
+    <p>سجل بياناتك للتواصل وسيتم إصدار بوليصة رسمية برقم مرجعي فوراً</p>
   </div>
 
   <div class="order-studio-wrap reveal">
@@ -895,6 +946,7 @@ select option { background: var(--navy); color: var(--white); }
             <option value="فاميه">فاميه</option>
             <option value="شفاف">شفاف</option>
             <option value="خشبي">خشبي</option>
+            <option value="يُحدد أثناء المعاينة">يُحدد أثناء المعاينة</option>
             <option value="لون خاص">لون خاص (اكتبه بالأسفل)</option>
           </select>
           <input type="text" id="oCustomColor" placeholder="اكتب اللون المطلوب" style="margin-top:6px;display:none;">
@@ -908,6 +960,7 @@ select option { background: var(--navy); color: var(--white); }
               <option value="" selected>-- نوع الخدمة --</option>
               <option value="توريد وتركيب">توريد وتركيب</option>
               <option value="شحن فقط">شحن فقط</option>
+              <option value="حجز معاينة فقط">حجز معاينة فقط (رفع مقاسات بالليزر)</option>
             </select>
           </div>
           <div class="field-err" id="err_oServiceType"></div>
@@ -923,20 +976,20 @@ select option { background: var(--navy); color: var(--white); }
       <div class="oform-addr-grid">
         <div class="oform-row">
           <label for="oGov">المحافظة *</label>
-          <select id="oGov" onchange="updateDistricts()">
+          <select id="oGov" onchange="onOrderGovChange()">
             <option value="">-- المحافظة --</option>
             <option value="القاهرة">القاهرة (العاصمة)</option>
             <option value="الجيزة">الجيزة</option>
-            <option value="الإسكندرية">الإسكندرية (نقل وتركيب +800 ج.م)</option>
-            <option value="القليوبية">القليوبية (نقل وتركيب +800 ج.م)</option>
-            <option value="المنوفية">المنوفية (نقل وتركيب +800 ج.م)</option>
-            <option value="الدقهلية">المنصورة / الدقهلية (نقل وتركيب +800 ج.م)</option>
-            <option value="الشرقية">الشرقية (نقل وتركيب +800 ج.م)</option>
-            <option value="الغربية">طنطا / الغربية (نقل وتركيب +800 ج.م)</option>
-            <option value="الفيوم">الفيوم (نقل وتركيب +800 ج.م)</option>
-            <option value="السويس">السويس (نقل وتركيب +800 ج.م)</option>
-            <option value="بورسعيد">بورسعيد (نقل وتركيب +800 ج.م)</option>
-            <option value="الإسماعيلية">الإسماعيلية (نقل وتركيب +800 ج.م)</option>
+            <option value="الإسكندرية">الإسكندرية</option>
+            <option value="القليوبية">القليوبية</option>
+            <option value="المنوفية">المنوفية</option>
+            <option value="الدقهلية">المنصورة / الدقهلية</option>
+            <option value="الشرقية">الشرقية</option>
+            <option value="الغربية">طنطا / الغربية</option>
+            <option value="الفيوم">الفيوم</option>
+            <option value="السويس">السويس</option>
+            <option value="بورسعيد">بورسعيد</option>
+            <option value="الإسماعيلية">الإسماعيلية</option>
             <option value="الغردقة">الغردقة (شحن بواسطة شركة شحن)</option>
             <option value="شرم الشيخ">شرم الشيخ (شحن بواسطة شركة شحن)</option>
             <option value="بني سويف">بني سويف (شحن بواسطة شركة شحن)</option>
@@ -951,7 +1004,7 @@ select option { background: var(--navy); color: var(--white); }
         </div>
         <div class="oform-row">
           <label for="oDistrict">المنطقة / الحي *</label>
-          <select id="oDistrict">
+          <select id="oDistrict" onchange="onOrderDistrictChange()">
             <option value="">-- اختر المحافظة أولاً --</option>
           </select>
           <div class="field-err" id="err_oDistrict"></div>
@@ -960,6 +1013,16 @@ select option { background: var(--navy); color: var(--white); }
         <div class="oform-row"><label for="oHouse">رقم البيت *</label><input type="text" id="oHouse" placeholder="رقم العقار"><div class="field-err" id="err_oHouse"></div></div>
         <div class="oform-row"><label for="oFloor">الدور / الشقة *</label><input type="text" id="oFloor" placeholder="الدور والشقة"><div class="field-err" id="err_oFloor"></div></div>
         <div class="oform-row"><label for="oLandmark">علامة مميزة</label><input type="text" id="oLandmark" placeholder="اختياري"></div>
+      </div>
+      <div class="order-zone-notice" id="orderZoneNotice" hidden></div>
+
+      <div class="oform-row" id="oCabinShapeRow" style="display:none;margin-bottom:12px;">
+        <label for="oCabinShape">شكل الكابينة الفولدنج *</label>
+        <select id="oCabinShape">
+          <option value="L">حرف L (زاوية بضلعين)</option>
+          <option value="curved">دوران (ركنة دائرية)</option>
+          <option value="straight">عدل بين حائطين</option>
+        </select>
       </div>
 
       <div class="oform-3col">
@@ -979,6 +1042,13 @@ select option { background: var(--navy); color: var(--white); }
         </div>
       </div>
       <div class="oform-row"><label for="oNotes">ملاحظات إضافية (اختياري)</label><textarea id="oNotes" rows="2" placeholder="تفاصيل المقاس، ميعاد المعاينة المفضل، أو أي استفسار..."></textarea></div>
+      <div class="order-inspection-card" id="orderInspectionSummaryCard">
+        <div class="oic-head">
+          <span class="oic-title">📋 سعر حجز المعاينة بالليزر</span>
+          <span class="oic-price" id="oicPriceBadge">200 ج.م</span>
+        </div>
+        <div class="oic-note" id="oicNoteText">تُخصم قيمة حجز المعاينة من إجمالي الطلب عند التعاقد والتنفيذ</div>
+      </div>
       <button type="button" class="btn-submit-order shimmer-btn" id="submitBtn" onclick="submitOrder()">✅ تسجيل الطلب وإصدار بوليصة المعاينة الرسمية الآن</button>
     </div>
 
@@ -986,10 +1056,11 @@ select option { background: var(--navy); color: var(--white); }
       <div class="success-icon">🎉</div>
       <h3>تم تسجيل طلبك وإصدار البوليصة الرسمية بنجاح!</h3>
       <div class="order-badge-id" id="orderRefDisplay"></div>
-      <p>تم حفظ بيانات الطلب وإشعار المكتب الفني لشركة الأنوار. يمكنك الآن عرض وطباعة بوليصة طلبك الرسمية المزودة برمز الاستجابة السريعة (QR Code) لتقديمها للمهندس عند رفع المقاسات.</p>
+      <p>تم حفظ بيانات الطلب وإشعار المكتب الفني لشركة الأنوار. يمكنك الآن عرض وطباعة بوليصة طلبك الرسمية لتقديمها للمهندس عند رفع المقاسات.</p>
       <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
-        <button type="button" class="btn-open-waybill" onclick="openWaybillModal()">📄 عرض وطباعة البوليصة الرسمية مع QR Code</button>
+        <button type="button" class="btn-open-waybill" onclick="openWaybillModal()">📄 عرض وطباعة البوليصة الرسمية</button>
         <a id="successWaBtn" class="btn-open-waybill" style="background:#1F9D55;color:#fff;text-decoration:none;" href="#" target="_blank" rel="noopener">💬 إرسال تفاصيل الطلب على واتساب</a>
+        <button type="button" id="newOrderAgainBtn" class="btn-open-waybill" style="background:var(--navy);color:var(--gold);border:1.5px solid var(--gold);" onclick="resetOrderFormForNew()">🔄 تسجيل طلب جديد</button>
       </div>
     </div>
   </div>
@@ -1041,7 +1112,7 @@ select option { background: var(--navy); color: var(--white); }
   <div class="faq-acc-wrap reveal" aria-label="أسئلة شائعة وضمان الأنوار">
     <details class="anwar-acc">
       <summary>🛡️ كيف يتم تفعيل شهادة ضمان شركة الأنوار؟</summary>
-      <div class="acc-body">يتم إصدار بوليصة رسمية برقم مرجعي ورمز QR Code فور تسجيل الطلب، ويحصل العميل على شهادة ضمان معتمدة من شركة الأنوار عند التركيب والتسليم تغطي جودة القطاعات والإكسسوارات.</div>
+      <div class="acc-body">يتم إصدار بوليصة رسمية برقم مرجعي فور تسجيل الطلب، ويحصل العميل على شهادة ضمان معتمدة من شركة الأنوار عند التركيب والتسليم تغطي جودة القطاعات والإكسسوارات.</div>
     </details>
     <details class="anwar-acc">
       <summary>📐 كيف تتم معاينة المقاسات والألوان قبل التنفيذ؟</summary>
@@ -1057,6 +1128,12 @@ select option { background: var(--navy); color: var(--white); }
 <!-- ── WAYBILL / RECEIPT MODAL ────────────────────────── -->
 <div class="waybill-overlay" id="waybillModal" role="dialog" aria-modal="true" aria-label="بوليصة الطلب الرسمية">
   <div class="waybill-modal">
+    <div class="waybill-watermark-bg" aria-hidden="true">
+      <div class="wb-wm-pattern"></div>
+      <div class="wb-wm-halo"></div>
+      <img class="wb-wm-seal" src="images/al_anwar_seal_watermark.png" alt="">
+      <div class="wb-wm-frame"></div>
+    </div>
     <div class="waybill-header">
       <div class="anwar-logo-top">
         <div class="anwar-logo-side en">
@@ -1087,11 +1164,8 @@ select option { background: var(--navy); color: var(--white); }
         <div class="waybill-row"><span class="lbl">المنتج المطلوب:</span><span class="val" id="wbProduct">---</span></div>
         <div class="waybill-row"><span class="lbl">اللون المطلوب:</span><span class="val" id="wbColor">---</span></div>
         <div class="waybill-row"><span class="lbl">الأبعاد المقترحة:</span><span class="val" id="wbDims">---</span></div>
+        <div class="waybill-row" id="wbInspectionRow"><span class="lbl">رسوم حجز المعاينة:</span><span class="val" id="wbInspectionFee">---</span></div>
         <div class="waybill-row"><span class="lbl">ملاحظات العميل:</span><span class="val" id="wbNotes">لا يوجد</span></div>
-      </div>
-      <div class="waybill-qr-box">
-        <div id="qrcode"></div>
-        <span>امسح الرمز للتحقق من الطلب في نظام الأنوار</span>
       </div>
     </div>
 
@@ -1099,6 +1173,10 @@ select option { background: var(--navy); color: var(--white); }
       <div class="waybill-total">
         <div>إجمالي السعر التقديري المبدئي:</div>
         <div class="waybill-total-price" id="wbPrice">0 ج.م</div>
+      </div>
+      <div class="wb-official-stamp" aria-hidden="true">
+        <img src="images/al_anwar_seal_watermark.png" alt="">
+        <span>معتمد · الأنوار</span>
       </div>
       <div class="waybill-actions">
         <button type="button" class="btn-print" onclick="window.print()">🖨️ طباعة البوليصة / PDF</button>
@@ -1187,7 +1265,7 @@ select option { background: var(--navy); color: var(--white); }
           </div>
           <div id="pimPriceContactWrap" style="display:none;width:100%;">
             <div style="font-size:13.5px;font-weight:800;color:var(--gold-light);line-height:1.6;">
-              💬 السعر: برجاء التواصل معنا من خلال الواتساب أو فون نظراً لتغير أسعار الخامات بشكل دوري
+              💬 برجاء التواصل من خلال واتساب أو فون نظراً لتغيرات أسعار الخامات بشكل دوري
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
               <a id="pimContactWa" href="https://wa.me/201121740271" target="_blank" rel="noopener" style="min-height:44px;padding:8px 14px;border-radius:10px;background:#10B981;color:#fff;font-weight:800;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">💬 واتساب المباشر</a>
@@ -1237,10 +1315,11 @@ const catNames = {
   accordion: 'الأبواب الأكورديون',
   photocell: 'الفوتوسيل',
   umbrellas: 'الشماسي المتحركه والمظلات',
-  folding_glass: 'الزجاج الفولدنج والمنطبق'
+  folding_glass: 'الزجاج الفولدنج والمنطبق',
+  custom_cat: 'منتجات إضافية'
 };
 
-const catIcons = { shower: '🚿', shutter: '🛡️', aluminum: '🏢', upvc: '⬜', plisse: '⬜', facades: '🏙️', accordion: '🚪', photocell: '⚡', umbrellas: '☂️', folding_glass: '🔷', handrail: '🛡️', securit: '🔷', doors: '🚪', steel: '⚙️' };
+const catIcons = { shower: '🚿', shutter: '🛡️', aluminum: '🏢', upvc: '⬜', plisse: '⬜', facades: '🏙️', accordion: '🚪', photocell: '⚡', umbrellas: '☂️', folding_glass: '🔷', custom_cat: '✨', handrail: '🛡️', securit: '🔷', doors: '🚪', steel: '⚙️' };
 
 const DEFAULT_PRODUCTS = [
   // ── 1. قسم الكبائن (shower) ─────────────────────────────
@@ -1249,15 +1328,16 @@ const DEFAULT_PRODUCTS = [
     name_ar: 'كبينة شاور أكريلك فولدنج (Folding Acrylic)',
     name_en: 'Folding Acrylic Shower Cabin',
     category: 'shower',
-    description: 'كبائن شاور أكريلك فولدنج قابلة للطي الذكي، مثالية للحمامات والمساحات المدمجة مع إطار ألومنيوم معالج ضد الصدأ وانسيابية تامة في الحركة وحماية كاملة لبخار الماء.',
-    base_price: 3800,
-    price_unit: 'قطعة',
+    description: 'كبائن شاور أكريلك فولدنج قابلة للطي الذكي، متوفرة بأشكال حرف L ودوران وعدل بين حائطين بارتفاع 190 سم أو 150 سم مع إطار ألومنيوم معالج ضد الصدأ.',
+    base_price: 4600,
+    price_unit: 'تبدأ من',
+    price_mode: 'price',
     show_price: true,
     stock: 20,
-    colors: ['أبيض', 'أسود مط', 'فضي ألومنيوم', 'فاميه'],
-    dimensions: '90 × 90 × 190 سم',
-    badge: 'فولدنج طي ذكي',
-    features: ['أكريلك 4مم عالي المتانة', 'نظام فولدنج قابل للطي', 'قطاعات ألومنيوم مانعة للصدأ', 'عزل كامل لبخار الماء'],
+    colors: ['أسود', 'أبيض', 'بيج'],
+    dimensions: 'ارتفاع 190 أو 150 سم — حسب المقاس',
+    badge: 'فولدنج — الأكثر طلباً',
+    features: ['أشكال: حرف L / دوران / عدل بين حائطين', 'ارتفاع ثابت: 190 سم أو 150 سم', 'ألوان الفولدنج المتاحة: أسود / أبيض / بيج', 'عزل كامل لبخار الماء وأكريلك متين'],
     images: [
       'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80',
       'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=800&q=80',
@@ -1271,12 +1351,13 @@ const DEFAULT_PRODUCTS = [
     name_en: 'Polystyrene Shower Cabin',
     category: 'shower',
     description: 'كبائن شاور بولسترين بتصاميم زخرفية أنيقة ومقاومة فائقة للكسر والصدمات مع زوايا مغلقة لمنع تسرب مياه الاستحمام وسهولة تامة في التنظيف اليومي.',
-    base_price: 4200,
+    base_price: 0,
     price_unit: 'قطعة',
-    show_price: true,
+    price_mode: 'contact',
+    show_price: false,
     stock: 20,
     colors: ['أبيض', 'أسود مط', 'فضي ألومنيوم', 'خشبي'],
-    dimensions: '100 × 100 × 190 سم',
+    dimensions: 'حسب المعاينة والمقاس',
     badge: 'مقاوم للكسر',
     features: ['ألواح بولسترين مزخرفة', 'تحمل للصدمات والحرارة', 'إكسسوار انسيابي الحركة', 'سهولة فائقة في التنظيف'],
     images: [
@@ -1290,12 +1371,13 @@ const DEFAULT_PRODUCTS = [
     name_en: 'Securit 10mm Glass Shower Cabin',
     category: 'shower',
     description: 'قمة الفخامة للحمامات الملكية: زجاج سيكوريت مقسى 10مم (شفاف أو فاميه أو مصنفر ليزر) مع مقابض ومفصلات ستانلس ستيل 304 أصلي مقاوم للصدأ.',
-    base_price: 5400,
+    base_price: 0,
     price_unit: 'قطعة',
-    show_price: true,
+    price_mode: 'contact',
+    show_price: false,
     stock: 20,
     colors: ['شفاف', 'فاميه', 'مصنفر ليزر', 'أسود مط'],
-    dimensions: '120 × 90 × 195 سم',
+    dimensions: 'تفصيل بالليزر حسب المعاينة',
     badge: 'فخامة ملكية',
     features: ['زجاج 10مم سيكوريت مقسى', 'إكسسوار ستانلس ستيل 304', 'مانع تسرب مغناطيسي', 'تفصيل على المقاس بالليزر'],
     images: [
@@ -1654,20 +1736,69 @@ const DEFAULT_PRODUCTS = [
   }
 ];
 
+function isFoldingShowerProduct(p) {
+  if (!p) return false;
+  if (p.id === 'prod_shower_1') return true;
+  if (p.category !== 'shower') return false;
+  const txt = `${p.name_ar || ''} ${p.name_en || ''}`.toLowerCase();
+  return /فولدنج|أكريلك|أكريليك|folding|acrylic/.test(txt);
+}
+
+function normalizeStorefrontProducts(list) {
+  const arr = Array.isArray(list) ? list : [];
+  const needPolicy = localStorage.getItem('alanwar_pricing_policy_v2') !== '1';
+  let changed = false;
+  const out = arr.map(p => {
+    if (!p || typeof p !== 'object') return p;
+    if (!p._adminSaved && !isFoldingShowerProduct(p) && p.id && String(p.id).startsWith('prod_') && !p.price_mode) {
+      changed = true;
+      p = Object.assign({}, p, { base_price: 0, price_mode: 'contact', show_price: false });
+    }
+    if (!needPolicy || p._adminSaved) return p;
+    changed = true;
+    if (isFoldingShowerProduct(p)) {
+      return Object.assign({}, p, {
+        base_price: 4600,
+        price_unit: 'تبدأ من',
+        price_mode: 'price',
+        show_price: true,
+        colors: ['أسود', 'أبيض', 'بيج'],
+        dimensions: 'ارتفاع 190 أو 150 سم — حسب المقاس',
+        badge: 'فولدنج — الأكثر طلباً',
+        features: ['أشكال: حرف L / دوران / عدل بين حائطين', 'ارتفاع ثابت: 190 سم أو 150 سم', 'ألوان الفولدنج المتاحة: أسود / أبيض / بيج', 'عزل كامل لبخار الماء وأكريلك متين']
+      });
+    }
+    return Object.assign({}, p, {
+      base_price: 0,
+      price_mode: 'contact',
+      show_price: false
+    });
+  });
+  if (needPolicy) {
+    try {
+      localStorage.setItem('alanwar_pricing_policy_v2', '1');
+      if (changed) localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(out));
+    } catch (e) {}
+  }
+  return out;
+}
+
 function getStoredProducts() {
   const saved = localStorage.getItem(STORAGE_KEY_PRODUCTS);
   if (!saved) {
-    localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(DEFAULT_PRODUCTS));
+    const seeded = normalizeStorefrontProducts(DEFAULT_PRODUCTS);
+    localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(seeded));
     try { localStorage.setItem('alanwar_cat_seed_v3', '1'); } catch (e) {}
-    return DEFAULT_PRODUCTS;
+    return seeded;
   }
   try {
     const parsed = JSON.parse(saved);
     // If the storage only has the old 6 items, automatically upgrade to our master items!
     if (parsed.length <= 6 && !parsed.some(p => p.category === 'upvc' || p.category === 'shutter')) {
-      localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(DEFAULT_PRODUCTS));
+      const seeded = normalizeStorefrontProducts(DEFAULT_PRODUCTS);
+      localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(seeded));
       try { localStorage.setItem('alanwar_cat_seed_v3', '1'); } catch (e) {}
-      return DEFAULT_PRODUCTS;
+      return seeded;
     }
     if (localStorage.getItem('alanwar_cat_seed_v3') !== '1') {
       const seedIds = ['prod_photocell_1', 'prod_photocell_2', 'prod_photocell_3', 'prod_umbrella_1', 'prod_folding_glass_1'];
@@ -1693,8 +1824,8 @@ function getStoredProducts() {
       if (changed2) localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(parsed));
       localStorage.setItem('alanwar_photocell_sta21_v2', '1');
     }
-    return parsed;
-  } catch(e) { return DEFAULT_PRODUCTS; }
+    return normalizeStorefrontProducts(parsed);
+  } catch(e) { return normalizeStorefrontProducts(DEFAULT_PRODUCTS); }
 }
 
 function getStoredOrders() {
@@ -1823,6 +1954,11 @@ function applySiteSettings() {
       if (s.catPhotocell) { document.getElementById('dynCatPhotocell').textContent = s.catPhotocell; catNames.photocell = s.catPhotocell; }
       if (s.catUmbrellas) { document.getElementById('dynCatUmbrellas').textContent = s.catUmbrellas; catNames.umbrellas = s.catUmbrellas; }
       if (s.catFoldingGlass) { document.getElementById('dynCatFoldingGlass').textContent = s.catFoldingGlass; catNames.folding_glass = s.catFoldingGlass; }
+      if (s.catCustom) {
+        const dynCustom = document.getElementById('dynCatCustom');
+        if (dynCustom) dynCustom.textContent = s.catCustom;
+        catNames.custom_cat = s.catCustom;
+      }
 
       if (s.catImages && typeof s.catImages === 'object') {
         const iconMap = {
@@ -1834,7 +1970,8 @@ function applySiteSettings() {
           accordion: ['dynCatIconAccordion', '🚪', 'الأبواب الأكورديون', ''],
           photocell: ['dynCatIconPhotocell', '⚡', 'الفوتوسيل', 'images/sta21_cover.jpg'],
           umbrellas: ['dynCatIconUmbrellas', '☂️', 'الشماسي المتحركه والمظلات', 'images/cat_umbrellas.jpg'],
-          folding_glass: ['dynCatIconFoldingGlass', '🔷', 'الزجاج الفولدنج والمنطبق', 'images/cat_folding_glass.jpg']
+          folding_glass: ['dynCatIconFoldingGlass', '🔷', 'الزجاج الفولدنج والمنطبق', 'images/cat_folding_glass.jpg'],
+          custom_cat: ['dynCatIconCustom', '✨', s.catCustom || 'منتجات إضافية', '']
         };
         Object.keys(iconMap).forEach(k => {
           const el = document.getElementById(iconMap[k][0]);
@@ -1891,9 +2028,9 @@ function applySiteSettings() {
         dynTechEmail.textContent = techEmail;
         dynTechEmail.href = `mailto:${techEmail}`;
       }
-      if (s.socialFb) document.getElementById('dynSocialFb').href = s.socialFb;
-      if (s.socialInsta) document.getElementById('dynSocialInsta').href = s.socialInsta;
-      if (s.socialTiktok) document.getElementById('dynSocialTiktok').href = s.socialTiktok;
+      syncSocialAnchor('dynSocialFb', s.socialFb);
+      syncSocialAnchor('dynSocialInsta', s.socialInsta);
+      syncSocialAnchor('dynSocialTiktok', s.socialTiktok);
       if (s.socialWa) {
         let waNum = s.socialWa.replace(/\D/g, '');
         if (waNum.startsWith('01') && waNum.length === 11) waNum = '20' + waNum.substring(1);
@@ -1902,6 +2039,8 @@ function applySiteSettings() {
       }
 
       if (typeof syncCabinCalcRatesFromSettings === 'function') syncCabinCalcRatesFromSettings(s);
+      if (typeof syncInspectionCfgFromSettings === 'function') syncInspectionCfgFromSettings(s);
+      if (typeof syncInspectionZonesFromSettings === 'function') syncInspectionZonesFromSettings(s);
       if (typeof calculatePrice === 'function' && document.getElementById('calcResult')?.classList.contains('show')) calculatePrice();
     } catch (e) {
       console.error("Error in applySiteSettings:", e);
@@ -1909,9 +2048,42 @@ function applySiteSettings() {
       setTimeout(observeReveal, 50);
     }
   } else {
+    syncSocialAnchor('dynSocialFb', '');
+    syncSocialAnchor('dynSocialInsta', '');
+    syncSocialAnchor('dynSocialTiktok', '');
+    if (typeof syncInspectionCfgFromSettings === 'function') syncInspectionCfgFromSettings({});
+    if (typeof syncInspectionZonesFromSettings === 'function') syncInspectionZonesFromSettings({});
     setTimeout(observeReveal, 50);
   }
 }
+function syncSocialAnchor(id, rawUrl) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let u = String(rawUrl || '').trim();
+  if (u && u !== '#') {
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    el.href = u;
+    el.dataset.hasUrl = '1';
+  } else {
+    el.href = '#';
+    el.dataset.hasUrl = '0';
+  }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  ['dynSocialFb', 'dynSocialInsta', 'dynSocialTiktok'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.dataset.socialGuarded) {
+      el.dataset.socialGuarded = '1';
+      el.addEventListener('click', (e) => {
+        const href = el.getAttribute('href') || '';
+        if (el.dataset.hasUrl !== '1' || !href || href === '#') {
+          e.preventDefault();
+          showToast('💬 تواصل معنا مباشرة عبر واتساب أو الهاتف الموضح بالأسفل');
+        }
+      });
+    }
+  });
+});
 window.applySiteSettings = applySiteSettings;
 
 function hasTrackedStock(p) {
@@ -1927,11 +2099,16 @@ function getStockBadgeHTML(p) {
   return `<span class="stock-pill in">📦 المخزن: ${st}</span>`;
 }
 
+function getProductPriceMode(p) {
+  if (!p) return 'contact';
+  if (p.price_mode === 'none' || p.price_mode === 'hidden') return 'none';
+  if (p.price_mode === 'contact') return 'contact';
+  if (p.price_mode === 'price') return 'price';
+  return (p.category === 'shower' || p.show_price === true) ? 'price' : 'contact';
+}
+
 function isProductPriceVisible(p) {
-  if (!p) return false;
-  if (p.price_mode === 'contact') return false;
-  if (p.price_mode === 'price') return true;
-  return p.category === 'shower' || p.show_price === true;
+  return getProductPriceMode(p) === 'price';
 }
 
 function populateOrderProductSelect() {
@@ -1958,28 +2135,81 @@ function getSelectedOrderProduct() {
   return allProducts.find(p => (pid && p.id === pid) || p.name_ar === sel.value) || null;
 }
 
+function getSiteContactChannels() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}'); } catch (e) {}
+  let waNum = String(s.socialWa || '201121740271').replace(/\D/g, '') || '201121740271';
+  if (waNum.startsWith('01') && waNum.length === 11) waNum = '20' + waNum.substring(1);
+  else if (waNum.startsWith('1') && waNum.length === 10) waNum = '20' + waNum;
+  const telNum = String(s.complaintPhone || s.techPhone || '01121740271').trim() || '01121740271';
+  return { waNum, telNum };
+}
+
+function bookProductInspection(pid) {
+  const p = allProducts.find(x => x.id === pid);
+  if (!p) return;
+  const sel = document.getElementById('oProduct');
+  if (sel) {
+    if (Array.from(sel.options).some(o => o.value === p.name_ar)) {
+      sel.value = p.name_ar;
+    } else {
+      const opt = document.createElement('option');
+      opt.value = p.name_ar; opt.text = p.name_ar; opt.setAttribute('data-pid', p.id); opt.selected = true;
+      sel.appendChild(opt);
+    }
+    onOrderProductChange();
+  }
+  const priceMode = getProductPriceMode(p);
+  const showPrice = priceMode === 'price';
+  calcPrefill = {
+    product: p.name_ar,
+    price: (showPrice && !isFoldingShowerProduct(p)) ? Number(p.base_price) : 0,
+    notes: `حجز معاينة: ${p.name_ar}`
+  };
+  document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+  showToast(`✅ تم اختيار «${p.name_ar}» — سجّل بياناتك لإتمام حجز المعاينة`);
+}
+window.bookProductInspection = bookProductInspection;
+
 function onOrderProductChange() {
   const p = getSelectedOrderProduct();
   const infoBox = document.getElementById('oProductInfo');
   const colorSel = document.getElementById('oColor');
+  const isFold = isFoldingShowerProduct(p);
+  const shapeRow = document.getElementById('oCabinShapeRow');
+  if (shapeRow) shapeRow.style.display = isFold ? '' : 'none';
+  const heightSel = document.getElementById('oHeight');
+  if (heightSel) {
+    const prevH = heightSel.value;
+    const hOpts = isFold ? ['190', '150'] : ['190', '180', '200', '220', '150', '120', '100'];
+    heightSel.innerHTML = hOpts.map(v => `<option value="${v}">${v} سم</option>`).join('');
+    heightSel.value = hOpts.includes(prevH) ? prevH : '190';
+  }
   if (colorSel) {
     const prevColor = colorSel.value;
-    const cols = (p && Array.isArray(p.colors) && p.colors.length)
-      ? p.colors
-      : ['أبيض', 'أسود مط', 'فضي ألومنيوم', 'فاميه', 'شفاف', 'خشبي'];
+    const cols = isFold
+      ? ['أسود', 'أبيض', 'بيج']
+      : ((p && Array.isArray(p.colors) && p.colors.length)
+        ? p.colors
+        : ['أبيض', 'أسود مط', 'فضي ألومنيوم', 'فاميه', 'شفاف', 'خشبي']);
     colorSel.innerHTML = '<option value="">-- اختر اللون --</option>' +
       cols.map(c => `<option value="${c}">${c}</option>`).join('') +
-      '<option value="لون خاص">لون خاص (اكتبه بالأسفل)</option>';
+      '<option value="يُحدد أثناء المعاينة">يُحدد أثناء المعاينة</option>' +
+      (isFold ? '' : '<option value="لون خاص">لون خاص (اكتبه بالأسفل)</option>');
     if (prevColor && Array.from(colorSel.options).some(o => o.value === prevColor)) colorSel.value = prevColor;
     onOrderColorChange();
   }
+  if (typeof updateOrderInspectionSummary === 'function') updateOrderInspectionSummary();
   if (infoBox) {
     if (!p) { infoBox.hidden = true; return; }
     const parts = [];
-    if (isProductPriceVisible(p) && p.base_price) {
-      parts.push(`💰 السعر: ${Number(p.base_price).toLocaleString()} ج.م / ${p.price_unit || 'قطعة'}`);
-    } else {
-      parts.push('💬 السعر: برجاء التواصل معنا من خلال الواتساب أو فون نظراً لتغير أسعار الخامات بشكل دوري');
+    const pMode = getProductPriceMode(p);
+    if (pMode === 'price' && p.base_price) {
+      parts.push(isFold
+        ? `💰 السعر يبدأ من: ${Number(p.base_price).toLocaleString()} ج.م (حسب المقاس)`
+        : `💰 السعر: ${Number(p.base_price).toLocaleString()} ج.م / ${p.price_unit || 'قطعة'}`);
+    } else if (pMode === 'contact') {
+      parts.push('💬 برجاء التواصل من خلال واتساب أو فون نظراً لتغيرات أسعار الخامات بشكل دوري');
     }
     if (hasTrackedStock(p)) {
       parts.push(Number(p.stock) > 0 ? `📦 المتبقي بالمخزن: ${p.stock}` : '❌ نفدت الكمية');
@@ -1998,7 +2228,7 @@ function onOrderColorChange() {
 }
 
 function onOrderQtyOrSizeChange() {
-  /* تحديث فوري لو هناك احتياج مستقبلاً */
+  if (typeof updateOrderInspectionSummary === 'function') updateOrderInspectionSummary();
 }
 
 function loadProducts(cat) {
@@ -2066,7 +2296,8 @@ function renderProducts(prods) {
     const rawImgs = Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images || '[]') : []);
     const imgs = rawImgs.slice(0, 4);
     const icon = catIcons[p.category] || '📦';
-    const showPrice = isProductPriceVisible(p);
+    const priceMode = getProductPriceMode(p);
+    const showPrice = priceMode === 'price';
     const outOfStock = hasTrackedStock(p) && Number(p.stock) <= 0;
     const colorsList = Array.isArray(p.colors) && p.colors.length ? p.colors : [];
 
@@ -2087,6 +2318,8 @@ function renderProducts(prods) {
       <button type="button" class="slider-btn slider-next" aria-label="الصورة التالية" onclick="event.stopPropagation(); slideCard(this, 1)">‹</button>` : '';
 
     const feats = Array.isArray(p.features) ? p.features : (typeof p.features === 'string' ? JSON.parse(p.features || '[]') : []);
+    const dispProdName = (currentSiteLang === 'en' && p.name_en) ? p.name_en : p.name_ar;
+    const altProdName = (currentSiteLang === 'en' && p.name_en) ? p.name_en : p.name_ar;
     const compactTags = [];
     if (p.dimensions) compactTags.push(`<span class="feat-tag">📐 ${p.dimensions}</span>`);
     if (colorsList.length) compactTags.push(`<span class="feat-tag">🎨 ${colorsList.slice(0, 2).join('، ')}${colorsList.length > 2 ? '…' : ''}</span>`);
@@ -2105,19 +2338,34 @@ function renderProducts(prods) {
       <div class="product-body">
         <div>
           <div class="product-title-head">
-            <h3>${p.name_ar}</h3>
+            <h3>${dispProdName}</h3>
             ${getStockBadgeHTML(p)}
           </div>
-          <div class="en-name">${p.name_en || ''}</div>
+          <div class="en-name">${currentSiteLang === 'en' ? '' : (p.name_en || '')}</div>
           <p>${p.description || ''}</p>
           <div class="product-features">${compactTags.join('')}</div>
         </div>
-        <div class="product-footer" onclick="event.stopPropagation();">
-          ${showPrice
-            ? `<div><div class="price-from">السعر التقديري</div><div class="price-value">${Number(p.base_price).toLocaleString()} <span class="price-unit">ج.م / ${p.price_unit}</span></div></div>`
-            : `<div class="price-contact-msg">💬 برجاء التواصل معنا من خلال الواتساب أو فون نظراً لتغير أسعار الخامات بشكل دوري</div>`
+        <div class="product-footer${priceMode === 'contact' ? ' is-contact-footer' : ''}" onclick="event.stopPropagation();">
+          ${priceMode === 'price'
+            ? `<div><div class="price-from">${p.price_unit === 'تبدأ من' ? 'يبدأ من' : 'السعر التقديري'}</div><div class="price-value">${Number(p.base_price).toLocaleString()} <span class="price-unit">${p.price_unit === 'تبدأ من' ? 'ج.م' : 'ج.م / ' + p.price_unit}</span></div></div>
+               <button type="button" class="btn-calc" onclick="openProductInfoModal('${p.id}')"><span>🏷️</span> ${outOfStock ? 'المواصفات (نفد)' : (isFoldingShowerProduct(p) ? 'احسب مقاسك واطلب' : 'التفاصيل والطلب')}</button>`
+            : (priceMode === 'contact'
+              ? (() => {
+                  const ch = getSiteContactChannels();
+                  const waHref = `https://wa.me/${ch.waNum}?text=${encodeURIComponent('استفسار عن سعر: ' + p.name_ar)}`;
+                  return `<div class="contact-footer-actions">
+                    <button type="button" class="btn-calc" style="width:100%;justify-content:center;" onclick="bookProductInspection('${p.id}')"><span>📋</span> حجز معاينة</button>
+                    <div class="btn-contact-quote-box">
+                      <span>💬 برجاء التواصل من خلال واتساب أو فون نظراً لتغيرات أسعار الخامات بشكل دوري</span>
+                      <div class="contact-channels-row">
+                        <a class="btn-channel-wa" href="${waHref}" target="_blank" rel="noopener">💬 واتساب</a>
+                        <a class="btn-channel-tel" href="tel:${ch.telNum}">📞 فون</a>
+                      </div>
+                    </div>
+                  </div>`;
+                })()
+              : `<button type="button" class="btn-calc" onclick="bookProductInspection('${p.id}')" style="width:100%;justify-content:center;"><span>📋</span> ${outOfStock ? 'المواصفات (نفد)' : 'حجز معاينة'}</button>`)
           }
-          <button type="button" class="btn-calc" onclick="openProductInfoModal('${p.id}')" style="${!showPrice ? 'width:100%; justify-content:center;' : ''}"><span>🏷️</span> ${outOfStock ? 'المواصفات (نفد)' : (showPrice ? 'التفاصيل والطلب' : 'المواصفات والتواصل')}</button>
         </div>
       </div>
     </div>`;
@@ -2135,9 +2383,9 @@ function openProductInfoModal(pid) {
   pimImages = (Array.isArray(p.images) ? p.images : (typeof p.images === 'string' ? JSON.parse(p.images || '[]') : [])).slice(0, 4);
   pimIdx = 0;
 
-  document.getElementById('pimNameAr').textContent = p.name_ar;
-  document.getElementById('pimTitleSide').textContent = p.name_ar;
-  document.getElementById('pimNameEnSide').textContent = p.name_en || 'Al-Anwar Premium Product';
+  document.getElementById('pimNameAr').textContent = (currentSiteLang === 'en' && p.name_en) ? p.name_en : p.name_ar;
+  document.getElementById('pimTitleSide').textContent = (currentSiteLang === 'en' && p.name_en) ? p.name_en : p.name_ar;
+  document.getElementById('pimNameEnSide').textContent = (currentSiteLang === 'en') ? 'Al-Anwar Certified Collection' : (p.name_en || 'Al-Anwar Premium Product');
   document.getElementById('pimCatBadge').textContent = catNames[p.category] || 'منتجات الأنوار';
   document.getElementById('pimStockRow').innerHTML = getStockBadgeHTML(p);
   document.getElementById('pimPriceVal').textContent = Number(p.base_price).toLocaleString();
@@ -2163,14 +2411,16 @@ function openProductInfoModal(pid) {
   }
   slidePimTo(0);
 
-  const showPrice = isProductPriceVisible(p);
-  document.querySelector('.prod-info-pricebox').style.display = 'flex';
+  const priceMode = getProductPriceMode(p);
+  const showPrice = priceMode === 'price';
+  const priceBoxEl = document.querySelector('.prod-info-pricebox');
+  if (priceBoxEl) priceBoxEl.style.display = priceMode === 'none' ? 'none' : 'flex';
   const normWrap = document.getElementById('pimPriceNormalWrap');
   const contWrap = document.getElementById('pimPriceContactWrap');
-  if (normWrap) normWrap.style.display = showPrice ? 'flex' : 'none';
+  if (normWrap) normWrap.style.display = priceMode === 'price' ? 'flex' : 'none';
   if (contWrap) {
-    contWrap.style.display = showPrice ? 'none' : 'block';
-    if (!showPrice) {
+    contWrap.style.display = priceMode === 'contact' ? 'block' : 'none';
+    if (priceMode === 'contact') {
       let s = {};
       try { s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}'); } catch (e) {}
       let waNum = (s.socialWa || '201121740271').replace(/\D/g, '');
@@ -2183,15 +2433,15 @@ function openProductInfoModal(pid) {
     }
   }
   const calcBtn = document.getElementById('pimBtnCalc');
-  const isCabinCalcItem = p.category === 'shower' && /أكريلك|أكريليك|فولدنج|بوليسترين|بولسترين|acrylic|folding|polystyrene/i.test(`${p.name_ar || ''} ${p.name_en || ''}`);
-  calcBtn.style.display = (showPrice && isCabinCalcItem) ? 'flex' : 'none';
+  const matchedCalcKey = (typeof findMatchingCalcKey === 'function') ? findMatchingCalcKey(p) : null;
+  calcBtn.style.display = (showPrice && matchedCalcKey) ? 'flex' : 'none';
 
   const outOfStock = hasTrackedStock(p) && Number(p.stock) <= 0;
   const orderBtn = document.getElementById('pimBtnOrder');
   orderBtn.disabled = outOfStock;
   orderBtn.innerHTML = outOfStock
     ? '<span>❌</span> نفدت الكمية المتاحة في المخزن حالياً'
-    : '<span>📋</span> اطلب بوليصة معاينة رسمية لهذا المنتج الآن ←';
+    : (priceMode === 'contact' ? '<span>📋</span> حجز معاينة لهذا المنتج الآن ←' : '<span>📋</span> اطلب بوليصة معاينة رسمية لهذا المنتج الآن ←');
 
   calcBtn.onclick = () => {
     closeProductInfoModal();
@@ -2200,18 +2450,7 @@ function openProductInfoModal(pid) {
   orderBtn.onclick = () => {
     if (outOfStock) return;
     closeProductInfoModal();
-    const sel = document.getElementById('oProduct');
-    if (Array.from(sel.options).some(o => o.value === p.name_ar)) {
-      sel.value = p.name_ar;
-    } else {
-      const opt = document.createElement('option');
-      opt.value = p.name_ar; opt.text = p.name_ar; opt.setAttribute('data-pid', p.id); opt.selected = true;
-      sel.appendChild(opt);
-    }
-    onOrderProductChange();
-    calcPrefill = { product: p.name_ar, price: p.base_price, notes: `طلب خاص للمنتج: ${p.name_ar} (بسعر ${p.base_price} ج.م / ${p.price_unit})` };
-    document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
-    showToast(`✅ تم اختيار المنتج: ${p.name_ar}، اختر اللون وسجل بياناتك لإصدار البوليصة`);
+    bookProductInspection(p.id);
   };
 
   document.getElementById('productInfoModal').classList.add('open');
@@ -2316,94 +2555,415 @@ function filterProducts(cat, tabEl) {
   loadProducts(window.__currentIdxCat);
 }
 
-const priceRules = {
-  shower_acrylic:     { base: 0.38, byArea: true, label: 'قسم الكبائن — كبينة شاور أكريلك' },
-  shower_folding:     { base: 0.38, byArea: true, label: 'قسم الكبائن — كبينة شاور فولدنج' },
-  shower_polystyrene: { base: 0.42, byArea: true, label: 'قسم الكبائن — كبينة شاور بوليسترين' }
+const DEFAULT_FOLDING_CFG = {
+  fixedPrice: 4600,
+  h190MaxSpan: 175,
+  h190Rate: 1400,
+  h150MaxSpan: 205,
+  h150Rate: 1500
+};
+let foldingCalcCfg = Object.assign({}, DEFAULT_FOLDING_CFG);
+
+const CALC_SHAPE_LABELS = {
+  L: 'حرف L (زاوية بضلعين)',
+  curved: 'دوران (ركنة دائرية)',
+  straight: 'عدل بين حائطين'
 };
 
 function syncCabinCalcRatesFromSettings(s) {
-  if (!s || typeof priceRules === 'undefined') return;
-  const legacy = (s.prcShower && Number(s.prcShower) !== 4500) ? Number(s.prcShower) : 0;
-  const acrylic = Number(s.prcShowerAcrylic) || legacy || 3800;
-  const folding = Number(s.prcShowerFolding) || legacy || 3800;
-  const poly = Number(s.prcShowerPolystyrene) || 4200;
-  if (acrylic > 0) priceRules.shower_acrylic.base = Number((acrylic / 10000).toFixed(6));
-  if (folding > 0) priceRules.shower_folding.base = Number((folding / 10000).toFixed(6));
-  if (poly > 0) priceRules.shower_polystyrene.base = Number((poly / 10000).toFixed(6));
+  s = s || {};
+  const f = (s.foldingCalc && typeof s.foldingCalc === 'object') ? s.foldingCalc : s;
+  foldingCalcCfg = {
+    fixedPrice: Math.max(100, Number(f.fixedPrice || f.foldFixedPrice) || DEFAULT_FOLDING_CFG.fixedPrice),
+    h190MaxSpan: Math.max(1, Number(f.h190MaxSpan || f.fold190MaxSpan) || DEFAULT_FOLDING_CFG.h190MaxSpan),
+    h190Rate: Math.max(100, Number(f.h190Rate || f.fold190Rate) || DEFAULT_FOLDING_CFG.h190Rate),
+    h150MaxSpan: Math.max(1, Number(f.h150MaxSpan || f.fold150MaxSpan) || DEFAULT_FOLDING_CFG.h150MaxSpan),
+    h150Rate: Math.max(100, Number(f.h150Rate || f.fold150Rate) || DEFAULT_FOLDING_CFG.h150Rate)
+  };
 }
 
-function resolveCabinCalcKey(catOrName) {
-  const raw = String(catOrName || '').toLowerCase();
-  if (raw === 'shower_acrylic' || raw === 'shower_folding' || raw === 'shower_polystyrene') return raw;
-  if (/بوليسترين|بولسترين|polystyrene/.test(raw)) return 'shower_polystyrene';
-  if (/فولدنج|folding/.test(raw) && !/أكريلك|أكريليك|acrylic/.test(raw)) return 'shower_folding';
-  return 'shower_acrylic';
+function computeFoldingCabinPrice({ shape, heightCm, widthCm, lengthCm, qty }) {
+  const sh = shape || 'L';
+  const h = Number(heightCm) === 150 ? 150 : 190;
+  const w = Math.max(0, parseFloat(widthCm) || 0);
+  const l = Math.max(0, parseFloat(lengthCm) || 0);
+  const q = Math.max(1, parseInt(qty, 10) || 1);
+  const totalSpan = w + l;
+  const cfg = foldingCalcCfg;
+
+  let unitPrice = cfg.fixedPrice;
+  if (h === 190) {
+    if (totalSpan > cfg.h190MaxSpan) {
+      unitPrice = Math.round(((totalSpan * 190) / 10000) * cfg.h190Rate);
+    }
+  } else {
+    if (totalSpan > cfg.h150MaxSpan) {
+      unitPrice = Math.round(((totalSpan * 150) / 10000) * cfg.h150Rate);
+    }
+  }
+  return {
+    shape: sh,
+    shapeLabel: CALC_SHAPE_LABELS[sh] || CALC_SHAPE_LABELS.L,
+    height: h,
+    width: w,
+    length: l,
+    totalSpan,
+    qty: q,
+    unitPrice,
+    grandTotal: Math.round(unitPrice * q)
+  };
+}
+
+function setCalcShape(sh) {
+  const shape = CALC_SHAPE_LABELS[sh] ? sh : 'L';
+  const inp = document.getElementById('calcShape');
+  if (inp) inp.value = shape;
+  document.querySelectorAll('[data-calc-shape]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-calc-shape') === shape);
+  });
+  document.getElementById('calcResult').classList.remove('show');
+}
+window.setCalcShape = setCalcShape;
+
+function setCalcHeight(h) {
+  const height = Number(h) === 150 ? 150 : 190;
+  const inp = document.getElementById('calcH');
+  if (inp) inp.value = String(height);
+  document.querySelectorAll('[data-calc-height]').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.getAttribute('data-calc-height')) === height);
+  });
+  document.getElementById('calcResult').classList.remove('show');
+}
+window.setCalcHeight = setCalcHeight;
+
+function setCalcColor(col) {
+  const color = ['أسود', 'أبيض', 'بيج'].includes(col) ? col : 'أسود';
+  const inp = document.getElementById('calcColor');
+  if (inp) inp.value = color;
+  document.querySelectorAll('[data-calc-color]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-calc-color') === color);
+  });
+  document.getElementById('calcResult').classList.remove('show');
+}
+window.setCalcColor = setCalcColor;
+
+function findMatchingCalcKey(p) {
+  return isFoldingShowerProduct(p) ? 'folding' : null;
+}
+
+const DEFAULT_INSPECTION_CFG = {
+  enabled: true,
+  price: 200,
+  applyTo: 'all',
+  calcMode: 'separate',
+  note: 'تُخصم قيمة حجز المعاينة من إجمالي الطلب عند التعاقد والتنفيذ'
+};
+let inspectionCfg = Object.assign({}, DEFAULT_INSPECTION_CFG);
+
+function syncInspectionCfgFromSettings(s) {
+  s = s || {};
+  const ic = (s.inspectionPricing && typeof s.inspectionPricing === 'object') ? s.inspectionPricing : {};
+  const priceNum = ic.price !== undefined && ic.price !== null && ic.price !== '' ? Number(ic.price) : DEFAULT_INSPECTION_CFG.price;
+  const cleanPrice = isNaN(priceNum) ? DEFAULT_INSPECTION_CFG.price : Math.max(0, Math.round(priceNum));
+  const enabled = ic.enabled !== false && cleanPrice > 0;
+  inspectionCfg = {
+    enabled: enabled,
+    price: enabled ? cleanPrice : 0,
+    applyTo: ['all', 'unpriced_or_inspection', 'inspection_only'].includes(ic.applyTo) ? ic.applyTo : DEFAULT_INSPECTION_CFG.applyTo,
+    calcMode: ['separate', 'add_to_total'].includes(ic.calcMode) ? ic.calcMode : DEFAULT_INSPECTION_CFG.calcMode,
+    note: ic.note !== undefined ? String(ic.note) : DEFAULT_INSPECTION_CFG.note
+  };
+  updateHubInspectionPill();
+  updateOrderInspectionSummary();
+}
+
+function computeInspectionFeeForOrder(prodObj, serviceType) {
+  const cfg = inspectionCfg || DEFAULT_INSPECTION_CFG;
+  if (!cfg.enabled || cfg.price <= 0) {
+    return { fee: 0, applied: false, calcMode: cfg.calcMode, note: cfg.note || '' };
+  }
+  const srv = String(serviceType || '').trim();
+  const isInspOnly = srv === 'حجز معاينة فقط' || srv === 'معاينة ليزر';
+  const pMode = prodObj ? getProductPriceMode(prodObj) : 'none';
+  let applies = true;
+  if (cfg.applyTo === 'inspection_only') {
+    applies = isInspOnly;
+  } else if (cfg.applyTo === 'unpriced_or_inspection') {
+    applies = isInspOnly || pMode !== 'price';
+  }
+  return {
+    fee: applies ? cfg.price : 0,
+    applied: applies,
+    calcMode: cfg.calcMode,
+    note: cfg.note || ''
+  };
+}
+
+function updateHubInspectionPill() {
+  const pill = document.getElementById('hubInspectionPricePill');
+  if (!pill) return;
+  const cfg = inspectionCfg || DEFAULT_INSPECTION_CFG;
+  if (cfg.enabled && cfg.price > 0) {
+    pill.textContent = `📋 سعر حجز المعاينة: ${cfg.price.toLocaleString()} ج.م`;
+    pill.classList.remove('is-free');
+  } else {
+    pill.textContent = '🆓 المعاينة مجانية (0 ج.م)';
+    pill.classList.add('is-free');
+  }
+}
+
+function updateOrderInspectionSummary() {
+  const card = document.getElementById('orderInspectionSummaryCard');
+  const badge = document.getElementById('oicPriceBadge');
+  const noteEl = document.getElementById('oicNoteText');
+  if (!card || !badge || !noteEl) return;
+
+  const prodObj = typeof getSelectedOrderProduct === 'function' ? getSelectedOrderProduct() : null;
+  const srvType = (document.getElementById('oServiceType') || {}).value || '';
+  const cfg = inspectionCfg || DEFAULT_INSPECTION_CFG;
+  const res = computeInspectionFeeForOrder(prodObj, srvType);
+
+  card.classList.toggle('is-free', !cfg.enabled || cfg.price <= 0 || !res.applied);
+  if (!cfg.enabled || cfg.price <= 0) {
+    badge.textContent = 'مجانية (0 ج.م)';
+    noteEl.textContent = cfg.note || 'حجز المعاينة بالليزر مجاني حالياً — يمكنك طلب البوليصة فوراً.';
+    return;
+  }
+  if (!res.applied) {
+    badge.textContent = 'غير مطبقة على هذا الاختيار';
+    const why = cfg.applyTo === 'inspection_only'
+      ? `تُطبّق رسوم المعاينة (${cfg.price.toLocaleString()} ج.م) عند اختيار خدمة «حجز معاينة فقط».`
+      : `تُطبّق رسوم المعاينة (${cfg.price.toLocaleString()} ج.م) على طلبات المعاينة أو المنتجات بدون تسعير مسبق.`;
+    noteEl.textContent = why;
+    return;
+  }
+  badge.textContent = `${res.fee.toLocaleString()} ج.م`;
+  const modeSuffix = res.calcMode === 'add_to_total'
+    ? ' (تُضاف تلقائياً إلى إجمالي البوليصة)'
+    : ' (تظهر كبند مستقل في البوليصة)';
+  noteEl.textContent = (cfg.note ? cfg.note : 'رسوم زيارة مهندس المعاينة ورفع المقاسات بالليزر') + modeSuffix;
+}
+window.updateOrderInspectionSummary = updateOrderInspectionSummary;
+
+const DEFAULT_INSPECTION_ZONES = {
+  mode: 'all',
+  scope: 'inspection_and_install',
+  disabledGovs: [],
+  disabledDistricts: {},
+  customDistricts: {},
+  unavailableMsg: 'عذراً، خدمة المعاينة غير متاحة حالياً في هذه المحافظة أو المنطقة — يمكنك اختيار «شحن فقط» أو التواصل معنا واتساب.'
+};
+let inspectionZonesCfg = Object.assign({}, DEFAULT_INSPECTION_ZONES);
+let lastZoneAlertReason = '';
+
+function syncInspectionZonesFromSettings(s) {
+  s = s || {};
+  const z = (s.inspectionZones && typeof s.inspectionZones === 'object') ? s.inspectionZones : {};
+  const disabledDistMap = {};
+  if (z.disabledDistricts && typeof z.disabledDistricts === 'object') {
+    Object.keys(z.disabledDistricts).forEach(g => {
+      if (Array.isArray(z.disabledDistricts[g]) && z.disabledDistricts[g].length) {
+        disabledDistMap[g] = z.disabledDistricts[g].map(stripInstallFeeText).filter(Boolean);
+      }
+    });
+  }
+  const customDistMap = {};
+  if (z.customDistricts && typeof z.customDistricts === 'object') {
+    Object.keys(z.customDistricts).forEach(g => {
+      if (Array.isArray(z.customDistricts[g]) && z.customDistricts[g].length) {
+        customDistMap[g] = z.customDistricts[g].map(stripInstallFeeText).filter(Boolean);
+      }
+    });
+  }
+  inspectionZonesCfg = {
+    mode: z.mode === 'custom' ? 'custom' : 'all',
+    scope: z.scope === 'inspection_only' ? 'inspection_only' : 'inspection_and_install',
+    disabledGovs: Array.isArray(z.disabledGovs) ? z.disabledGovs.map(String) : [],
+    disabledDistricts: disabledDistMap,
+    customDistricts: customDistMap,
+    unavailableMsg: (z.unavailableMsg !== undefined && String(z.unavailableMsg).trim() !== '')
+      ? String(z.unavailableMsg)
+      : DEFAULT_INSPECTION_ZONES.unavailableMsg
+  };
+  if (window.__allGovOptionsReady && typeof updateGovsByService === 'function') {
+    updateGovsByService();
+  }
+}
+
+function isZoneRestrictedForService(srvType) {
+  if (!inspectionZonesCfg || inspectionZonesCfg.mode !== 'custom') return false;
+  const s = String(srvType || '').trim();
+  if (s === 'شحن فقط') return false;
+  if (inspectionZonesCfg.scope === 'inspection_only') return s === 'حجز معاينة فقط';
+  return s === 'حجز معاينة فقط' || s === 'توريد وتركيب';
+}
+
+function getAllDistrictsForGov(gov) {
+  const base = Array.isArray(districtsByGov[gov]) ? districtsByGov[gov].slice() : [];
+  const custom = (inspectionZonesCfg && inspectionZonesCfg.customDistricts && Array.isArray(inspectionZonesCfg.customDistricts[gov]))
+    ? inspectionZonesCfg.customDistricts[gov]
+    : [];
+  const seen = new Set(base.map(stripInstallFeeText));
+  custom.forEach(cd => {
+    const clean = stripInstallFeeText(cd);
+    if (clean && !seen.has(clean)) {
+      base.push(clean);
+      seen.add(clean);
+    }
+  });
+  return base;
+}
+
+function getGovInspectionStatus(gov, srvType) {
+  if (!gov || !isZoneRestrictedForService(srvType)) return { allowed: true };
+  if (inspectionZonesCfg.disabledGovs.includes(gov)) return { allowed: false, reason: 'gov' };
+  const blockedList = inspectionZonesCfg.disabledDistricts[gov] || [];
+  if (blockedList.length) {
+    const dists = getAllDistrictsForGov(gov);
+    const blockedSet = new Set(blockedList);
+    if (dists.length && dists.every(d => blockedSet.has(stripInstallFeeText(d)))) {
+      return { allowed: false, reason: 'all_districts' };
+    }
+  }
+  return { allowed: true };
+}
+
+function isDistrictAllowedForInspection(gov, distLabel, srvType) {
+  if (!gov || !distLabel || !isZoneRestrictedForService(srvType)) return true;
+  if (!getGovInspectionStatus(gov, srvType).allowed) return false;
+  const blockedList = inspectionZonesCfg.disabledDistricts[gov] || [];
+  if (!blockedList.length) return true;
+  return !blockedList.includes(stripInstallFeeText(distLabel));
+}
+
+function switchOrderToShippingOnly() {
+  const sel = document.getElementById('oServiceType');
+  if (!sel) return;
+  sel.value = 'شحن فقط';
+  lastZoneAlertReason = '';
+  updateGovsByService();
+  showToast('✅ تم التحويل إلى «شحن فقط» — يمكنك الآن اختيار أي محافظة أو منطقة');
+}
+window.switchOrderToShippingOnly = switchOrderToShippingOnly;
+
+function updateOrderZoneNotice(forcedErrorMsg) {
+  const box = document.getElementById('orderZoneNotice');
+  if (!box) return;
+  const srvType = (document.getElementById('oServiceType') || {}).value || '';
+  const gov = (document.getElementById('oGov') || {}).value || '';
+  const ch = typeof getSiteContactChannels === 'function' ? getSiteContactChannels() : { waNum: '201121740271' };
+  const waHref = `https://wa.me/${ch.waNum}?text=${encodeURIComponent('استفسار عن توفر المعاينة في منطقتي')}`;
+
+  const msg = forcedErrorMsg || lastZoneAlertReason;
+  if (msg) {
+    box.classList.remove('is-info');
+    box.innerHTML = `<span>🚫 ${msg}</span><div class="ozn-actions">${srvType !== 'شحن فقط' ? '<button type="button" class="ozn-btn" onclick="switchOrderToShippingOnly()">📦 التحويل إلى «شحن فقط»</button>' : ''}<a class="ozn-btn is-wa" href="${waHref}" target="_blank" rel="noopener">💬 واتساب</a></div>`;
+    box.hidden = false;
+    return;
+  }
+
+  if (gov && isZoneRestrictedForService(srvType)) {
+    const blockedCount = (inspectionZonesCfg.disabledDistricts[gov] || []).length;
+    if (blockedCount > 0) {
+      box.classList.add('is-info');
+      box.innerHTML = `<span>ℹ️ بعض المناطق داخل «${gov}» غير متاحة للمعاينة حالياً ومحددة بعلامة (❌ غير متاح للمعاينة) في القائمة.</span>`;
+      box.hidden = false;
+      return;
+    }
+  }
+  box.hidden = true;
 }
 
 // Override prices from Admin Settings if available
 try {
   const savedSettings = localStorage.getItem('alanwar_settings_v2');
-  if (savedSettings) syncCabinCalcRatesFromSettings(JSON.parse(savedSettings));
+  const parsedStg = savedSettings ? JSON.parse(savedSettings) : {};
+  syncCabinCalcRatesFromSettings(parsedStg);
+  syncInspectionCfgFromSettings(parsedStg);
+  syncInspectionZonesFromSettings(parsedStg);
 } catch (e) {
   console.error('Failed to load custom prices from admin settings', e);
+  syncCabinCalcRatesFromSettings({});
+  syncInspectionCfgFromSettings({});
+  syncInspectionZonesFromSettings({});
 }
 
-function openCalcFor(cat, basePrice, prodName) {
-  const sel = document.getElementById('calcProduct');
-  const key = resolveCabinCalcKey(prodName || cat);
-  if (sel && sel.querySelector(`option[value="${key}"]`)) sel.value = key;
-  if (basePrice && priceRules[key]) {
-    const scaled = (priceRules[key].byArea && basePrice > 50) ? basePrice / 10000 : basePrice;
-    priceRules[key] = { ...priceRules[key], base: scaled };
-  }
+function openCalcFor() {
   document.getElementById('calculator').scrollIntoView({ behavior: 'smooth' });
-  updateCalcProduct();
   calculatePrice();
 }
 
-function updateCalcProduct() {
-  const p = document.getElementById('calcProduct').value;
-  document.getElementById('calcResult').classList.remove('show');
-}
-
 function calculatePrice() {
-  const prod = document.getElementById('calcProduct').value;
-  const w = parseFloat(document.getElementById('calcW').value) || 0;
-  const l = parseFloat(document.getElementById('calcL').value) || 0;
-  const h = parseFloat(document.getElementById('calcH').value) || 0;
-  const qty = parseInt(document.getElementById('calcQty').value) || 1;
-  const fmult = 1;
-  if (!prod) { showToast('⚠️ يرجى اختيار نوع العمل أولاً'); return; }
-  if (!w && !l) { showToast('⚠️ يرجى إدخال العرض أو الطول بالسنتيمتر'); return; }
-  if (!h) { showToast('⚠️ يرجى اختيار الارتفاع'); return; }
-  const rule = priceRules[prod] || priceRules.shower_acrylic;
-  const areaCm = (w + l) * h;
-  const perimCm = (w + l + h) * 2;
-  let unitCount, calcLabel;
-  if (rule.byArea) { unitCount = areaCm; calcLabel = `${w}${l>0 ? ' + '+l : ''} × ${h} سم (${areaCm.toLocaleString()} سم²)`; }
-  else if (rule.byLength) { unitCount = perimCm; calcLabel = `محيط تقديري (${perimCm.toLocaleString()} سم)`; }
-  else { unitCount = 1; calcLabel = 'لكل قطعة قائمة'; }
-  const unitTotal = rule.base * unitCount * fmult;
-  const grand = Math.round(unitTotal * qty);
-  const meterRate = rule.byArea ? Math.round(rule.base * 10000) : Math.round(rule.base);
-  document.getElementById('resultPrice').textContent = grand.toLocaleString();
+  const shape = (document.getElementById('calcShape') || {}).value || 'L';
+  const h = Number((document.getElementById('calcH') || {}).value) === 150 ? 150 : 190;
+  const w = parseFloat((document.getElementById('calcW') || {}).value) || 0;
+  const l = parseFloat((document.getElementById('calcL') || {}).value) || 0;
+  const color = (document.getElementById('calcColor') || {}).value || 'أسود';
+  const qty = Math.max(1, parseInt((document.getElementById('calcQty') || {}).value, 10) || 1);
+
+  if (!w || w <= 0) { showToast('⚠️ يرجى كتابة العرض بالسنتيمتر'); return; }
+  if (l < 0) { showToast('⚠️ يرجى كتابة الطول بشكل صحيح'); return; }
+
+  const res = computeFoldingCabinPrice({ shape, heightCm: h, widthCm: w, lengthCm: l, qty });
+  const dimsLabel = res.length > 0
+    ? `عرض ${res.width} + طول ${res.length} (إجمالي ${res.totalSpan} سم) × ارتفاع ${res.height} سم`
+    : `عرض ${res.width} × ارتفاع ${res.height} سم`;
+
+  document.getElementById('resultPrice').textContent = res.grandTotal.toLocaleString();
   document.getElementById('breakdown').innerHTML = `
-    <div class="breakdown-row"><span>القسم المختار</span><span class="breakdown-val">${rule.label}</span></div>
-    <div class="breakdown-row"><span>المقاس والأبعاد</span><span class="breakdown-val">${calcLabel}</span></div>
-    <div class="breakdown-row"><span>سعر المتر الأساسي</span><span class="breakdown-val">${meterRate.toLocaleString()} ج.م${rule.byArea ? ' / م²' : ''}</span></div>
-    ${qty > 1 ? `<div class="breakdown-row"><span>الكمية المطلوبة</span><span class="breakdown-val">× ${qty}</span></div>` : ''}
-    <div class="breakdown-row" style="color:var(--gold);font-weight:900;font-size:16.5px;padding-top:14px;"><span>الإجمالي المقدر للطلب</span><span class="breakdown-val">${grand.toLocaleString()} ج.م</span></div>`;
+    <div class="breakdown-row"><span>المنتج</span><span class="breakdown-val">كبينة شاور أكريلك فولدنج</span></div>
+    <div class="breakdown-row"><span>شكل الكابينة</span><span class="breakdown-val">${res.shapeLabel}</span></div>
+    <div class="breakdown-row"><span>الأبعاد والارتفاع</span><span class="breakdown-val">${dimsLabel}</span></div>
+    <div class="breakdown-row"><span>اللون المختار</span><span class="breakdown-val">${color}</span></div>
+    ${res.qty > 1 ? `<div class="breakdown-row"><span>الكمية المطلوبة</span><span class="breakdown-val">× ${res.qty}</span></div>` : ''}
+    <div class="breakdown-row" style="color:var(--gold);font-weight:900;font-size:16.5px;padding-top:14px;"><span>السعر النهائي (بدون مصاريف النقل)</span><span class="breakdown-val">${res.grandTotal.toLocaleString()} ج.م</span></div>`;
   document.getElementById('calcResult').classList.add('show');
-  calcPrefill = { product: rule.label, width: w, length: l, height: h, price: grand, notes: `حساب الآلة الحاسبة: عرض ${w}سم ${l>0 ? ' وطول '+l+'سم' : ''} × ارتفاع ${h}سم - الكمية ${qty}` };
+
+  const foldingProd = allProducts.find(isFoldingShowerProduct);
+  calcPrefill = {
+    product: foldingProd ? foldingProd.name_ar : 'كبينة شاور أكريلك فولدنج (Folding Acrylic)',
+    shape: res.shape,
+    shapeLabel: res.shapeLabel,
+    width: res.width,
+    length: res.length,
+    height: res.height,
+    color: color,
+    qty: res.qty,
+    price: res.grandTotal,
+    notes: `حاسبة الفولدنج: ${res.shapeLabel} | ${dimsLabel} | لون ${color} | الكمية ${res.qty} | بدون مصاريف نقل`
+  };
 }
 
 function goToOrder() {
+  const sel = document.getElementById('oProduct');
+  const foldingProd = allProducts.find(isFoldingShowerProduct);
+  if (sel && foldingProd) {
+    if (Array.from(sel.options).some(o => o.value === foldingProd.name_ar)) sel.value = foldingProd.name_ar;
+    onOrderProductChange();
+  }
+  if (calcPrefill.shape && document.getElementById('oCabinShape')) {
+    document.getElementById('oCabinShape').value = calcPrefill.shape;
+  }
+  if (calcPrefill.color && document.getElementById('oColor')) {
+    document.getElementById('oColor').value = calcPrefill.color;
+  }
+  if (calcPrefill.qty && document.getElementById('oQty')) document.getElementById('oQty').value = calcPrefill.qty;
   if (calcPrefill.width) document.getElementById('oWidth').value = calcPrefill.width;
-  if (calcPrefill.length) document.getElementById('oLength').value = calcPrefill.length;
-  if (calcPrefill.height) document.getElementById('oHeight').value = calcPrefill.height;
+  document.getElementById('oLength').value = calcPrefill.length || 0;
+  if (document.getElementById('oHeight')) {
+    document.getElementById('oHeight').value = String(Number(calcPrefill.height) === 150 ? 150 : 190);
+  }
   if (calcPrefill.notes) document.getElementById('oNotes').value = calcPrefill.notes;
+  const srv = document.getElementById('calcServiceType')?.value;
+  if (srv && document.getElementById('oServiceType')) {
+    document.getElementById('oServiceType').value = srv;
+    if (typeof updateGovsByService === 'function') updateGovsByService();
+  }
   document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+}
+
+function stripInstallFeeText(str) {
+  return String(str || '').replace(/\s*\([^)]*\+\d+\s*ج\.م[^)]*\)/g, '').trim();
 }
 
 const districtsByGov = {
@@ -2433,12 +2993,20 @@ const districtsByGov = {
 function updateDistricts() {
   const gov = document.getElementById('oGov').value;
   const distSelect = document.getElementById('oDistrict');
+  const srvType = (document.getElementById('oServiceType') || {}).value || '';
+  const showInstallFees = (srvType === 'توريد وتركيب');
+  const prevClean = stripInstallFeeText(distSelect.value);
   distSelect.innerHTML = '<option value="">-- اختر المنطقة --</option>';
-  
-  if (gov && districtsByGov[gov]) {
-    districtsByGov[gov].forEach(d => {
+
+  const distsList = gov ? getAllDistrictsForGov(gov) : [];
+  if (gov && distsList.length) {
+    distsList.forEach(d => {
+      const label = showInstallFees ? d : stripInstallFeeText(d);
+      const allowed = isDistrictAllowedForInspection(gov, label, srvType);
       const opt = document.createElement('option');
-      opt.value = d; opt.textContent = d;
+      opt.value = label;
+      opt.textContent = allowed ? label : `${label} ❌ (غير متاح للمعاينة)`;
+      if (!allowed) opt.disabled = true;
       distSelect.appendChild(opt);
     });
   } else if (gov) {
@@ -2446,7 +3014,37 @@ function updateDistricts() {
   } else {
     distSelect.innerHTML = '<option value="">-- يرجى اختيار المحافظة أولاً --</option>';
   }
+  if (prevClean) {
+    const matched = Array.from(distSelect.options).find(o => o.value && !o.disabled && stripInstallFeeText(o.value) === prevClean);
+    if (matched) {
+      distSelect.value = matched.value;
+    } else if (gov && isZoneRestrictedForService(srvType)) {
+      lastZoneAlertReason = inspectionZonesCfg.unavailableMsg;
+      showToast('⚠️ ' + inspectionZonesCfg.unavailableMsg);
+    }
+  }
+  updateOrderZoneNotice();
 }
+
+function onOrderGovChange() {
+  lastZoneAlertReason = '';
+  updateDistricts();
+}
+window.onOrderGovChange = onOrderGovChange;
+
+function onOrderDistrictChange() {
+  const gov = (document.getElementById('oGov') || {}).value || '';
+  const dist = (document.getElementById('oDistrict') || {}).value || '';
+  const srvType = (document.getElementById('oServiceType') || {}).value || '';
+  if (dist && !isDistrictAllowedForInspection(gov, dist, srvType)) {
+    lastZoneAlertReason = inspectionZonesCfg.unavailableMsg;
+    showToast('⚠️ ' + inspectionZonesCfg.unavailableMsg);
+  } else {
+    lastZoneAlertReason = '';
+  }
+  updateOrderZoneNotice();
+}
+window.onOrderDistrictChange = onOrderDistrictChange;
 
 function clearOrderErrors() {
   ['oName', 'oPhone1', 'oPhone2', 'oProduct', 'oColor', 'oServiceType', 'oGov', 'oDistrict', 'oStreet', 'oHouse', 'oFloor'].forEach(id => {
@@ -2461,7 +3059,7 @@ function setFieldErr(id, msg) {
   const inp = document.getElementById(id);
   const err = document.getElementById('err_' + id);
   if (inp) inp.setAttribute('aria-invalid', 'true');
-  if (err) err.textContent = msg;
+  if (err) err.textContent = (typeof translateSiteString === 'function') ? translateSiteString(String(msg || '')) : msg;
   return inp;
 }
 
@@ -2474,7 +3072,7 @@ function submitOrder() {
 
   const govSelect = document.getElementById('oGov');
   const gov = govSelect.value;
-  const govText = govSelect.selectedIndex >= 0 ? govSelect.options[govSelect.selectedIndex].text : gov;
+  const govText = govSelect.selectedIndex >= 0 ? (govSelect.options[govSelect.selectedIndex].dataset.arText || govSelect.options[govSelect.selectedIndex].text) : gov;
   const district = document.getElementById('oDistrict').value;
   const street = document.getElementById('oStreet').value.trim();
   const house = document.getElementById('oHouse').value.trim();
@@ -2491,25 +3089,43 @@ function submitOrder() {
   const serviceType = document.getElementById('oServiceType').value;
   const width = parseFloat(document.getElementById('oWidth').value) || 0;
   const length = parseFloat(document.getElementById('oLength').value) || 0;
-  const height = parseFloat(document.getElementById('oHeight').value) || 0;
+  const isFoldProd = isFoldingShowerProduct(prodObj);
+  let height = parseFloat(document.getElementById('oHeight').value) || 0;
+  if (isFoldProd) height = Number(height) === 150 ? 150 : 190;
+  const cabinShape = isFoldProd ? ((document.getElementById('oCabinShape') || {}).value || 'L') : '';
+  const cabinShapeLabel = isFoldProd ? (CALC_SHAPE_LABELS[cabinShape] || CALC_SHAPE_LABELS.L) : '';
   const notes = document.getElementById('oNotes').value.trim();
 
   let firstBad = null;
+  const markErr = (id, msg) => {
+    const el = setFieldErr(id, msg);
+    if (!firstBad) firstBad = el;
+  };
   const nameParts = name.split(/\s+/).filter(n => n.length > 0);
-  if (nameParts.length < 3) firstBad = firstBad || setFieldErr('oName', 'يرجى كتابة الاسم ثلاثي على الأقل');
+  if (nameParts.length < 3) markErr('oName', 'يرجى كتابة الاسم ثلاثي على الأقل');
 
   const cleanP1 = phone1.replace(/[\s-]/g, '');
-  if (!/^01[0-9]{9}$/.test(cleanP1)) firstBad = firstBad || setFieldErr('oPhone1', 'رقم المحمول الأساسي يجب أن يبدأ بـ 01 ويتكون من 11 رقم');
-  if (!phone2) firstBad = firstBad || setFieldErr('oPhone2', 'يرجى إدخال رقم هاتف بديل للتواصل');
+  if (!/^01[0-9]{9}$/.test(cleanP1)) markErr('oPhone1', 'رقم المحمول الأساسي يجب أن يبدأ بـ 01 ويتكون من 11 رقم');
+  if (!phone2) markErr('oPhone2', 'يرجى إدخال رقم هاتف بديل للتواصل');
 
-  if (!prod) firstBad = firstBad || setFieldErr('oProduct', 'يرجى اختيار المنتج أو نوع الكابينة المطلوبة');
-  if (!color) firstBad = firstBad || setFieldErr('oColor', 'يرجى اختيار اللون المطلوب');
-  if (!serviceType) firstBad = firstBad || setFieldErr('oServiceType', 'يرجى اختيار نوع الخدمة أولاً');
-  if (!gov) firstBad = firstBad || setFieldErr('oGov', 'يرجى اختيار المحافظة');
-  if (!district) firstBad = firstBad || setFieldErr('oDistrict', 'يرجى اختيار المنطقة / الحي');
-  if (!street) firstBad = firstBad || setFieldErr('oStreet', 'يرجى كتابة اسم الشارع');
-  if (!house) firstBad = firstBad || setFieldErr('oHouse', 'يرجى كتابة رقم العقار');
-  if (!floor) firstBad = firstBad || setFieldErr('oFloor', 'يرجى كتابة الدور ورقم الشقة');
+  if (!prod) markErr('oProduct', 'يرجى اختيار المنتج أو نوع الكابينة المطلوبة');
+  if (!color) markErr('oColor', 'يرجى اختيار اللون المطلوب');
+  if (!serviceType) markErr('oServiceType', 'يرجى اختيار نوع الخدمة أولاً');
+  if (!gov) markErr('oGov', 'يرجى اختيار المحافظة');
+  else if (!getGovInspectionStatus(gov, serviceType).allowed) {
+    markErr('oGov', inspectionZonesCfg.unavailableMsg);
+    lastZoneAlertReason = inspectionZonesCfg.unavailableMsg;
+    updateOrderZoneNotice();
+  }
+  if (!district) markErr('oDistrict', 'يرجى اختيار المنطقة / الحي');
+  else if (!isDistrictAllowedForInspection(gov, district, serviceType)) {
+    markErr('oDistrict', inspectionZonesCfg.unavailableMsg);
+    lastZoneAlertReason = inspectionZonesCfg.unavailableMsg;
+    updateOrderZoneNotice();
+  }
+  if (!street) markErr('oStreet', 'يرجى كتابة اسم الشارع');
+  if (!house) markErr('oHouse', 'يرجى كتابة رقم العقار');
+  if (!floor) markErr('oFloor', 'يرجى كتابة الدور ورقم الشقة');
 
   if (qty < 1) { showToast('⚠️ يرجى إدخال كمية صحيحة'); return; }
   if (firstBad) {
@@ -2528,26 +3144,9 @@ function submitOrder() {
     if (avail < qty) {
       return showToast(avail > 0 ? `❌ نعتذر، الرصيد المتاح من "${targetProd.name_ar}" هو ${avail} فقط` : `❌ نعتذر، نفدت الكمية المتاحة من "${targetProd.name_ar}"`);
     }
-  }
-
-  let acrylicStockAfter = null;
-  if (prod.includes('أكريلك') || prod.includes('اكريلك')) {
-    let stock = parseInt(localStorage.getItem('anwar_acrylic_stock'), 10);
-    if (!isNaN(stock)) {
-      if (stock < qty) {
-        return showToast(`❌ نعتذر، الرصيد المتاح في المخزن حالياً هو ${stock} وحدة فقط`);
-      }
-      acrylicStockAfter = stock - qty;
-    }
-  }
-
-  if (targetProd && hasTrackedStock(targetProd)) {
-    targetProd.stock = Math.max(0, Number(targetProd.stock) - qty);
+    targetProd.stock = Math.max(0, avail - qty);
     stockDeducted = qty;
     localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(updatedProds));
-  }
-  if (acrylicStockAfter !== null) {
-    localStorage.setItem('anwar_acrylic_stock', String(acrylicStockAfter));
   }
 
   const fullAddress = `${govText} - منطقة ${district} - شارع ${street} - عقار ${house} - دور/شقة ${floor}` + (landmark ? ` - علامة مميزة: ${landmark}` : '');
@@ -2555,25 +3154,51 @@ function submitOrder() {
 
   const now = new Date();
   const orderNumber = 'ANW-' + now.getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
-  const dateStr = now.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const dateStr = now.toLocaleDateString(currentSiteLang === 'en' ? 'en-GB' : 'ar-EG', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-  let unitPrice = targetProd && targetProd.base_price ? Number(targetProd.base_price) : 0;
-  let estPrice = (calcPrefill.product === prod && calcPrefill.price) ? Number(calcPrefill.price) : 0;
-  if (!estPrice) {
-    if (unitPrice > 0 && (!targetProd || targetProd.price_unit === 'قطعة' || targetProd.category === 'shower' || targetProd.category === 'accordion')) {
+  const targetPriceMode = targetProd ? getProductPriceMode(targetProd) : 'price';
+  let unitPrice = (targetPriceMode === 'price' && targetProd && targetProd.base_price) ? Number(targetProd.base_price) : 0;
+  let estPrice = 0;
+  if (targetPriceMode === 'price') {
+    if (isFoldProd) {
+      if (width > 0 || length > 0) {
+        estPrice = computeFoldingCabinPrice({
+          shape: cabinShape || (calcPrefill && calcPrefill.shape) || 'L',
+          heightCm: height,
+          widthCm: width,
+          lengthCm: length,
+          qty
+        }).grandTotal;
+      } else if (calcPrefill && calcPrefill.price) {
+        estPrice = Number(calcPrefill.price);
+      } else {
+        estPrice = foldingCalcCfg.fixedPrice * qty;
+      }
+    } else if (calcPrefill && calcPrefill.product === prod && calcPrefill.price) {
+      estPrice = Number(calcPrefill.price);
+    } else if (unitPrice > 0) {
       estPrice = unitPrice * qty;
-    } else if ((width || length) && height) {
-      const areaCm = (width + length) * height;
-      estPrice = Math.round(areaCm * 0.125 * qty);
     }
-  } else if (qty > 1) {
-    estPrice = estPrice * qty;
   }
 
-  const dMatch = district.match(/\+(\d+)\s*ج\.م/);
-  const gMatch = govText.match(/\+(\d+)\s*ج\.م/);
-  let extraFee = (dMatch ? Number(dMatch[1]) : 0) + (gMatch ? Number(gMatch[1]) : 0);
+  let extraFee = 0;
+  if (serviceType === 'توريد وتركيب') {
+    const dMatch = district.match(/\+(\d+)\s*(?:ج\.م|EGP)/);
+    const gMatch = govText.match(/\+(\d+)\s*(?:ج\.م|EGP)/);
+    extraFee = (dMatch ? Number(dMatch[1]) : 0) + (gMatch ? Number(gMatch[1]) : 0);
+  }
   if (extraFee > 0 && estPrice > 0) estPrice += extraFee;
+
+  const inspInfo = computeInspectionFeeForOrder(targetProd, serviceType);
+  const inspFeeIncluded = (inspInfo.fee > 0 && inspInfo.calcMode === 'add_to_total');
+  if (inspFeeIncluded) {
+    estPrice = (Number(estPrice) || 0) + inspInfo.fee;
+  }
+
+  let orderNotes = notes || '';
+  if (isFoldProd && cabinShapeLabel && !orderNotes.includes(cabinShapeLabel)) {
+    orderNotes = (orderNotes ? orderNotes + ' | ' : '') + `شكل الكابينة: ${cabinShapeLabel}`;
+  }
 
   const orderObj = {
     id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -2590,13 +3215,19 @@ function submitOrder() {
     quantity: qty,
     stock_deducted: stockDeducted,
     service_type: serviceType,
+    cabin_shape: cabinShape,
+    cabin_shape_label: cabinShapeLabel,
     width_cm: width,
     length_cm: length,
     height_cm: height,
     unit_price: unitPrice,
+    price_mode: targetPriceMode,
     cost_price: (targetProd && targetProd.cost_price) ? (Number(targetProd.cost_price) * qty) : 0,
-    notes: notes || 'لا توجد ملاحظات إضافية',
+    notes: orderNotes || 'لا توجد ملاحظات إضافية',
     estimated_price: estPrice,
+    inspection_fee: inspInfo.fee,
+    inspection_fee_included: inspFeeIncluded,
+    inspection_note: inspInfo.fee > 0 ? inspInfo.note : '',
     status: 'new',
     created_at: now.toISOString(),
     created_at_ar: dateStr
@@ -2612,7 +3243,8 @@ function submitOrder() {
   loadProducts(window.__currentIdxCat || null);
 
   if (typeof window.syncClientOrderToCloud === 'function') {
-    window.syncClientOrderToCloud(orderObj, updatedProds, acrylicStockAfter);
+    const newStockVal = (targetProd && hasTrackedStock(targetProd)) ? Number(targetProd.stock) : null;
+    window.syncClientOrderToCloud(orderObj, updatedProds, newStockVal);
   }
 
   // تجهيز زر الواتساب على رسالة النجاح
@@ -2621,26 +3253,58 @@ function submitOrder() {
     const waAnchor = document.getElementById('dynSocialWa');
     let waHref = waAnchor ? waAnchor.getAttribute('href') : '';
     let waNum = (waHref || '').replace(/\D/g, '') || '201121740271';
-    const dimsTxt = (width && height) ? `${width}${length ? '×' + length : ''}×${height} سم` : (targetProd && targetProd.dimensions ? targetProd.dimensions : 'معاينة');
-    const waMsg = `طلب جديد (${orderNumber})\nالمنتج: ${prod}\nاللون: ${color}\nالمقاس: ${dimsTxt}\nالكمية: ${qty}\nالسعر التقديري: ${estPrice ? estPrice.toLocaleString() + ' ج.م' : 'بعد المعاينة'}\nالاسم: ${name}\nالهاتف: ${cleanP1}\nالعنوان: ${fullAddress}`;
+    const spanArr = [width, length].filter(v => Number(v) > 0);
+    const dimsTxt = (spanArr.length && height) ? `${cabinShapeLabel ? cabinShapeLabel + ' — ' : ''}${spanArr.join(' × ')} × ${height} سم` : (targetProd && targetProd.dimensions ? targetProd.dimensions : 'معاينة');
+    const waMsg = `طلب جديد (${orderNumber})\nالمنتج: ${prod}\nاللون: ${color}\nالمقاس: ${dimsTxt}\nالكمية: ${qty}\nالخدمة: ${serviceType}${inspInfo.fee > 0 ? `\nرسوم حجز المعاينة: ${inspInfo.fee.toLocaleString()} ج.م` : ''}\nالسعر التقديري: ${estPrice ? estPrice.toLocaleString() + ' ج.م' : 'بعد المعاينة'}\nالاسم: ${name}\nالهاتف: ${cleanP1}\nالعنوان: ${fullAddress}`;
     waBtn.href = `https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`;
   }
 
   setTimeout(() => {
     btn.disabled = false;
-    btn.textContent = '✅ تسجيل الطلب وإصدار بوليصة المعاينة الرسمية الآن';
+    btn.textContent = translateSiteString('✅ تسجيل الطلب وإصدار بوليصة المعاينة الرسمية الآن');
     document.getElementById('orderFormBody').style.display = 'none';
     document.getElementById('successMsg').classList.add('show');
-    document.getElementById('orderRefDisplay').textContent = 'رقم البوليصة: ' + orderNumber;
+    document.getElementById('orderRefDisplay').textContent = translateSiteString('رقم البوليصة: ' + orderNumber);
     showToast('🎉 تم إرسال طلبك بنجاح وخصم الكمية وتحديث المخزون!');
   }, 450);
 }
+
+function resetOrderFormForNew() {
+  const formBody = document.getElementById('orderFormBody');
+  const successBox = document.getElementById('successMsg');
+  const btn = document.getElementById('submitBtn');
+  if (successBox) successBox.classList.remove('show');
+  if (formBody) formBody.style.display = '';
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = translateSiteString('✅ تسجيل الطلب وإصدار بوليصة المعاينة الرسمية الآن');
+  }
+  ['oName', 'oPhone1', 'oPhone2', 'oProduct', 'oColor', 'oCustomColor', 'oServiceType', 'oGov', 'oStreet', 'oHouse', 'oFloor', 'oLandmark', 'oWidth', 'oLength', 'oNotes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const qtyEl = document.getElementById('oQty');
+  if (qtyEl) qtyEl.value = '1';
+  const shapeEl = document.getElementById('oCabinShape');
+  if (shapeEl) shapeEl.value = 'L';
+  calcPrefill = {};
+  clearOrderErrors();
+  onOrderProductChange();
+  if (typeof updateGovsByService === 'function') updateGovsByService();
+  updateDistricts();
+  const orderSec = document.getElementById('order');
+  if (orderSec) orderSec.scrollIntoView({ behavior: 'smooth' });
+  const nameEl = document.getElementById('oName');
+  if (nameEl) setTimeout(() => nameEl.focus(), 250);
+}
+window.resetOrderFormForNew = resetOrderFormForNew;
 
 const WB_STATUS_MAP = {
   new: { label: '🆕 قيد المراجعة / جديد', bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe' },
   contacted: { label: '📞 تم التواصل مع العميل', bg: '#fefce8', color: '#a16207', border: '#fde68a' },
   in_production: { label: '⚙️ جاري التصنيع والتنفيذ', bg: '#faf5ff', color: '#7e22ce', border: '#e9d5ff' },
   delivered: { label: '✅ تم التسليم والتركيب', bg: '#f0fdf4', color: '#15803d', border: '#bbf7d0' },
+  returned: { label: '↩️ مرتجع (رجوع من التركيب)', bg: '#fef2f2', color: '#b91c1c', border: '#fecaca' },
   cancelled: { label: '❌ تم إلغاء الطلب', bg: '#fef2f2', color: '#b91c1c', border: '#fecaca' }
 };
 
@@ -2690,7 +3354,8 @@ async function quickTrackOrder() {
   showToast('ℹ️ الطلب غير موجود أو تأكد من إدخال رقم البوليصة الصحيح.');
 }
 
-function openWaybillModal() {
+function openWaybillModal(optOrder) {
+  if (optOrder && typeof optOrder === 'object') currentOrderSubmitted = optOrder;
   if (!currentOrderSubmitted) return;
   const fresh = getStoredOrders().find(x => x.order_number === currentOrderSubmitted.order_number);
   const o = fresh ? Object.assign({}, currentOrderSubmitted, fresh) : currentOrderSubmitted;
@@ -2704,36 +3369,32 @@ function openWaybillModal() {
   document.getElementById('wbProduct').textContent = o.product_name + (o.quantity ? ` (الكمية: ${o.quantity})` : '') + (o.service_type ? ` - [${o.service_type}]` : '');
   const wbCol = document.getElementById('wbColor');
   if (wbCol) wbCol.textContent = o.color || 'حسب المعاينة';
-  document.getElementById('wbDims').textContent = (o.width_cm && o.height_cm) ? `${o.width_cm} × ${o.height_cm} سم` + (o.length_cm ? ` (طول: ${o.length_cm})` : '') : 'سيتم تحديده بالمعاينة';
+  const shapePrefix = o.cabin_shape_label ? (o.cabin_shape_label + ' — ') : '';
+  const spanParts = [o.width_cm, o.length_cm].filter(v => Number(v) > 0);
+  document.getElementById('wbDims').textContent = (spanParts.length && Number(o.height_cm) > 0) ? `${shapePrefix}${spanParts.join(' × ')} × ${o.height_cm} سم` : (o.cabin_shape_label || 'سيتم تحديده بالمعاينة');
   document.getElementById('wbNotes').textContent = o.notes;
   const addrStr = o.full_address || '';
-  document.getElementById('wbPrice').innerHTML = o.estimated_price ? `${Number(o.estimated_price).toLocaleString()} ج.م` + (addrStr.includes('300') ? `<br><small style="color:#ef4444; font-weight:bold;">(شامل 300 ج.م رسوم إضافية للشحن والتركيب)</small>` : (addrStr.includes('700') ? `<br><small style="color:#ef4444; font-weight:bold;">(شامل 700 ج.م رسوم إضافية للشحن والتركيب)</small>` : '')) : 'تُحدد بعد المعاينة';
-
-  const qrDiv = document.getElementById('qrcode');
-  qrDiv.innerHTML = '';
-  if (typeof QRCode !== 'undefined') {
-    const shortQrData = [
-      'AL-ANWAR',
-      o.order_number,
-      o.customer_name || '-',
-      o.customer_phone || '-',
-      `${o.product_name || '-'} (${o.color || '-'}) x${o.quantity || 1}`,
-      o.governorate || '-',
-      o.estimated_price ? (o.estimated_price + ' EGP') : 'Preview',
-      o.created_at_ar || ''
-    ].join('\n');
-    try {
-      new QRCode(qrDiv, {
-        text: shortQrData, width: 140, height: 140, colorDark: "#0A1628", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.L
-      });
-    } catch (qrErr) {
-      qrDiv.innerHTML = '';
-      new QRCode(qrDiv, {
-        text: `${o.order_number} | ${o.customer_phone || ''} | ${o.estimated_price || 0}`,
-        width: 140, height: 140, colorDark: "#0A1628", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.L
-      });
-    }
+  const feeMatches = Array.from(addrStr.matchAll(/\+(\d+)\s*(?:ج\.م|EGP)/g));
+  const feeVal = (o.service_type === 'توريد وتركيب' && feeMatches.length && o.estimated_price) ? feeMatches.reduce((s, m) => s + Number(m[1] || 0), 0) : 0;
+  const inspFeeVal = Number(o.inspection_fee) || 0;
+  const wbInspEl = document.getElementById('wbInspectionFee');
+  if (wbInspEl) {
+    wbInspEl.textContent = inspFeeVal > 0
+      ? `${inspFeeVal.toLocaleString()} ج.م${o.inspection_note ? ` (${o.inspection_note})` : ''}`
+      : 'معاينة مجانية (0 ج.م)';
   }
+  const subNotes = [];
+  if (feeVal > 0) subNotes.push(`شامل ${feeVal.toLocaleString()} ج.م رسوم إضافية للشحن والتركيب`);
+  if (inspFeeVal > 0 && o.estimated_price) {
+    subNotes.push(o.inspection_fee_included
+      ? `شامل ${inspFeeVal.toLocaleString()} ج.م رسوم حجز المعاينة`
+      : `+ ${inspFeeVal.toLocaleString()} ج.م رسوم حجز المعاينة (بند مستقل)`);
+  }
+  document.getElementById('wbPrice').innerHTML = o.estimated_price
+    ? `${Number(o.estimated_price).toLocaleString()} ج.م` + (subNotes.length ? `<div style="font-size:12.5px;color:#1E3A5F;font-weight:700;margin-top:3px;line-height:1.45;">(${subNotes.join(' · ')})</div>` : '')
+    : (inspFeeVal > 0
+      ? `${inspFeeVal.toLocaleString()} ج.م<div style="font-size:12.5px;color:#1E3A5F;font-weight:700;margin-top:3px;line-height:1.45;">(رسوم حجز المعاينة — وسعر التنفيذ يُحدد بالمعاينة)</div>`
+      : (o.price_mode === 'contact' ? 'السعر بالتواصل (واتساب / هاتف)' : (o.price_mode === 'none' ? 'بدون تسعير مسبق — تُحدد بالمعاينة' : 'تُحدد بعد المعاينة')));
 
   document.getElementById('waybillModal').classList.add('open');
 }
@@ -2742,7 +3403,8 @@ function closeWaybillModal() { document.getElementById('waybillModal').classList
 
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
+  t.textContent = (typeof translateSiteString === 'function') ? translateSiteString(String(msg || '')) : msg;
+  t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3200);
 }
 
@@ -2834,12 +3496,15 @@ const allGovOptions = [
   { val: "الأقصر", text: "الأقصر (شحن بواسطة شركة شحن)" },
   { val: "أسوان", text: "أسوان (شحن بواسطة شركة شحن)" }
 ];
+window.__allGovOptionsReady = true;
 
 function updateGovsByService() {
-  const srvType = document.getElementById('oServiceType').value;
+  const srvType = (document.getElementById('oServiceType') || {}).value || '';
+  const showInstallFees = (srvType === 'توريد وتركيب');
   const govSelect = document.getElementById('oGov');
   if (!govSelect) return;
   const currVal = govSelect.value;
+  lastZoneAlertReason = '';
 
   govSelect.innerHTML = '<option value="">-- اختر المحافظة --</option>';
 
@@ -2849,32 +3514,945 @@ function updateGovsByService() {
     if (srvType === 'توريد وتركيب' && !allowedInstallGovs.includes(g.val)) {
       return;
     }
+    const govSt = getGovInspectionStatus(g.val, srvType);
+    const baseText = showInstallFees ? g.text : stripInstallFeeText(g.text);
     const opt = document.createElement('option');
     opt.value = g.val;
-    opt.textContent = g.text;
+    opt.dataset.arText = baseText;
+    opt.textContent = govSt.allowed ? baseText : `${baseText} ❌ (المعاينة غير متاحة)`;
+    if (!govSt.allowed) opt.disabled = true;
     govSelect.appendChild(opt);
   });
 
-  const restored = Array.from(govSelect.options).find(o => o.value === currVal);
-  if (restored) govSelect.value = currVal;
-  else if (currVal) {
-    showToast('⚠️ تم إعادة تعيين المحافظة لأن هذه المحافظة متاحة للشحن عبر شركة شحن فقط.');
+  const restored = Array.from(govSelect.options).find(o => o.value === currVal && !o.disabled);
+  if (restored) {
+    govSelect.value = currVal;
+    updateDistricts();
+  } else if (currVal) {
+    const blockedByZones = isZoneRestrictedForService(srvType) && !getGovInspectionStatus(currVal, srvType).allowed;
+    lastZoneAlertReason = blockedByZones ? inspectionZonesCfg.unavailableMsg : '';
+    showToast(blockedByZones
+      ? ('⚠️ ' + inspectionZonesCfg.unavailableMsg)
+      : '⚠️ تم إعادة تعيين المحافظة لأن هذه المحافظة متاحة للشحن عبر شركة شحن فقط.');
+    updateDistricts();
+  } else {
     updateDistricts();
   }
+  if (typeof updateOrderInspectionSummary === 'function') updateOrderInspectionSummary();
+  updateOrderZoneNotice();
 }
+
+let currentSiteLang = localStorage.getItem('siteLang') || 'ar';
+window.currentSiteLang = currentSiteLang;
+
+const SITE_LANG_MAP = {
+  // ===== NAVBAR, HERO & TOOLS HUB =====
+  'شركة الأنوار | Al-Anwar – للتجارة والتوزيع وللأعمال الزجاجية والألومنيوم': 'Al-Anwar Co. | Luxury Glass, Shower Cabins & Aluminum Systems',
+  'شركة': 'Al-Anwar',
+  'الأنوار': 'Company',
+  'شعار الأنوار الرسمي': 'Al-Anwar Official Logo',
+  'الشعار الرسمي': 'Official Logo',
+  'المنتجات والكتالوج': 'Products & Catalog',
+  'حاسبة الأسعار المباشرة': 'Price Calculator',
+  'طلب بوليصة معاينة': 'Book Inspection',
+  'من نحن / لماذا الأنوار': 'About Us',
+  '🚀 اطلب منتج': '🚀 Order Now',
+  'تبديل اللغة عربي أو إنجليزي': 'Switch Language (AR / EN)',
+  'شركة الأنوار': 'Al-Anwar Company',
+  'نقدم لك أحدث تصميمات كبائن الشاور وقطاعات الألومنيوم - زجاج سيكوريت فخم - هاندريل - وأبواب UPVC. توريد وتركيب معتمد في جميع محافظات مصر بضمان الأنوار.': 'Modern shower cabins, aluminum profile systems, luxury securit glass, handrails & UPVC doors — certified supply & installation across Egypt with Al-Anwar warranty.',
+  '🧮 حاسبة التكلفة الفورية': '🧮 Instant Price Calculator',
+  'تصفح الكتالوج والأعمال': 'Browse Catalog & Projects',
+  'الصورة السابقة': 'Previous Slide',
+  'الصورة التالية': 'Next Slide',
+  '→ الصورة السابقة': '← Previous Photo',
+  'الصورة التالية ←': 'Next Photo →',
+  'إصدار بوليصة معاينة': 'Book Laser Inspection',
+  'سجل طلبك الآن واستلم بوليصة رسمية برقم مرجعي لرفع المقاسات بضمان الشركة.': 'Submit your request now and receive an official tracked waybill with company warranty.',
+  '🆓 المعاينة مجانية (0 ج.م)': '🆓 Free Inspection (0 EGP)',
+  'ضمان الأنوار الشامل': 'Al-Anwar Official Warranty',
+  'تعرف على سياستنا في جودة التركيبات وخدمات ما بعد البيع.': 'Explore our installation quality standards and after-sales guarantee.',
+  '🔍 التتبع المباشر لطلبك': '🔍 Live Order Tracking',
+  'رقم الهاتف أو البوليصة': 'Phone or Waybill No.',
+  'تتبع': 'Track',
+  'سنة خبرة': 'Years Exp.',
+  'عميل سعيد': 'Happy Clients',
+  'دقة ليزر': 'Laser Precision',
+
+  // ===== CATEGORIES & PRODUCTS SECTION =====
+  'كتالوج الأعمال الفاخرة للأنوار': 'Al-Anwar Luxury Catalog & Systems',
+  'اختر القسم لتصفح أحدث أعمالنا الحية، مع إمكانية التكبير أو طلب المقاس مباشرة': 'Select a category to browse our live portfolio, zoom photos, or request custom sizing.',
+  'جميع المنتجات': 'All Products',
+  'الكتالوج الكامل (10 أقسام)': 'Full Catalog (10 Categories)',
+  'قسم الكبائن': 'Shower Cabins',
+  'أكريلك فولدنج (أسود / أبيض / بيج)، بولسترين، سيكوريت': 'Folding Acrylic (Black/White/Beige), Polystyrene, Securit',
+  'شيش حصير (شطر)': 'Rolling Shutters',
+  'شطر شركة النيل + شطر مدار': 'El-Nile Co. + Madar Smart Shutters',
+  'قسم الألومنيوم': 'Aluminum Systems',
+  'P.S كبير وصغير، تانجو، VALVE، جامبو': 'P.S Big/Small, Tango, VALVE, Jumbo & Alumil',
+  'قسم UPVC و البليسيه': 'UPVC & Plisse Screens',
+  'وين تك تركي، ema ben مصري، وسلك بليسيه': 'WinTech Turkish, Ema Ben Egyptian & Plisse Mesh',
+  'الواجهات والهاندريل': 'Facades & Handrails',
+  'هاندريل ستانلس سيكوريت، كيرتن وول': 'Securit Stainless Handrails & Curtain Wall',
+  'الأبواب الأكورديون': 'Accordion Doors',
+  'جلد ألماني عالي التحمل والطي': 'Heavy-Duty German Leather Folding',
+  'الفوتوسيل': 'Photocell Doors',
+  'record STA 21 — أبواب أوتوماتيك قياسية وتلسكوبية وحساسات': 'record STA 21 — Automatic Standard, Telescopic & Sensors',
+  'الشماسي المتحركه والمظلات': 'Umbrellas & Pergolas',
+  'شماسي متحركة ومظلات خارجية فاخرة': 'Luxury Motorized Umbrellas & Outdoor Pergolas',
+  'الزجاج الفولدنج والمنطبق': 'Folding Glass Systems',
+  'أنظمة زجاج سيكوريت منطبق للتراسات': 'Frameless Folding Securit Glass for Terraces',
+  'منتجات إضافية': 'Additional Products',
+  'منتجات وأعمال خاصة من الأنوار': 'Special Orders & Bespoke Al-Anwar Works',
+  'Product Categories · أقسام المنتجات': 'Product Categories',
+  'طريقة عرض المنتجات': 'Products View Layout',
+  'Folding Shower Calculator · حاسبة أسعار الكبائن الفولدنج': 'Folding Shower Calculator',
+  'Waybill Generation · إصدار بوليصة المعاينة': 'Waybill Generation',
+  'About Al-Anwar · معلومات عن شركة الأنوار': 'About Al-Anwar',
+  'Our Location · موقعنا': 'Our Location',
+  '📍 موقعنا': '📍 Our Location',
+  'ج.م': 'EGP',
+  'بدون مصاريف نقل': 'Excl. Delivery',
+  // Mobile bottom nav & drawer labels from responsive.js
+  'الحاسبة': 'Calculator',
+  'اطلب الآن': 'Order Now',
+  'فتح القائمة': 'Open Menu',
+  'القائمة الرئيسية': 'Main Menu',
+  'إغلاق القائمة': 'Close Menu',
+  'إجراءات سريعة': 'Quick Actions',
+  'حاسبة الأسعار': 'Price Calculator',
+  'تواصل واتساب': 'WhatsApp Chat',
+  // Admin compact catalog descriptions & features (stored in shared products catalog)
+  'كبائن شاور أكريلك فولدنج قابلة للطي الذكي بأشكال حرف L ودوران وعدل بين حائطين بارتفاع 190 أو 150 سم مع إطار ألومنيوم معالج ضد الصدأ.': 'Smart folding acrylic shower cabins (L-shape, quadrant & straight, 190/150 cm H) with anti-rust aluminum frame.',
+  'كبائن شاور بولسترين بتصاميم زخرفية أنيقة ومقاومة فائقة للكسر والصدمات.': 'Modern decorative polystyrene shower cabins with high shatter & impact resistance.',
+  'زجاج سيكوريت مقسى 10مم مع مقابض ومفصلات ستانلس ستيل 304 أصلي مقاوم للصدأ.': 'Tempered 10mm securit glass with genuine rustproof 304 stainless steel handles & hinges.',
+  'شيش حصير شطر معتمد من شركة النيل بشرائح ألومنيوم محقونة بالفوم الإسباني لعزل حراري وصوتي محكم.': 'Certified El-Nile aluminum shutter slats injected with Spanish polyurethane foam for thermal & acoustic insulation.',
+  'نظام شطر مدار المتطور بمحركات أوروبية سريعة وهادئة مع تحكم بالريموت.': 'Advanced Madar shutter system with quiet high-speed European motors & remote control.',
+  'قطاع P.S الكبير للفتحات الضخمة وشبابيك وبلكونات الفلل مع زجاج دبل عازل للصوت والحرارة.': 'Heavy-duty P.S Big profile for wide spans & villa balconies with double acoustic/thermal glazing.',
+  'قطاع P.S الصغير العملي لشبابيك الغرف والمناور والحمامات بوزن مثالي وإحكام غلق.': 'Practical P.S Small profile for bedroom, shaft & bathroom windows with tight weather seal.',
+  'قطاعات UPVC وين تك التركية الأصلية المدعمة بالحديد المجلفن لعزل حراري وصوتي تام.': 'Original Turkish WinTech UPVC profiles reinforced with galvanized steel for complete insulation.',
+  'قطاع ema ben المصري المصمم ليتحمل الأجواء المصرية بجودة عالية وتكلفة اقتصادية.': 'Egyptian Ema Ben UPVC system built for local heat durability with great economic value.',
+  'سلك بليسيه فايبر جلاس أمريكي قابل للطي الانسيابي لحماية الأبواب والشبابيك من الحشرات.': 'Smooth-folding US fiberglass plisse mesh screen protecting openings from insects.',
+  'درابزين سلالم وتراسات من زجاج السيكوريت 12مم مع قوائم ومقابض ستانلس ستيل 304.': 'Staircase & terrace balustrade in 12mm tempered securit glass with 304 stainless posts.',
+  'واجهات زجاجية هيكلية للشركات والمكاتب والفلل الحديثة بإطلالة بانورامية.': 'Structural curtain-wall glass facades for commercial offices & modern villas.',
+  'أبواب أكورديون قابلة للطي ومغلفة بجلد ألماني فاخر لتقسيم الصالات والغرف.': 'Space-saving folding accordion doors upholstered in German leather for partitioning.',
+  'نظام أبواب الفوتوسيل الأوتوماتيك record STA 21 بتكنولوجيا System 20 السويسرية (E-STA ضلفة حتى 120 كجم / D-STA ضلفتين حتى 2×75 كجم)، موتور هادئ 85W ومنع الفتح الوهمي Anti-Ghosting ومعايير أمان DIN 18650 وEN 16005.': 'Swiss System 20 automatic record STA 21 sliding doors (E-STA up to 120 kg / D-STA 2x75 kg), quiet 85W drive & EN 16005 safety.',
+  'الأبواب التلسكوبية الأوتوماتيك record STA 21 (E-TSA ضلفتين 800–2500 مم / D-TSA 4 ضلف 1440–3000 مم) وارتفاع حتى 2500 مم مع ميزة توفير الطاقة TOWA و5 أوضاع تشغيل.': 'Automatic telescopic record STA 21 doors (2-leaf / 4-leaf up to 3000mm W × 2500mm H) with TOWA & 5 operation modes.',
+  'حساس رادار RAD 290، وحساس الأمان المزدوج RIC 290، وحساس الأشعة النشطة AIR 290، ووحدة التحكم الرقمية BDE-D بشاشة نصية مضيئة ومفتاح SSK.': 'RAD 290 radar, RIC 290 dual safety, AIR 290 active IR sensors & BDE-D backlit LCD panel.',
+  'شماسي جانبية متحركة ومظلات خارجية للحدائق والفلل والكافيهات مقاومة للشمس والأمطار.': 'Weatherproof cantilevered umbrellas & outdoor pergolas for gardens, villas & cafes.',
+  'أنظمة زجاج سيكوريت منطبق لفتح التراسات والكافيهات والفلل بالكامل بلمسة عصرية.': 'Frameless folding securit glass systems opening terraces, cafes & villas completely.',
+  'ألوان الفولدنج: أسود / أبيض / بيج': 'Folding colors: Black / White / Beige',
+  'هيكل ألومنيوم عالي التحمل': 'Heavy-duty aluminum structure',
+  'خامة جلد ألماني مقاوم للتآكل': 'Wear-resistant German leather material',
+  'سلك فايبر جلاس أمريكي لا يتمزق': 'Tear-resistant US fiberglass',
+  'سم': 'cm',
+  'دوران وتحريك مرن 360 درجة': '360° swivel & flexible tilt',
+  '↕️ بالطول': '↕️ Vertical',
+  '↔️ بالعرض': '↔️ Horizontal',
+  'لا توجد منتجات': 'No products available',
+  'لا توجد أعمال مضافة في هذه الفئة حالياً.': 'No products currently listed in this category.',
+  '📋 اضغط للتفاصيل الكاملة': '📋 Click for Full Specs',
+  'اضغط لعرض المواصفات': 'Click to View Specs',
+  '+ تفاصيل ومواصفات': '+ More Details & Specs',
+  'يبدأ من': 'Starting from',
+  'تبدأ من': 'Starting from',
+  'السعر التقديري': 'Estimated Price',
+  'قطعة': 'Piece',
+  'م²': 'm²',
+  'م.ط': 'l.m',
+  'كجم': 'kg',
+  'المواصفات (نفد)': 'Specs (Out of Stock)',
+  'احسب مقاسك واطلب': 'Calc Size & Order',
+  'التفاصيل والطلب': 'Details & Order',
+  'حجز معاينة': 'Book Inspection',
+  '💬 برجاء التواصل من خلال واتساب أو فون نظراً لتغيرات أسعار الخامات بشكل دوري': '💬 Contact us via WhatsApp or phone due to periodic raw material price changes.',
+  '💬 برجاء التواصل من خلال واتساب أو فون نظراً لتغير أسعار الخامات بشكل دوري': '💬 Contact us via WhatsApp or phone due to periodic raw material price changes.',
+  '💬 واتساب': '💬 WhatsApp',
+  '📞 فون': '📞 Call',
+  '💬 واتساب المباشر': '💬 Direct WhatsApp',
+  '📞 اتصال هاتفي': '📞 Call Now',
+  'منتجات الأنوار': 'Al-Anwar Products',
+
+  // ===== PRODUCT INFO & VIEWER MODALS =====
+  'تفاصيل المنتج والمواصفات': 'Product Details & Specifications',
+  'إغلاق نافذة المنتج': 'Close Product Modal',
+  '🔍 تكبير الصورة': '🔍 Zoom Photo',
+  'اسم المنتج': 'Product Name',
+  'السعر التقديري الشامل للتوريد والتركيب:': 'Estimated Price (Supply & Installation):',
+  '✦ نبذة وتفاصيل المنتج المعمارية:': '✦ Architectural Overview & Details:',
+  'الوصف يظهر هنا': 'Description appears here',
+  '✅ قائمة المميزات والمواصفات الفنية:': '✅ Technical Features & Highlights:',
+  '✔ مواصفات قياسية معتمدة': '✔ Certified standard specs',
+  '✔ تركيب احترافي بالليزر': '✔ Precision laser installation',
+  '✔ ضمان شامل من الأنوار': '✔ Full Al-Anwar warranty',
+  'احسب تكلفة هذا المنتج بالأبعاد في الحاسبة ←': 'Calculate Cost with Dimensions →',
+  'اطلب بوليصة معاينة رسمية لهذا المنتج الآن ←': 'Request Inspection Waybill Now →',
+  'حجز معاينة لهذا المنتج الآن ←': 'Book Inspection for This Item →',
+  'نفدت الكمية المتاحة في المخزن حالياً': 'Currently Out of Stock',
+  'عارض الصور': 'Photo Viewer',
+  'إغلاق عارض الصور': 'Close Photo Viewer',
+  'صورة مكبرة للمنتج': 'Zoomed product photo',
+  'بوليصة الطلب الرسمية': 'Official Order Waybill',
+  'أسئلة شائعة وضمان الأنوار': 'FAQs & Al-Anwar Warranty',
+  'خريطة موقع شركة الأنوار': 'Al-Anwar Location Map',
+
+  // ===== FOLDING CABIN CALCULATOR =====
+  'احسب سعر كبينة الشاور الفولدنج حسب مقاسك': 'Calculate Your Folding Shower Cabin Price Instantly',
+  'اختر شكل الكابينة والارتفاع (190 أو 150 سم) واللون المتاح واكتب مقاساتك ليظهر لك السعر النهائي فوراً': 'Choose cabin shape, fixed height (190 or 150 cm), color, and dimensions for an instant quote.',
+  '1. الشكل *': '1. Cabin Shape *',
+  'شكل الكابينة': 'Cabin Shape',
+  'حرف L': 'L-Shape',
+  '◠ دوران': '◠ Quadrant Curved',
+  '▬ عدل بين حائطين': '▬ Straight Wall-to-Wall',
+  '2. الارتفاع الثابت *': '2. Fixed Height *',
+  'الارتفاع الثابت': 'Fixed Height',
+  '190 سم': '190 cm',
+  '150 سم': '150 cm',
+  '3. اللون المتاح *': '3. Available Color *',
+  'ألوان الكبائن الفولدنج': 'Folding Cabin Colors',
+  '⬛ أسود': '⬛ Black',
+  '⬜ أبيض': '⬜ White',
+  '🟨 بيج': '🟨 Beige',
+  '4. المقاسات (سم) *': '4. Dimensions (cm) *',
+  'العرض (سم) *': 'Width (cm) *',
+  'الطول (سم) *': 'Length (cm) *',
+  'العرض بالسنتيمتر': 'Width in cm',
+  'الطول بالسنتيمتر': 'Length in cm',
+  '5. الكمية ونوع الخدمة': '5. Quantity & Service Type',
+  'الكمية': 'Quantity',
+  'نوع الخدمة': 'Service Type',
+  'توريد وتركيب': 'Supply & Installation',
+  'شحن فقط': 'Shipping Only',
+  '⚡ احسب السعر النهائي ←': '⚡ Calculate Final Price →',
+  'السعر النهائي للكبينة الفولدنج': 'Final Folding Cabin Price',
+  '* السعر النهائي للكبينة الفولدنج فقط (بدون مصاريف النقل / الشحن) — يتم تأكيد المقاس النهائي بواسطة مهندس المعاينة في موقعك.': '* Final price for folding cabin only (excluding delivery/shipping) — final measurement confirmed on-site by our engineer.',
+  '📋 تأكيد وحجز معاينة بهذا المقاس ←': '📋 Confirm & Book Inspection →',
+  'المنتج': 'Product',
+  'كبينة شاور أكريلك فولدنج': 'Folding Acrylic Shower Cabin',
+  'الشكل': 'Shape',
+  'الأبعاد والارتفاع': 'Dimensions & Height',
+  'اللون المختار': 'Selected Color',
+  'الكمية المطلوبة': 'Quantity',
+  'السعر النهائي (بدون مصاريف النقل)': 'Final Price (Excl. Delivery)',
+
+  // ===== ORDER FORM, INSPECTION POLICY & ZONES =====
+  'تأكيد الطلب واستلام البوليصة الرسمية': 'Confirm Order & Receive Official Waybill',
+  'سجل بياناتك للتواصل وسيتم إصدار بوليصة رسمية برقم مرجعي فوراً': 'Enter your contact details below to immediately issue an official tracked waybill.',
+  'الاسم الكامل (ثلاثي) *': 'Full Name (3 parts) *',
+  'الاسم ثلاثي': 'First, Middle & Last Name',
+  'موبايل أساسي *': 'Primary Mobile *',
+  'يجب أن يبدأ بـ 01 ويتكون من 11 رقم': 'Must start with 01 (11 digits)',
+  'رقم بديل *': 'Alternate Phone *',
+  'رقم إضافي': 'Alternate mobile / WhatsApp',
+  'المنتج / الكابينة *': 'Product / Cabin *',
+  '-- اختار المنتج --': '-- Select Product --',
+  'تفصيل بمقاس خاص / منتج آخر': 'Custom Size / Other Product',
+  'اللون المطلوب *': 'Preferred Color *',
+  '-- اختر اللون --': '-- Select Color --',
+  'أبيض': 'White',
+  'أسود': 'Black',
+  'أسود مط': 'Matte Black',
+  'فضي ألومنيوم': 'Aluminum Silver',
+  'فاميه': 'Smoked Gray',
+  'شفاف': 'Clear',
+  'خشبي': 'Wood Finish',
+  'بيج': 'Beige',
+  'يُحدد أثناء المعاينة': 'Decided on Inspection',
+  'لون خاص (اكتبه بالأسفل)': 'Custom Color (Specify Below)',
+  'لون خاص': 'Custom Color',
+  'اكتب اللون المطلوب': 'Enter custom color',
+  'الكمية ونوع الخدمة *': 'Quantity & Service Type *',
+  '-- نوع الخدمة --': '-- Select Service --',
+  'حجز معاينة فقط (رفع مقاسات بالليزر)': 'Inspection Booking Only (Laser Sizing)',
+  'حجز معاينة فقط': 'Inspection Booking Only',
+  'معاينة ليزر': 'Laser Inspection',
+  'ملاحظة:': 'Note:',
+  'التوريد والتركيب للقاهرة والجيزة ومحافظات الدلتا والقناة والفيوم، بينما الغردقة وشرم الشيخ والصعيد عبر': 'Supply & install serves Cairo, Giza, Delta, Canal & Fayoum; Hurghada, Sharm & Upper Egypt via',
+  'شركة شحن': 'Shipping Courier',
+  '📍 العنوان (رايحة فين) *': '📍 Delivery / Inspection Address *',
+  'المحافظة *': 'Governorate *',
+  '-- المحافظة --': '-- Select Governorate --',
+  '-- اختر المحافظة --': '-- Select Governorate --',
+  'المنطقة / الحي *': 'District / Neighborhood *',
+  '-- اختر المحافظة أولاً --': '-- Select Governorate First --',
+  '-- يرجى اختيار المحافظة أولاً --': '-- Please Select Governorate First --',
+  '-- اختر المنطقة --': '-- Select District --',
+  'الشارع *': 'Street Name *',
+  'اسم الشارع': 'Street name',
+  'رقم البيت *': 'Building No. *',
+  'رقم العقار': 'Building no.',
+  'الدور / الشقة *': 'Floor / Apt *',
+  'الدور والشقة': 'Floor & Apt',
+  'علامة مميزة': 'Nearby Landmark',
+  'اختياري': 'Optional',
+  'شكل الكابينة الفولدنج *': 'Folding Cabin Shape *',
+  'حرف L (زاوية بضلعين)': 'L-Shape (Two-Sided Corner)',
+  'دوران (ركنة دائرية)': 'Quadrant (Curved Corner)',
+  'عدل بين حائطين': 'Straight (Wall-to-Wall)',
+  'العرض (سم)': 'Width (cm)',
+  'الطول (سم)': 'Length (cm)',
+  'الارتفاع (سم)': 'Height (cm)',
+  '180 سم': '180 cm',
+  '200 سم': '200 cm',
+  '220 سم': '220 cm',
+  '120 سم': '120 cm',
+  '100 سم': '100 cm',
+  'ملاحظات إضافية (اختياري)': 'Additional Notes (Optional)',
+  'تفاصيل المقاس، ميعاد المعاينة المفضل، أو أي استفسار...': 'Dimension notes, preferred visit time, or inquiries...',
+  '📋 سعر حجز المعاينة بالليزر': '📋 Laser Inspection Booking Fee',
+  'مجانية (0 ج.م)': 'Free (0 EGP)',
+  'حجز المعاينة بالليزر مجاني حالياً — يمكنك طلب البوليصة فوراً.': 'Laser inspection booking is currently free — request your waybill immediately.',
+  'غير مطبقة على هذا الاختيار': 'Not applicable to this option',
+  'تُخصم قيمة حجز المعاينة من إجمالي الطلب عند التعاقد والتنفيذ': 'Inspection fee is deducted from total order value upon contracting & execution',
+  'عذراً، خدمة المعاينة غير متاحة حالياً في هذه المحافظة أو المنطقة — يمكنك اختيار «شحن فقط» أو التواصل معنا واتساب.': 'Sorry, inspection service is unavailable in this governorate or district right now — please choose "Shipping Only" or contact us via WhatsApp.',
+  '📦 التحويل إلى «شحن فقط»': '📦 Switch to "Shipping Only"',
+  '✅ تسجيل الطلب وإصدار بوليصة المعاينة الرسمية الآن': '✅ Submit Request & Issue Official Waybill Now',
+  '⏳ جاري إرسال الطلب وإصدار البوليصة...': '⏳ Submitting request & issuing waybill...',
+  'تم تسجيل طلبك وإصدار البوليصة الرسمية بنجاح!': 'Your Request & Official Waybill Have Been Issued!',
+  'تم حفظ بيانات الطلب وإشعار المكتب الفني لشركة الأنوار. يمكنك الآن عرض وطباعة بوليصة طلبك الرسمية لتقديمها للمهندس عند رفع المقاسات.': 'Order saved and Al-Anwar technical office notified. View or print your official waybill to present to our measurement engineer.',
+  '📄 عرض وطباعة البوليصة الرسمية': '📄 View & Print Official Waybill',
+  '💬 إرسال تفاصيل الطلب على واتساب': '💬 Send Order Details via WhatsApp',
+  '🔄 تسجيل طلب جديد': '🔄 Place Another Order',
+
+  // ===== ABOUT US, WHY US, FAQ, WAYBILL & FOOTER =====
+  'شركة الأنوار للتجارة والتوزيع (منذ 1998م)': 'Al-Anwar Co. Trading & Distribution (Since 1998)',
+  '📖 تعرّف على تخصصات الشركة والضمان ومقر المعرض': '📖 About Our Expertise, Warranty & Showroom',
+  'تم تاسيس شركة الانوار سنة 1998م': 'Al-Anwar Co. was established in 1998',
+  'نحن متخصصون في جميع انواع السيكوريت و جميع قطاعات كبائن الشاور والالمومنيوم وشيش حصير(شطر) وجميع قطاعات UPVC وسيلك البلساي ومتخصصون في صناعات وتركيبات قطاعات الالوميل.': 'Specialists in all types of Securit glass, shower cabins, aluminum profiles, rolling shutters, UPVC systems, Plisse screens, and Alumetal fabrication.',
+  'كما ان شركة الانوار تعطي ضمان علي جميع المنتجات الخاصة بها بشهادة ضمان من الشركة.': 'Al-Anwar Co. provides an official written warranty certificate across all products.',
+  'خدمة ما بعد البيع والتركيب والتسليم.': 'Dedicated after-sales support, delivery, and installation service.',
+  'كما ان شركة الانوار تتيح التعاقد مع الشركات الكبري.': 'Corporate and enterprise contracting available.',
+  'ويكون معرض شركة الانوار داخل محافظة القاهرة بمنطقة زهراء المعادي.': 'Showroom located in Zahraa El-Maadi, Cairo Governorate.',
+  'تصنيع مباشر من المصنع': 'Direct Factory Manufacturing',
+  'خامات ألومنيوم وزجاج عالية النقاء بدون وسطاء مع ضمان أفضل سعر بالمتر ومطابقة المواصفات القياسية.': 'High-purity aluminum and glass without middlemen, guaranteeing competitive per-meter rates and standard specs.',
+  'معاينة ليزر فائقة الدقة': 'Ultra-Precise Laser Inspection',
+  'أجهزة قياس بالليزر لضمان إحكام غلق الشبابيك والواجهات وعزل الأتربة والمياه والأصوات الخارجية تماماً.': 'Laser measurement tools ensuring airtight sealing against dust, water, and outside noise.',
+  'تغطية وشحن لكل المحافظات': 'Nationwide Supply & Shipping',
+  'أسطول نقل مجهز لنقل الزجاج السيكوريت وقطاعات الألومنيوم بأمان تام لكل الفلل والمشاريع في أنحاء مصر.': 'Equipped transport fleet safely delivering Securit glass and aluminum profiles across Egypt.',
+  'فريق مهندسين وفنيين محترف': 'Veteran Engineers & Technicians',
+  'فنيون ومهندسون بخبرة تتجاوز 20 عاماً، مع الالتزام الصارم بالمواعيد المحددة في التعاقد والضمان الشامل.': 'Over 20 years of hands-on expertise with strict schedule commitment and full warranty.',
+  '🛡️ كيف يتم تفعيل شهادة ضمان شركة الأنوار؟': '🛡️ How is the Al-Anwar Warranty Certificate activated?',
+  'يتم إصدار بوليصة رسمية برقم مرجعي فور تسجيل الطلب، ويحصل العميل على شهادة ضمان معتمدة من شركة الأنوار عند التركيب والتسليم تغطي جودة القطاعات والإكسسوارات.': 'An official tracked waybill is issued immediately on booking, followed by an official stamped Al-Anwar Warranty Certificate upon delivery and installation covering profiles and hardware.',
+  '📐 كيف تتم معاينة المقاسات والألوان قبل التنفيذ؟': '📐 How are measurements and colors finalized before fabrication?',
+  'بعد تسجيل طلبك، يتواصل معك مهندس المعاينة لتأكيد اللون المطلوب ورفع المقاسات بالليزر بدقة تامة قبل بدء التصنيع أو الخصم النهائي للتكلفة.': 'After booking, our inspection engineer contacts you to confirm the exact color and take high-precision laser measurements before fabrication.',
+  '🚚 ما هي مناطق التغطية والشحن والتركيب؟': '🚚 Which governorates do you cover for installation vs. shipping?',
+  'التوريد والتركيب متاح في القاهرة والجيزة، وبنقل وتركيب (+800 ج.م) في الإسكندرية والقليوبية والمنوفية والدقهلية (المنصورة) والشرقية والغربية (طنطا) والفيوم والسويس وبورسعيد والإسماعيلية، بينما يتم الشحن عبر شركة شحن إلى الغردقة وشرم الشيخ وبني سويف والمنيا وأسيوط وسوهاج وقنا والأقصر وأسوان.': 'Direct supply & install serves Cairo & Giza free of surcharge, +800 EGP across Alexandria, Qalyubia, Monufia, Dakahlia, Sharqia, Gharbia, Fayoum & Canal cities, and courier shipping nationwide to Red Sea, Sinai & Upper Egypt.',
+  'للتجارة و التوزيع': 'Trading & Distribution',
+  'بوليصة طلب ومعاينة رسمي': 'Official Order & Inspection Waybill',
+  'التاريخ: ---': 'Date: ---',
+  'حالة الطلب المباشرة:': 'Live Order Status:',
+  'اسم العميل:': 'Customer Name:',
+  'رقم الهاتف / وتساب:': 'Phone / WhatsApp:',
+  'العنوان (رايحة فين):': 'Destination Address:',
+  'المنتج المطلوب:': 'Requested Product:',
+  'اللون المطلوب:': 'Requested Color:',
+  'الأبعاد المقترحة:': 'Dimensions:',
+  'رسوم حجز المعاينة:': 'Inspection Fee:',
+  'ملاحظات العميل:': 'Customer Notes:',
+  'لا يوجد': 'None',
+  'لا توجد ملاحظات إضافية': 'No additional notes',
+  'إجمالي السعر التقديري المبدئي:': 'Estimated Initial Total:',
+  'سيتم تحديده بالمعاينة': 'Determined on Inspection',
+  'معاينة مجانية (0 ج.م)': 'Free Inspection (0 EGP)',
+  'تُحدد بعد المعاينة': 'Determined After Inspection',
+  'السعر بالتواصل (واتساب / هاتف)': 'Price on Request (WhatsApp / Phone)',
+  'بدون تسعير مسبق — تُحدد بالمعاينة': 'Unpriced — Determined on Inspection',
+  'معتمد · الأنوار': 'Verified · Al-Anwar',
+  '🖨️ طباعة البوليصة / PDF': '🖨️ Print Waybill / PDF',
+  'إغلاق': 'Close',
+  'عنوان شركة الأنوار': 'Al-Anwar Company Address',
+  'شرفنا بزيارتك في مقرنا الرئيسي': 'Visit Us at Our Main Showroom & HQ',
+  'زهراء المعادي، القاهرة': 'Zahraa El-Maadi, Cairo',
+  '🗺️ فتح موقع مقر الشركة على خرائط جوجل (GPS)': '🗺️ Open HQ Location on Google Maps (GPS)',
+  'الأنوار | AL-ANWAR': 'AL-ANWAR | Glass & Aluminum',
+  'متخصصون في الألومنيوم — الزجاج السيكوريت — كبائن الشاور — واجهات المحلات — هاندريل الستانلس': 'Aluminum Systems — Securit Glass — Shower Cabins — Facades — Stainless Handrails',
+  'هذا الرقم خاص بمتابعة الطلبات والتاكيدات والشكاوي': 'Dedicated hotline for order follow-up, confirmations & support',
+  'للتواصل مع الإدارة والمكتب الفني:': 'Management & Technical Office Contact:',
+  'فيسبوك شركة الأنوار': 'Al-Anwar Facebook', 'فيسبوك': 'Facebook',
+  'إنستجرام شركة الأنوار': 'Al-Anwar Instagram', 'إنستجرام': 'Instagram',
+  'تيك توك شركة الأنوار': 'Al-Anwar TikTok', 'تيك توك': 'TikTok',
+  'واتساب شركة الأنوار': 'Al-Anwar WhatsApp', 'واتساب': 'WhatsApp',
+
+  // ===== WAYBILL STATUS BADGES, TOASTS & ERRORS =====
+  '🆕 قيد المراجعة / جديد': '🆕 Pending / New Order',
+  '📞 تم التواصل مع العميل': '📞 Customer Contacted',
+  '⚙️ جاري التصنيع والتنفيذ': '⚙️ In Production & Assembly',
+  '✅ تم التسليم والتركيب': '✅ Delivered & Installed',
+  '↩️ مرتجع (رجوع من التركيب)': '↩️ Returned',
+  '❌ تم إلغاء الطلب': '❌ Order Cancelled',
+  '💬 تواصل معنا مباشرة عبر واتساب أو الهاتف الموضح بالأسفل': '💬 Contact us directly via WhatsApp or phone below.',
+  '⚠️ يرجى كتابة العرض بالسنتيمتر': '⚠️ Please enter width in cm.',
+  '⚠️ يرجى كتابة الطول بشكل صحيح': '⚠️ Please enter a valid length.',
+  'يرجى كتابة الاسم ثلاثي على الأقل': 'Please enter your full 3-part name',
+  'رقم المحمول الأساسي يجب أن يبدأ بـ 01 ويتكون من 11 رقم': 'Primary phone must start with 01 and be 11 digits',
+  'يرجى إدخال رقم هاتف بديل للتواصل': 'Please enter an alternate phone number',
+  'يرجى اختيار المنتج أو نوع الكابينة المطلوبة': 'Please select a product or cabin type',
+  'يرجى اختيار اللون المطلوب': 'Please select a color',
+  'يرجى اختيار نوع الخدمة أولاً': 'Please select a service type first',
+  'يرجى اختيار المحافظة': 'Please select a governorate',
+  'يرجى اختيار المنطقة / الحي': 'Please select a district / neighborhood',
+  'يرجى كتابة اسم الشارع': 'Please enter the street name',
+  'يرجى كتابة رقم العقار': 'Please enter the building number',
+  'يرجى كتابة الدور ورقم الشقة': 'Please enter the floor and apartment',
+  '⚠️ يرجى إدخال كمية صحيحة': '⚠️ Please enter a valid quantity',
+  '⚠️ يرجى استكمال البيانات المطلوبة المحددة باللون الأحمر': '⚠️ Please complete the required fields highlighted in red.',
+  '🎉 تم إرسال طلبك بنجاح وخصم الكمية وتحديث المخزون!': '🎉 Your order was submitted & stock updated!',
+  '⚠️ يرجى إدخال رقم البوليصة أو رقم الهاتف أولاً': '⚠️ Enter your waybill number or phone first.',
+  '🔍 جاري البحث في سجل الطلبات السحابي...': '🔍 Searching order records...',
+  'ℹ️ الطلب غير موجود أو تأكد من إدخال رقم البوليصة الصحيح.': 'ℹ️ Order not found — verify the waybill number.',
+  '✅ تم التحويل إلى «شحن فقط» — يمكنك الآن اختيار أي محافظة أو منطقة': '✅ Switched to "Shipping Only" — all governorates unlocked.',
+  '⚠️ تم إعادة تعيين المحافظة لأن هذه المحافظة متاحة للشحن عبر شركة شحن فقط.': '⚠️ Governorate reset because it only supports courier shipping.',
+
+  // ===== CATALOG PRODUCT DESCRIPTIONS, DIMENSIONS, COLORS & FEATURES =====
+  'كبائن شاور أكريلك فولدنج قابلة للطي الذكي، متوفرة بأشكال حرف L ودوران وعدل بين حائطين بارتفاع 190 سم أو 150 سم مع إطار ألومنيوم معالج ضد الصدأ.': 'Smart folding acrylic shower cabins in L-shape, quadrant, or straight between walls (190 cm or 150 cm height) with anti-rust aluminum frame.',
+  'كبائن شاور بولسترين بتصاميم زخرفية أنيقة ومقاومة فائقة للكسر والصدمات مع زوايا مغلقة لمنع تسرب مياه الاستحمام وسهولة تامة في التنظيف اليومي.': 'Decorative polystyrene shower cabins engineered for extreme impact resistance, leakproof corners, and effortless cleaning.',
+  'قمة الفخامة للحمامات الملكية: زجاج سيكوريت مقسى 10مم (شفاف أو فاميه أو مصنفر ليزر) مع مقابض ومفصلات ستانلس ستيل 304 أصلي مقاوم للصدأ.': 'Royal luxury bathrooms: 10mm tempered securit glass (clear, smoked, or laser frosted) with genuine rustproof 304 stainless hardware.',
+  'شيش حصير شطر معتمد من شركة النيل بشرائح ألومنيوم محقونة بالفوم الإسباني لعزل حراري وصوتي محكم وحماية تامة من الشمس والأتربة مع متانة عالية.': 'Certified El-Nile aluminum shutter slats injected with Spanish polyurethane foam for superior thermal, acoustic & dust insulation.',
+  'نظام شطر مدار المتطور بمحركات أوروبية سريعة وهادئة تماماً، مع إمكانية التحكم عن بعد بالريموت أو ربطه بنظام المنزل الذكي (Smart Home).': 'Advanced Madar shutter system powered by quiet European motors with remote or Smart Home integration.',
+  'قطاع P.S الكبير المصمم للفتحات الضخمة وشبابيك وبلكونات الفلل الفاخرة مع تركيب زجاج دبل (مزدوج) لعزل الصوت والحرارة بنسبة تصل إلى 95%.': 'Heavy-duty P.S Big profile engineered for wide villa openings & balconies with double glazing blocking up to 95% of heat and noise.',
+  'قطاع P.S الصغير العملي لشبابيك الغرف والمناور والحمامات، يتميز بوزن مثالي وانسيابية رائعة في الحركة مع إحكام الغلق ضد الحشرات والمياه.': 'Practical P.S Small profile ideal for bedrooms, shafts & bathrooms with smooth gliding and tight weather sealing.',
+  'نظام تانجو المتطور للشبابيك المفصلية والجرار، مصمم بهندسة دقيقة تمنح عزل ممتاز ولمسات جمالية حديثة تناسب الديكور المودرن.': 'Precision-engineered Tango casement & sliding window system combining high insulation with sleek modern aesthetics.',
+  'قطاع VALVE الهندسي الفريد الذي يتمتع بنظام غلق متعدد النقاط لمقاومة ضغط الرياح في الأدوار العليا مع عمر افتراضي طويل جداً وسهولة تشغيل.': 'High-rise VALVE system featuring multi-point locking to withstand strong wind loads in upper floors with lifelong durability.',
+  'القطاع الأثقل والأقوى في مصر: مومنتال جامبو المخصص للواجهات الكبيرة وبوابات الفلل ذات المساحات الضخمة التي تتطلب أقصى درجات الثبات والعزل.': 'Egypt’s heaviest monolithic Jumbo profile built for grand villa facades & oversized spans demanding peak rigidity.',
+  'تكنولوجيا ألوميول اليونانية المعتمدة عالمياً مع نظام الثيرمال بريك (الفاصل الحراري) الذي يمنع انتقال الحرارة الخارجية إلى داخل المنزل نهائياً.': 'Internationally certified Greek Alumil Thermal Break system preventing outdoor heat transfer completely.',
+  'قطاع فولكانو المصمم لمقاومة الصدمات والأحمال العالية بتصميم هندسي انسيابي وجذاب يمنح الفتحات مظهراً معماريًا مميزاً ويقاوم أشد العواصف.': 'Heavy-load Volcano profile offering sleek architectural lines, impact resilience & storm-proof rainwater sealing.',
+  'قطاعات UPVC وين تك التركية الأصلية المدعمة بالحديد المجلفن من الداخل، تقدم أعلى معايير العزل الحراري والصوتي ولا تتأثر بالرطوبة أو الأملاح.': 'Genuine Turkish WinTech UPVC profiles reinforced with galvanized steel for peak thermal & acoustic insulation resistant to coastal humidity.',
+  'قطاع ema ben المصري المصمم خصيصاً ليتحمل الأجواء المصرية ودرجات الحرارة المرتفعة، يجمع بين الجودة العالية والتكلفة الاقتصادية الممتازة.': 'Egyptian-engineered Ema Ben UPVC system built for high heat durability with exceptional cost efficiency.',
+  'سلك بليسيه فايبر جلاس أمريكي قابل للطي الانسيابي (أوكرديون) لحماية الأبواب والشبابيك من الحشرات مع السماح بمرور الهواء والإضاءة بشكل كامل.': 'Smooth-gliding US fiberglass accordion plisse mesh screen protecting openings from insects while preserving airflow & light.',
+  'درابزين سلالم وتراسات وبلكونات من زجاج السيكوريت 12مم الشفاف أو المصنفر مع قوائم ومقابض ستانلس ستيل 304 أصلي مقاوم للصدأ والعوامل الجوية.': '12mm tempered clear/frosted securit glass staircases & balconies supported by genuine rustproof 304 stainless steel posts.',
+  'واجهات زجاجية هيكلية (كيرتن وول) للشركات والمكاتب والفلل الحديثة، توفر إطلالة بانورامية ساحرة مع عزل حراري وصوتي وإضاءة طبيعية خلابة.': 'Structural curtain-wall glass facades for commercial offices & modern villas offering panoramic views with thermal insulation.',
+  'أبواب أكورديون قابلة للطي ومغلفة بجلد ألماني فاخر عالي التحمل، الحل الأمثل لتقسيم الصالات والغرف والمستشفيات مع توفير المساحة وسهولة التشغيل.': 'Heavy-duty folding accordion doors upholstered in German leather — ideal for dividing halls, rooms & clinics cleanly.',
+  'نظام أبواب الفوتوسيل الأوتوماتيك record STA 21 بتكنولوجيا System 20 السويسرية للتطبيقات الخفيفة والمتوسطة الثقيلة بنموذجَي الضلفة الواحدة (E-STA وزن حتى 1×120 كجم) والضلفتين (D-STA وزن حتى 2×75 كجم). يعمل بهدوء فائق بتقنية التروس والرولمان مع منع الفتح الوهمي (Anti-Ghosting) وتواصل مستمر بين الموتور والحساسات ووحدة التحكم 32-bit.': 'Swiss System 20 automatic sliding doors record STA 21 (E-STA single leaf up to 120 kg / D-STA bi-parting up to 2x75 kg), ultra-quiet gear drive, Anti-Ghosting & continuous 32-bit controller diagnostics.',
+  'الأبواب التلسكوبية الأوتوماتيك record STA 21 بطرازي E-TSA (ضلفتين) للمساحات الضيقة وD-TSA (4 ضلف) للواجهات العريضة والأنيقة لتحقيق أقصى اتساع للمرور حتى 3000 مم عرض و2500 مم ارتفاع. مزودة بوظيفة TOWA الموفرة للطاقة و5 أوضاع تشغيل (أوتوماتيك، مفتوح دائماً، يدوي، اتجاه واحد، مغلق).': 'Telescopic automatic doors record STA 21 (2-leaf E-TSA / 4-leaf D-TSA up to 3000mm W × 2500mm H) with TOWA energy saving & 5 operation modes.',
+  'منظومة حساسات ووحدات تحكم record المطورة والمصنعة بالكامل داخل الشركة (هاردوير وسوفتوير): حساس رادار RAD 290 بمعايرة إلكترونية مقاومة لتغيرات الحرارة، وحساس الأمان RIC 290 (رادار + إنفراريد مع ستائر ضوئية)، وحساس AIR 290 للأشعة النشطة، ولوحة التحكم الرقمية المضيئة BDE-D.': 'Swiss-engineered record sensors & controls: RAD 290 thermal-compensated radar, RIC 290 dual safety curtains, AIR 290 active IR, and BDE-D illuminated control panel.',
+  'شماسي جانبية متحركة ومظلات خارجية وبرجولات ألومنيوم عالية التحمل للحدائق والفلل والكافيهات مقاومة للشمس والأمطار والرياح.': 'Heavy-duty cantilevered umbrellas & aluminum outdoor pergolas engineered for gardens, villas & cafes.',
+  'أنظمة زجاج سيكوريت منطبق بدون فواصل عمودية (فولدنج) لفتح التراسات والكافيهات والفلل بالكامل أو عزلها عند الحاجة بلمسة عصرية.': 'Frameless folding securit glass systems without vertical mullions to open terraces & villas seamlessly.',
+  // Product dimensions, badges, colors & features
+  'ارتفاع 190 أو 150 سم — حسب المقاس': 'Height 190 or 150 cm — Custom Size',
+  'حسب المعاينة والمقاس': 'As per Inspection & Sizing',
+  'تفصيل بالليزر حسب المعاينة': 'Custom Laser Sizing',
+  'عرض الفتحة: 800–2500 مم × ارتفاع حتى 2500 مم': 'Opening Width: 800–2500 mm × H up to 2500 mm',
+  'عرض الفتحة: 800–3000 مم × ارتفاع حتى 2500 مم': 'Opening Width: 800–3000 mm × H up to 2500 mm',
+  'لوحة BDE-D: 60×60 مم | BDE-D رفيع 44×92 مم': 'BDE-D: 60×60 mm | Slim BDE-D: 44×92 mm',
+  'فضي ألومنيوم أنودايز': 'Anodized Aluminum Silver',
+  'مصنفر ليزر': 'Laser Frosted',
+  'زجاج سيكوريت 10مم': '10mm Securit Glass',
+  'زجاج دبل عازل 24مم': '24mm Double Insulated Glass',
+  'أحمر/أزرق معماري': 'Architectural Red/Blue',
+  'زجاج سيكوريت كامل': 'Full Securit Glass',
+  'إطار حتى 65مم': 'Profile Frame up to 65mm',
+  'أسود مط (حساسات 290)': 'Matte Black (290 Sensors)',
+  'أبيض / ستانلس (لوحة BDE-D)': 'White / Stainless (BDE-D)',
+  'فولدنج — الأكثر طلباً': 'Folding — Bestseller',
+  'مقاوم للكسر': 'Shatterproof',
+  'فخامة ملكية': 'Royal Luxury',
+  'شركة النيل': 'El-Nile Co.',
+  'شطر مدار ذكي': 'Madar Smart',
+  'P.S كبير': 'P.S Big',
+  'P.S صغير': 'P.S Small',
+  'تانجو عصري': 'Modern Tango',
+  'VALVE متطور': 'VALVE Pro',
+  'جامبو ثقيل': 'Heavy Jumbo',
+  'ألوميول اليوناني': 'Greek Alumil',
+  'فولكانو صلب': 'Solid Volcano',
+  'تركي أصلي': 'Genuine Turkish',
+  'مصري ممتاز': 'Premium Egyptian',
+  'سلك بليسيه': 'Plisse Mesh',
+  'هاندريل سيكوريت': 'Securit Handrail',
+  'واجهات كيرتن وول': 'Curtain Wall',
+  'جلد ألماني': 'German Leather',
+  'تلسكوبي TSA': 'Telescopic TSA',
+  'حساسات وكنترول': 'Sensors & Control',
+  'شماسي ومظلات': 'Umbrellas & Pergolas',
+  'زجاج منطبق': 'Bi-Fold Glass',
+  'أشكال: حرف L / دوران / عدل بين حائطين': 'Shapes: L-Shape / Quadrant / Straight',
+  'ارتفاع ثابت: 190 سم أو 150 سم': 'Fixed height: 190 cm or 150 cm',
+  'ألوان الفولدنج المتاحة: أسود / أبيض / بيج': 'Folding colors: Black / White / Beige',
+  'عزل كامل لبخار الماء وأكريلك متين': 'Full steam sealing & durable acrylic',
+  'ألواح بولسترين مزخرفة': 'Decorative polystyrene panels',
+  'تحمل للصدمات والحرارة': 'Heat & impact resistant',
+  'إكسسوار انسيابي الحركة': 'Smooth-glide hardware',
+  'سهولة فائقة في التنظيف': 'Effortless daily cleaning',
+  'زجاج 10مم سيكوريت مقسى': '10mm tempered securit glass',
+  'إكسسوار ستانلس ستيل 304': '304 stainless steel hardware',
+  'مانع تسرب مغناطيسي': 'Magnetic water seal',
+  'تفصيل على المقاس بالليزر': 'Laser precision custom sizing',
+  'شرائح محقونة فوم عازل': 'Foam-injected insulated slats',
+  'حماية من الشمس والضوضاء': 'Sun & acoustic protection',
+  'تشغيل يدوي أو بمحرك': 'Manual or motorized drive',
+  'مقاوم للعوامل الجوية': 'Weatherproof finish',
+  'محرك صامت وسريع': 'Fast ultra-quiet motor',
+  'تحكم بالريموت والموبايل': 'Remote & smartphone control',
+  'شرائح ألومنيوم صلبة': 'Heavy rigid aluminum slats',
+  'أمان وحماية ضد الاقتحام': 'Anti-intrusion security',
+  'قطاع ثقيل للفتحات الكبيرة': 'Heavy profile for wide openings',
+  'زجاج دبل عازل للصوت': 'Double acoustic glass',
+  'كاوتش EPDM مانع للأتربة': 'Dustproof EPDM gaskets',
+  'عجلات انسيابية تحمل عالي': 'Heavy-duty gliding rollers',
+  'مثالي لشبابيك الغرف': 'Ideal for bedroom windows',
+  'سعر اقتصادي ومتانة عالية': 'Economical price & high durability',
+  'مانع للأتربة والحشرات': 'Dust & insect proof',
+  'خيارات ألوان متعددة': 'Multiple powder-coat colors',
+  'تصميم أوروبي انسيابي': 'Sleek European design',
+  'عزل مائي وهوائي محكم': 'Tight air & water insulation',
+  'إكسسوار عالي الجودة': 'High-grade European hardware',
+  'مقاوم للخدش والتآكل': 'Scratch & corrosion resistant',
+  'نظام غلق محكم ضد الرياح': 'Wind-resistant multi-point lock',
+  'تحمل فائق للأدوار المرتفعة': 'Built for high-rise wind loads',
+  'زجاج مزدوج أو مفرد': 'Single or double glazing',
+  'مفصلات إيطالي كبس': 'Italian crimp hinges',
+  'سماكة قطاع فائقة للمساحات الضخمة': 'Extra-thick walls for grand spans',
+  'عجلات كراسي مزدوجة للجرار': 'Dual bearing sliding rollers',
+  'عزل صوتي وحراري تام': 'Total noise & thermal insulation',
+  'ضمان شامل من الأنوار': 'Full Al-Anwar Warranty',
+  'نظام Thermal Break عازل حراري 100%': '100% Thermal Break barrier',
+  'تكنولوجيا تصنيع يونانية فاخرة': 'Premium Greek engineering',
+  'توفير استهلاك تكييف الهواء': 'Saves A/C energy consumption',
+  'إكسسوار أوروبي أصلي': 'Genuine European hardware',
+  'مقاومة عالية للعوامل الجوية': 'High weather durability',
+  'تصميم قطاع عريض فخم': 'Bold architectural profile',
+  'إحكام تام ضد تسرب مياه الأمطار': 'Zero rainwater leakage',
+  'سهولة الصيانة والتشغيل': 'Low maintenance & smooth feel',
+  'مدعم بحديد مجلفن معالج ضد الصدأ': 'Galvanized steel reinforced core',
+  'عزل صوتي تام للضوضاء': 'Total acoustic isolation',
+  'مقاوم للأشعة فوق البنفسجية UV': 'UV fade resistant',
+  'ضمان 20 سنة ضد تغير اللون': '20-year color warranty',
+  'تصنيع مصري بأعلى المواصفات الأوروبية': 'Egyptian made to Euro standards',
+  'مقاوم للحرارة والأتربة': 'Heat & dust resistant',
+  'إكسسوار كبس متين ومقابض لوكس': 'Heavy locks & deluxe handles',
+  'صيانة مجانية وتوريد سريع': 'Free service & fast supply',
+  'سلك فايبر جلاس أمريكي لا يتمزق': 'Tear-resistant US fiberglass',
+  'نظام طي انسيابي يوفر المساحة': 'Space-saving accordion fold',
+  'سهولة الفك والتنظيف بالماء': 'Washable & removable frame',
+  'يصلح لجميع أنواع الشبابيك والأبواب': 'Fits all windows & doors',
+  'ستانلس ستيل 304 أصلي لا يصدأ': 'Rustproof 304 stainless steel',
+  'زجاج سيكوريت 12مم فائق المتانة': 'Ultra-strong 12mm securit glass',
+  'تثبيت بأوكر ومسامير كبس إيطالية': 'Italian stainless anchors',
+  'أمان مطلق للأطفال والمباني': 'Child-safe structural security',
+  'هيكل ألومنيوم مخفي أو ظاهر عالي التحمل': 'Structural / concealed mullions',
+  'زجاج دبل عاكس أو شفاف': 'Reflective or clear double glass',
+  'عزل كامل لمياه الأمطار والرياح': 'Complete wind & rain seal',
+  'تصميم معماري فاخر للمباني والأبراج': 'Luxury corporate facade aesthetic',
+  'خامة جلد ألماني مقاوم للتآكل والتمزق': 'Wear-proof German leather',
+  'هيكل داخلي صلب خفيف الحركة': 'Rigid smooth-glide core',
+  'قفل مغناطيسي ومقبض شيك': 'Magnetic latch & stylish handle',
+  'مثالي لتقسيم المساحات دون هدم': 'Space partitioning without masonry',
+  'E-STA ضلفة (800–2000 مم حتى 120 كجم) | D-STA ضلفتين (800–2500 مم حتى 2×75 كجم)': 'E-STA 1-leaf (up to 120kg) | D-STA 2-leaf (up to 2x75kg)',
+  'سرعة حركة حتى 0.7 م/ث بموتور هادئ 85W (استهلاك خمول 25W — 230V/50-60Hz)': 'Speed up to 0.7 m/s, silent 85W motor (25W standby)',
+  'كالون كهربائي VRR 20 / MPV + بطارية طوارئ + فتح يدوي عند انقطاع الكهرباء': 'VRR 20 / MPV e-lock + backup battery + manual release',
+  'قطاعات 20مم (زجاج مفرد 10مم) أو 32مم (عازل 24مم) — حرارة تشغيل −15 إلى +50°C': '20mm (10mm glass) or 32mm (24mm DGU) · -15°C to +50°C',
+  'معتمد بمعايير الأمان الأوروبية DIN 18650 و EN 16005 و EN ISO 13849': 'Certified EN 16005, DIN 18650 & EN ISO 13849 safety',
+  'E-TSA ضلفتين: فتحة 800–2500 مم (2×80 كجم) | D-TSA 4 ضلف: 1440–3000 مم (4×50 كجم)': 'E-TSA 2-leaf (2x80kg) | D-TSA 4-leaf (3000mm, 4x50kg)',
+  'أبعاد المشغل: 259×108/150 مم بالغطاء (أو 222 مم بدون غطاء)': 'Drive unit: 259×108/150 mm covered',
+  'ميزة TOWA الموفرة للطاقة لتوسيع الفتح تلقائياً وتقليل فاقد التكييف': 'TOWA energy-saving smart opening mode',
+  '5 أوضاع تشغيل مع غطاء مشغل قابل للفك وتركيب علوي أو سقفي أو قائم حراً': '5 operation modes & flexible lintel/ceiling mounting',
+  'رادار RAD 290: تحديد إلكتروني لمجال الحركة يستبعد حركة الضلف تلقائياً': 'RAD 290 radar filtering door leaf movement automatically',
+  'حساس RIC 290 مزدوج (رادار + أشعة تحت حمراء) لحماية الأشخاص ومنع التصادم': 'RIC 290 dual radar + IR collision protection',
+  'حساس AIR 290 للأشعة النشطة + موديل تركيب غاطس (Flush-mounted)': 'AIR 290 active IR + flush-mount option',
+  'وحدة تحكم رقمية BDE-D بشاشة نصية مضيئة ومفتاح تشغيل ميكانيكي SSK': 'BDE-D backlit digital panel + SSK mechanical key switch',
+  'دوران وتحريك مرن 360 درجة': '360° effortless swivel motion',
+  'أقمشة مستوردة معالجة ضد الماء والأشعة': 'UV & waterproof imported fabric',
+  'هيكل ألومنيوم ثقيل مضاد للصدأ': 'Heavy rustproof aluminum frame',
+  'مناسبة للحدائق والتراسات والكافيهات': 'Ideal for gardens, terraces & cafes',
+  'انطباق كامل للزجاج لفتح المساحة': 'Full bi-fold stackable opening',
+  'زجاج سيكوريت 10مم عازل للأتربة والضوضاء': '10mm dust & soundproof securit glass',
+  'مجاري ألومنيوم وعجل ستانلس انسيابي': 'Aluminum tracks & stainless bearings',
+  'مثالي للتراسات والبلكونات والواجهات': 'Ideal for terraces, balconies & fronts'
+};
+
+const SITE_ZONE_EXACT_MAP = {
+  'القاهرة': 'Cairo', 'الجيزة': 'Giza', 'الإسكندرية': 'Alexandria', 'القليوبية': 'Qalyubia',
+  'الشرقية': 'Sharqia', 'الغربية': 'Gharbia', 'الدقهلية': 'Dakahlia', 'المنوفية': 'Monufia',
+  'الفيوم': 'Fayoum', 'السويس': 'Suez', 'بورسعيد': 'Port Said', 'الإسماعيلية': 'Ismailia',
+  'الغردقة': 'Hurghada', 'شرم الشيخ': 'Sharm El-Sheikh', 'بني سويف': 'Beni Suef',
+  'المنيا': 'Minya', 'أسيوط': 'Assiut', 'سوهاج': 'Sohag', 'قنا': 'Qena',
+  'الأقصر': 'Luxor', 'أسوان': 'Aswan',
+  'المدينة/المركز الرئيسي': 'Main City / District Center', 'أخرى': 'Other',
+  // Cairo Districts
+  'وسط البلد': 'Downtown', 'جاردن سيتي': 'Garden City', 'الزمالك': 'Zamalek', 'المنيل': 'El-Manial',
+  'مصر القديمة': 'Old Cairo', 'الفسطاط': 'Fustat', 'السيدة زينب': 'Sayeda Zeinab',
+  'السيدة عائشة': 'Sayeda Aisha', 'القلعة': 'El-Qalaa', 'الدرب الأحمر': 'El-Darb El-Ahmar',
+  'العتبة': 'Ataba', 'الموسكي': 'El-Mosky', 'باب اللوق': 'Bab El-Louq', 'باب الشعرية': 'Bab El-Sharia',
+  'شبرا': 'Shubra', 'روض الفرج': 'Rod El-Farag', 'الخلفاوي': 'El-Khalafawy', 'المظلات': 'El-Mazallat',
+  'الزاوية الحمراء': 'El-Zawya El-Hamra', 'الشرابية': 'El-Sharabiya', 'العباسية': 'El-Abbasiya',
+  'الوايلي': 'El-Waily', 'غمرة': 'Ghamra', 'الدمرداش': 'El-Demerdash', 'حدائق القبة': 'Hadayek El-Qobba',
+  'سراي القبة': 'Saray El-Qobba', 'حلمية الزيتون': 'Helmeyet El-Zaytoun', 'الزيتون': 'El-Zaytoun',
+  'المطرية': 'El-Matareya', 'عين شمس': 'Ain Shams', 'عزبة النخل': 'Ezbet El-Nakhl', 'المرج': 'El-Marg',
+  'المرج الجديدة': 'New El-Marg', 'مصر الجديدة': 'Heliopolis', 'روكسي': 'Roxy',
+  'أرض الجولف': 'Ard El-Golf', 'ألماظة': 'Almaza', 'شيراتون': 'Sheraton', 'النزهة': 'El-Nozha',
+  'مدينة نصر': 'Nasr City', 'الحي العاشر': '10th District', 'الزهراء': 'El-Zahraa',
+  'التجمع الأول': '1st Settlement', 'التجمع الثالث': '3rd Settlement', 'التجمع الخامس': '5th Settlement',
+  'الرحاب': 'El-Rehab', 'القطامية': 'El-Katameya', 'المقطم': 'El-Mokattam', 'الأسمرات': 'El-Asmarat',
+  'مدينة السلام': 'El-Salam City', 'النهضة': 'El-Nahda', 'مدينة الحرفيين': 'El-Herafeyeen City',
+  'المعادي': 'Maadi', 'زهراء المعادي': 'Zahraa El-Maadi', 'دجلة المعادي': 'Degla Maadi',
+  'ثكنات المعادي': 'Thakanat El-Maadi', 'دار السلام': 'Dar El-Salam', 'حدائق المعادي': 'Hadayek El-Maadi',
+  'طرة': 'Tora', 'المعصرة': 'El-Maasara', 'حلوان': 'Helwan', 'جامعة حلوان': 'Helwan University',
+  'وادي حوف': 'Wadi Hof', 'حدائق حلوان': 'Hadayek Helwan', 'الشروق': 'El-Shorouk', '15 مايو': '15th of May',
+  'مدينتي': 'Madinaty', 'مدينة بدر': 'Badr City', 'حدائق العاصمة': 'Hadayek El-Assema',
+  'العاصمة الإدارية': 'New Administrative Capital',
+  'محطات المترو الخط الأول': 'Metro Line 1 Stations', 'محطات المترو الخط الثاني': 'Metro Line 2 Stations',
+  'محطات المترو الخط الثالث': 'Metro Line 3 Stations',
+  // Giza Districts
+  'الدقي': 'Dokki', 'المهندسين': 'Mohandessin', 'العجوزة': 'Agouza', 'إمبابة': 'Imbaba',
+  'الكيت كات': 'Kit Kat', 'الوراق': 'El-Warraq', 'كرداسة': 'Kerdasa', 'أبو رواش': 'Abu Rawash',
+  'بولاق الدكرور': 'Bulaq El-Dakrour', 'جامعة القاهرة': 'Cairo University', 'فيصل': 'Faisal',
+  'الطوابق': 'El-Tawabek', 'المريوطية فيصل': 'Mariouteya Faisal', 'الهرم': 'Haram',
+  'المريوطية هرم': 'Mariouteya Haram', 'الرماية': 'El-Remaya', 'حدائق الأهرام': 'Hadayek El-Ahram',
+  'المنيب': 'El-Moneeb', 'أم المصريين': 'Om El-Masryeen', 'ساقية مكي': 'Sakiat Mekki',
+  'ضواحي الجيزة': 'Giza Suburbs', 'أبو النمرس': 'Abu El-Nomros', 'الحوامدية': 'El-Hawamdeya',
+  'البدرشين': 'El-Badrashein', 'أطفيح': 'Atfih', 'الواحات': 'El-Wahat', 'العياط': 'El-Ayat',
+  'ناهية': 'Nahia', 'بشتيل': 'Bashtil', 'الصف': 'El-Saff', 'الشيخ زايد': 'Sheikh Zayed',
+  '6 أكتوبر': '6th of October', 'حدائق أكتوبر': 'Hadayek October',
+  // Alexandria, Delta, Canal & Upper Egypt
+  'سموحة': 'Smouha', 'ميامي': 'Miami', 'سيدي بشر': 'Sidi Bishr', 'المنتزه': 'El-Montazah',
+  'العصافرة': 'El-Asafra', 'المندرة': 'El-Mandara', 'سيدي جابر': 'Sidi Gaber', 'كليوباترا': 'Cleopatra',
+  'محطة الرمل': 'Raml Station', 'كامب شيزار': 'Camp Caesar', 'الإبراهيمية': 'El-Ibrahimia',
+  'الشاطبي': 'El-Shatby', 'بحري': 'Bahary', 'الأنفوشي': 'El-Anfoushy', 'المنشية': 'El-Mansheya',
+  'الورديان': 'El-Wardian', 'الدخيلة': 'El-Dekheila', 'العجمي': 'El-Agami', 'البيطاش': 'El-Bitash',
+  'الهانوفيل': 'El-Hanoville', 'كينج مريوط': 'King Mariout', 'العامرية': 'El-Amreya',
+  'برج العرب': 'Borg El-Arab', 'السيوف': 'El-Soyof', 'العوايد': 'El-Awayed', 'باكوس': 'Bacchus',
+  'محرم بك': 'Moharam Bek', 'كرموز': 'Karmouz', 'بنها': 'Banha', 'شبرا الخيمة': 'Shubra El-Kheima',
+  'بهتيم': 'Bahtim', 'القناطر الخيرية': 'El-Qanater El-Khayreya', 'العبور': 'Obour City',
+  'مدينة العبور الجديدة': 'New Obour City', 'الخانكة': 'El-Khanka', 'أبو زعبل': 'Abu Zaabal',
+  'طوخ': 'Toukh', 'قها': 'Qaha', 'شبين القناطر': 'Shibin El-Qanater', 'كفر شكر': 'Kafr Shukr',
+  'قليوب': 'Qalyub', 'مسطرد': 'Mostorod', 'الزقازيق': 'Zagazig', 'العاشر من رمضان': '10th of Ramadan',
+  'بلبيس': 'Belbeis', 'منيا القمح': 'Minya El-Qamh', 'أبو حماد': 'Abu Hammad', 'فاقوس': 'Faqous',
+  'الحسينية': 'El-Hussainiya', 'كفر صقر': 'Kafr Saqr', 'أولاد صقر': 'Awlad Saqr', 'أبو كبير': 'Abu Kabir',
+  'ديرب نجم': 'Diyarb Negm', 'مشتول السوق': 'Mashtool El-Souk', 'ههيا': 'Hihya', 'الصالحية الجديدة': 'New Salhia',
+  'طنطا': 'Tanta', 'المحلة الكبرى': 'El-Mahalla El-Kubra', 'زفتى': 'Zifta', 'السنطة': 'El-Santa',
+  'كفر الزيات': 'Kafr El-Zayat', 'بسيون': 'Basyoun', 'قطور': 'Qutour', 'سمنود': 'Samannoud',
+  'المنصورة': 'Mansoura', 'طلخا': 'Talkha', 'ميت غمر': 'Mit Ghamr', 'دكرنس': 'Dekernes', 'أجا': 'Aga',
+  'منية النصر': 'Minyet El-Nasr', 'السنبلاوين': 'El-Sinbellawin', 'بلقاس': 'Belqas', 'شربين': 'Sherbin',
+  'المنزلة': 'El-Manzala', 'الجمالية': 'El-Gamaliya', 'تمي الأمديد': 'Timay El-Amdid', 'جمصة': 'Gamasa',
+  'شبين الكوم': 'Shibin El-Kom', 'منوف': 'Menouf', 'مدينة السادات': 'Sadat City', 'قويسنا': 'Quesna',
+  'أشمون': 'Ashmoun', 'الباجور': 'El-Bagour', 'تلا': 'Tala', 'بركة السبع': 'Berket El-Sabaa',
+  'سرس الليان': 'Sers El-Layan', 'الشهداء': 'El-Shohada', 'إطسا': 'Itsa', 'طامية': 'Tamiya',
+  'سنورس': 'Sennoures', 'أبشواي': 'Ibshaway', 'يوسف الصديق': 'Youssef El-Seddik', 'مدينة الفيوم الجديدة': 'New Fayoum City',
+  'حي السويس': 'Suez District', 'الأربعين': 'El-Arbaeen', 'عتاقة': 'Attaka', 'الجناين': 'El-Ganayen', 'بورتوفيق': 'Port Tawfik',
+  'حي الشرق': 'East District', 'حي العرب': 'El-Arab District', 'حي المناخ': 'El-Manakh',
+  'حي الضواحي': 'El-Dawahy', 'حي الزهور': 'El-Zohour', 'حي الجنوب': 'South District', 'مدينة بورفؤاد': 'Port Fouad',
+  'القنطرة شرق': 'Qantara East', 'القنطرة غرب': 'Qantara West', 'التل الكبير': 'El-Tall El-Kabir',
+  'القصاصين': 'El-Qassasin', 'أبو صوير': 'Abu Suweir', 'فايد': 'Fayed', 'الدهار': 'El-Dahar',
+  'السقالة': 'El-Sakalla', 'الممشى السياحي': 'Touristic Promenade', 'الجونة': 'El-Gouna',
+  'سهل حشيش': 'Sahl Hasheesh', 'مكادي باي': 'Makadi Bay', 'سفاجا': 'Safaga',
+  'خليج نعمة': 'Naama Bay', 'الهضبة': 'Hadaba', 'حي النور': 'El-Nour District',
+  'نبق': 'Nabq Bay', 'الرويسات': 'El-Roweissat', 'السوق القديم': 'Old Market',
+  'الواسطى': 'El-Wasta', 'ناصر': 'Nasser', 'إهناسيا': 'Ehnasia', 'ببا': 'Biba', 'سمسطا': 'Somosta',
+  'الفشن': 'El-Fashn', 'مدينة بني سويف الجديدة': 'New Beni Suef City', 'مغاغة': 'Maghagha',
+  'بني مزار': 'Beni Mazar', 'مطاي': 'Matay', 'سمالوط': 'Samalut', 'أبو قرقاص': 'Abu Qirqas',
+  'ملوي': 'Mallawi', 'دير مواس': 'Deir Mawas', 'العدوة': 'El-Edwa', 'مدينة المنيا الجديدة': 'New Minya City',
+  'ديروط': 'Dairut', 'القوصية': 'El-Qusiya', 'أبنوب': 'Abnoub', 'منفلوط': 'Manfalut', 'أبو تيج': 'Abu Tig',
+  'الغنايم': 'El-Ghanayem', 'ساحل سليم': 'Sahel Selim', 'البداري': 'El-Badari', 'صدفا': 'Sodfa',
+  'مدينة أسيوط الجديدة': 'New Assiut City', 'أخميم': 'Akhmim', 'البلينا': 'El-Balyana', 'جرجا': 'Girga',
+  'جهينة': 'Guhayna', 'طهطا': 'Tahta', 'طما': 'Tima', 'المراغة': 'El-Maragha', 'المنشأة': 'El-Manshaah',
+  'ساقلتة': 'Saqultah', 'مدينة سوهاج الجديدة': 'New Sohag City', 'نجع حمادي': 'Nag Hammadi', 'قوص': 'Qus',
+  'نقادة': 'Naqada', 'فرشوط': 'Farshout', 'أبو تشت': 'Abu Tesht', 'الوقف': 'El-Waqf', 'دشنا': 'Deshna',
+  'قفط': 'Qift', 'مدينة قنا الجديدة': 'New Qena City', 'الكرنك': 'Karnak', 'إسنا': 'Esna', 'أرمنت': 'Armant',
+  'الطود': 'El-Tod', 'البياضية': 'El-Bayadia', 'الزينية': 'El-Zeinia', 'طيبة الجديدة': 'New Thebes',
+  'إدفو': 'Edfu', 'كوم أمبو': 'Kom Ombo', 'دراو': 'Daraw', 'نصر النوبة': 'Nasr El-Nuba',
+  'أبو سمبل': 'Abu Simbel', 'أسوان الجديدة': 'New Aswan'
+};
+
+function trSiteZone(s) {
+  const clean = String(s || '').trim();
+  return SITE_ZONE_EXACT_MAP[clean] || SITE_LANG_MAP[clean] || clean;
+}
+
+const SITE_REGEX_RULES = [
+  [/^عرض الصورة (\d+)$/, (m, n) => `Show Slide ${n}`],
+  [/^صورة (\d+)$/, (m, n) => `Photo ${n}`],
+  [/^(\d+) من (\d+)$/, (m, a, b) => `${a} of ${b}`],
+  [/^📋\s*سعر حجز المعاينة:\s*([\d,]+)\s*(?:ج\.م|EGP)$/, (m, p) => `📋 Inspection Booking Fee: ${p} EGP`],
+  [/^📋\s*رسوم المعاينة:\s*([\d,]+)\s*(?:ج\.م|EGP)$/, (m, p) => `📋 Inspection Fee: ${p} EGP`],
+  [/^تُطبّق رسوم المعاينة \(([^)]+)\) عند اختيار خدمة «حجز معاينة فقط»\.?$/, (m, p) => `Inspection fee (${p.replace(/ج\.م/g, 'EGP')}) applies to "Inspection Only" requests.`],
+  [/^تُطبّق رسوم المعاينة \(([^)]+)\) على طلبات المعاينة أو المنتجات بدون تسعير مسبق\.?$/, (m, p) => `Inspection fee (${p.replace(/ج\.م/g, 'EGP')}) applies to inspections & unpriced products.`],
+  [/^([\d,]+)\s*(?:ج\.م|EGP)\s*\(تُضاف تلقائياً إلى إجمالي البوليصة\)$/, (m, p) => `${p} EGP (Added automatically to total)`],
+  [/^([\d,]+)\s*(?:ج\.م|EGP)\s*\(تظهر كبند مستقل في البوليصة\)$/, (m, p) => `${p} EGP (Shown as separate line item)`],
+  [/^(.+?)\s*\(تُضاف تلقائياً إلى إجمالي البوليصة\)$/, (m, txt) => `${translateSiteString(txt)} (Added automatically to total)`],
+  [/^(.+?)\s*\(تظهر كبند مستقل في البوليصة\)$/, (m, txt) => `${translateSiteString(txt)} (Shown as separate line item)`],
+  [/^المتاح:\s*(\d+)\s*منتج$/, (m, n) => `Available: ${n} Products`],
+  [/^❌\s*المخزن:\s*0\s*\(نفد\)$/, () => '❌ Stock: 0 (Sold Out)'],
+  [/^📦\s*المخزن:\s*1\s*\(آخر قطعة\)$/, () => '📦 Stock: 1 (Last Unit)'],
+  [/^📦\s*المخزن:\s*(\d+)$/, (m, n) => `📦 Stock: ${n}`],
+  [/^📦\s*المتبقي بالمخزن:\s*(\d+)$/, (m, n) => `📦 Remaining Stock: ${n}`],
+  [/^❌\s*نفدت الكمية$/, () => '❌ Out of Stock'],
+  [/^📐\s*المقاس القياسي:\s*(.+)$/, (m, d) => `📐 Standard Size: ${translateSiteString(d)}`],
+  [/^📐\s*(.+)$/, (m, d) => `📐 ${translateSiteString(d)}`],
+  [/^🎨\s*الألوان:\s*(.+)$/, (m, c) => {
+    const hasEll = /…$/.test(c.trim());
+    const clean = c.trim().replace(/…$/, '');
+    return `🎨 Colors: ${clean.split('،').map(x => translateSiteString(x.trim())).join(', ')}${hasEll ? '…' : ''}`;
+  }],
+  [/^🎨\s*(.+)$/, (m, c) => {
+    const hasEll = /…$/.test(c.trim());
+    const clean = c.trim().replace(/…$/, '');
+    return `🎨 ${clean.split('،').map(x => translateSiteString(x.trim())).join(', ')}${hasEll ? '…' : ''}`;
+  }],
+  [/^✔\s*(.+)$/, (m, f) => `✔ ${translateSiteString(f)}`],
+  [/^💰\s*السعر يبدأ من:\s*([\d,]+)\s*(?:ج\.م|EGP)\s*\(حسب المقاس\)$/, (m, p) => `💰 Starting from: ${p} EGP (By Size)`],
+  [/^💰\s*السعر:\s*([\d,]+)\s*(?:ج\.م|EGP)\s*\/\s*(.+)$/, (m, p, u) => `💰 Price: ${p} EGP / ${translateSiteString(u)}`],
+  [/^ج\.م\s*\/\s*(.+)$/, (m, u) => `EGP / ${translateSiteString(u)}`],
+  [/^(\d+)\s*سم$/, (m, n) => `${n} cm`],
+  [/^عرض (\d+) \+ طول (\d+) \(إجمالي (\d+) سم\) × ارتفاع (\d+) سم$/, (m, w, l, s, h) => `W ${w} + L ${l} (Total ${s} cm) × H ${h} cm`],
+  [/^عرض (\d+) × ارتفاع (\d+) سم$/, (m, w, h) => `W ${w} × H ${h} cm`],
+  [/^([\d,]+)\s*(?:ج\.م|EGP)\s*\(([^)]+)\)$/, (m, p, note) => `${p} EGP (${translateSiteString(note)})`],
+  [/^([\d,]+)\s*(?:ج\.م|EGP)$/, (m, p) => `${p} EGP`],
+  [/^رقم البوليصة:\s*(.+)$/, (m, id) => `Waybill No.: ${id}`],
+  [/^تاريخ الإصدار:\s*(.+)$/, (m, d) => {
+    const months = {'يناير':'Jan','فبراير':'Feb','مارس':'Mar','أبريل':'Apr','مايو':'May','يونيو':'Jun','يوليو':'Jul','أغسطس':'Aug','سبتمبر':'Sep','أكتوبر':'Oct','نوفمبر':'Nov','ديسمبر':'Dec'};
+    let ds = String(d || '').replace(/[\u0660-\u0669]/g, ch => String(ch.charCodeAt(0) - 0x0660));
+    Object.entries(months).forEach(([ar, en]) => { ds = ds.replace(new RegExp(ar, 'g'), en); });
+    ds = ds.replace(/\s+في\s+/g, ' at ').replace(/\s+ص$/g, ' AM').replace(/\s+م$/g, ' PM');
+    return `Issue Date: ${ds}`;
+  }],
+  [/^القاهرة \(العاصمة\)(.*)$/, (m, r) => `Cairo (Capital)${translateSiteString(r)}`],
+  [/^المنصورة \/ الدقهلية(.*)$/, (m, r) => `Mansoura / Dakahlia${translateSiteString(r)}`],
+  [/^طنطا \/ الغربية(.*)$/, (m, r) => `Tanta / Gharbia${translateSiteString(r)}`],
+  [/^(.+?)\s*\(نقل وتركيب \+(\d+)\s*(?:ج\.م|EGP)\)(.*)$/, (m, g, fee, r) => `${trSiteZone(g)} (Supply & Install +${fee} EGP)${r ? ' ' + translateSiteString(r) : ''}`],
+  [/^(.+?)\s*\(شحن بواسطة شركة شحن\)(.*)$/, (m, g, r) => `${trSiteZone(g)} (Courier Shipping)${r ? ' ' + translateSiteString(r) : ''}`],
+  [/^(.+?)\s*\(\+(\d+)\s*(?:ج\.م|EGP)\s*رسوم زيادة\)(.*)$/, (m, d, fee, r) => `${trSiteZone(d)} (+${fee} EGP Extra Fee)${r ? ' ' + translateSiteString(r) : ''}`],
+  [/^(.+?)\s*❌\s*\(المعاينة غير متاحة\)$/, (m, label) => `${translateSiteString(label)} ❌ (Inspection Unavailable)`],
+  [/^❌\s*\(غير متاح للمعاينة\)$/, () => '❌ (Unavailable)'],
+  [/^(.+?)\s*❌\s*\(غير متاح للمعاينة\)$/, (m, label) => `${translateSiteString(label)} ❌ (Unavailable)`],
+  [/^ℹ️\s*بعض المناطق داخل «([^»]+)» غير متاحة للمعاينة حالياً ومحددة بعلامة \(❌ غير متاح للمعاينة\) في القائمة\.?$/, (m, g) => `ℹ️ Some districts in "${trSiteZone(g)}" are unavailable for inspection and marked (❌ Unavailable) in the list.`],
+  [/^(\d+)\.\s+(.+)$/, (m, num, rest) => `${num}. ${translateSiteString(rest)}`],
+  [/^حاسبة الفولدنج:\s*(.+)$/, (m, rest) => `Folding Calculator: ${translateSiteString(rest)}`],
+  [/^لون\s+(.+)$/, (m, c) => `Color ${translateSiteString(c)}`],
+  [/^الكمية\s+(\d+)$/, (m, q) => `Qty ${q}`],
+  [/^(.+?)\s*(?:\((متاح:\s*\d+|نفدت الكمية)\))?\s*(?:—\s*([\d,]+)\s*(?:ج\.م|EGP))?$/, (m, name, st, prc) => {
+    if (!st && !prc) return m;
+    const pName = translateSiteString(name.trim());
+    const stEn = st ? (st.includes('نفدت') ? 'Out of Stock' : st.replace(/متاح:\s*/, 'Avail: ')) : '';
+    const pEn = prc ? ` — ${prc} EGP` : '';
+    return `${pName}${stEn ? ` (${stEn})` : ''}${pEn}`;
+  }],
+  [/^✅\s*تم اختيار «([^»]+)»\s*—\s*سجّل بياناتك لإتمام حجز المعاينة$/, (m, n) => `✅ Selected "${translateSiteString(n)}" — fill in your details below.`],
+  [/^❌\s*نعتذر، الرصيد المتاح من "([^"]+)" هو (\d+) فقط$/, (m, n, q) => `❌ Sorry, only ${q} unit(s) available of "${translateSiteString(n)}".`],
+  [/^❌\s*نعتذر، نفدت الكمية المتاحة من "([^"]+)"$/, (m, n) => `❌ Sorry, "${translateSiteString(n)}" is out of stock.`],
+  [/^✅\s*تم العثور على (البوليصة|الطلب) برقم:\s*(.+)$/, (m, _, id) => `✅ Found order/waybill #${id}`],
+  [/^(.+?) — (\d+) × (\d+) × (\d+) سم$/, (m, sh, w, l, h) => `${translateSiteString(sh)} — ${w} × ${l} × ${h} cm`],
+  [/^(\d+) × (\d+) × (\d+) سم$/, (m, w, l, h) => `${w} × ${l} × ${h} cm`]
+];
+
+const SITE_EXACT_PROD_AR_TO_EN = {
+  'كبينة شاور أكريلك فولدنج (Folding Acrylic)': 'Folding Acrylic Shower Cabin',
+  'كبينة شاور بولسترين عصري مقاوم للكسر': 'Polystyrene Impact-Resistant Shower Cabin',
+  'كبينة شاور زجاج سيكوريت 10مم (مفصلي وجرار)': 'Securit 10mm Glass Shower Cabin (Hinged & Sliding)',
+  'شيش حصير شطر شركة النيل (معزول فوم إسباني)': 'El-Nile Foam Insulated Rolling Shutter',
+  'شطر مدار ريموت كنترول ومحرك ذكي (Madar Smart)': 'Madar Smart Motorized Rolling Shutter',
+  'قطاع ألومنيوم P.S كبير (دبل عازل للواجهات)': 'P.S Big Insulated Aluminum Profile System',
+  'قطاع ألومنيوم P.S صغير (اقتصادي متين للغرف)': 'P.S Small Economic Durable Aluminum Profile',
+  'قطاع تانجو (Tango Architectural Aluminum System)': 'Tango Architectural Aluminum System',
+  'قطاع VALVE (نظام إحكام الغلق متعدد النقاط)': 'VALVE Multi-Point Lock Aluminum System',
+  'قطاع جامبو (Jumbo Heavy Duty Profile System)': 'Jumbo Heavy Duty Profile System',
+  'قطاع ألوميول اليوناني (Alumil Thermal Break)': 'Alumil Greek Thermal Break System',
+  'قطاع فولكانو (Volcano High-Impact Profile)': 'Volcano High-Impact Aluminum System',
+  'وين تك تركي (WinTech Turkish UPVC System)': 'WinTech Turkish UPVC System',
+  'ema ben مصري (Ema Ben Egyptian UPVC)': 'Ema Ben Egyptian UPVC System',
+  'سلك بليسيه مروحة وطي (Plisse Flyscreen Mesh)': 'Plisse Foldable Flyscreen Mesh',
+  'هاندريل ستانلس + زجاج سيكوريت 12مم (درابزين)': 'Stainless Steel & 12mm Securit Glass Handrail',
+  'واجهات كيرتن وول (Curtain Wall Structural Facade)': 'Curtain Wall Structural Glass Facade',
+  'أبواب أكورديون جلد ألماني (German Leather Folding Door)': 'German Leather Accordion Folding Door',
+  'أبواب الفوتوسيل القياسية record STA 21 — ضلفة أو ضلفتين (E-STA / D-STA)': 'record STA 21 Standard Sliding Door (E-STA / D-STA)',
+  'أبواب الفوتوسيل التلسكوبية record STA 21 — ضلفتين أو 4 ضلف (E-TSA / D-TSA)': 'record STA 21 Telescopic Sliding Door (E-TSA / D-TSA)',
+  'حساسات الحركة ووحدات تحكم الفوتوسيل record (RAD 290 / RIC 290 / AIR 290 & BDE-D)': 'record Sensors & BDE-D Electronic Control Units',
+  'الشماسي المتحركه والمظلات الخارجية (Motorized Umbrellas & Pergolas)': 'Motorized Outdoor Umbrellas & Pergolas',
+  'أنظمة الزجاج الفولدنج والمنطبق (Frameless Folding Glass)': 'Frameless Folding & Bi-Fold Glass Wall'
+};
+
+function translateSiteString(raw) {
+  if (currentSiteLang !== 'en' || !raw || typeof raw !== 'string') return raw;
+  const trimmed = raw.trim();
+  if (!trimmed) return raw;
+  const hasAr = /[\u0600-\u06FF]/.test(trimmed);
+  const hasArNum = /[\u0660-\u0669]/.test(trimmed);
+  if (!hasAr && !hasArNum) return raw;
+
+  const startIdx = raw.indexOf(trimmed);
+  const lead = raw.slice(0, startIdx);
+  const tail = raw.slice(startIdx + trimmed.length);
+
+  if (Object.prototype.hasOwnProperty.call(SITE_LANG_MAP, trimmed)) {
+    return lead + SITE_LANG_MAP[trimmed] + tail;
+  }
+  if (Object.prototype.hasOwnProperty.call(SITE_EXACT_PROD_AR_TO_EN, trimmed)) {
+    return lead + SITE_EXACT_PROD_AR_TO_EN[trimmed] + tail;
+  }
+  if (Object.prototype.hasOwnProperty.call(SITE_ZONE_EXACT_MAP, trimmed)) {
+    return lead + SITE_ZONE_EXACT_MAP[trimmed] + tail;
+  }
+
+  // Handle multi-line and pipe-separated dynamic strings cleanly (e.g. aboutDesc, orderProdMeta, calc notes)
+  if (trimmed.includes('\n')) {
+    const joined = trimmed.split('\n').map(l => translateSiteString(l)).join('\n');
+    if (joined !== trimmed) return lead + joined + tail;
+  }
+  if (trimmed.includes('|') && !Object.prototype.hasOwnProperty.call(SITE_LANG_MAP, trimmed)) {
+    const joined = trimmed.split('|').map(part => translateSiteString(part.trim())).join(' | ');
+    if (joined !== trimmed) return lead + joined + tail;
+  }
+
+  for (let i = 0; i < SITE_REGEX_RULES.length; i++) {
+    const r = SITE_REGEX_RULES[i];
+    if (r[0].test(trimmed)) {
+      const rep = trimmed.replace(r[0], r[1]);
+      if (rep !== trimmed) return lead + rep + tail;
+    }
+  }
+
+  // Waybill dynamic strings & structured address fallback
+  let out = trimmed;
+  if (out.includes('(الكمية:') || out.includes(' - [')) {
+    Object.entries(SITE_EXACT_PROD_AR_TO_EN).forEach(([ar, en]) => {
+      if (out.includes(ar)) out = out.split(ar).join(en);
+    });
+    out = out.replace(/\(الكمية:\s*(\d+)\)/g, '(Qty: $1)');
+    Object.entries(SITE_LANG_MAP).forEach(([ar, en]) => {
+      if (ar.length >= 6 && out.includes(ar)) out = out.split(ar).join(en);
+    });
+    if (out !== trimmed) return lead + out + tail;
+  }
+  if (out.includes(' - منطقة ') || out.includes(' - شارع ')) {
+    out = out
+      .replace(/\s*-\s*منطقة\s+/g, ' - District: ')
+      .replace(/\s*-\s*شارع\s+/g, ' - St: ')
+      .replace(/\s*-\s*عقار\s+/g, ' - Bldg: ')
+      .replace(/\s*-\s*دور\/شقة\s+/g, ' - Floor/Apt: ')
+      .replace(/\s*-\s*علامة مميزة:\s*/g, ' - Landmark: ')
+      .replace(/القاهرة \(العاصمة\)/g, 'Cairo (Capital)')
+      .replace(/المنصورة \/ الدقهلية/g, 'Mansoura / Dakahlia')
+      .replace(/طنطا \/ الغربية/g, 'Tanta / Gharbia');
+    Object.entries(SITE_ZONE_EXACT_MAP).forEach(([ar, en]) => {
+      if (out.includes(ar)) out = out.split(ar).join(en);
+    });
+    out = out.replace(/نقل وتركيب \+(\d+)\s*ج\.م/g, 'Supply & Install +$1 EGP')
+             .replace(/شحن بواسطة شركة شحن/g, 'Courier Shipping')
+             .replace(/رسوم زيادة/g, 'Extra Fee')
+             .replace(/ج\.م/g, 'EGP');
+    return lead + out + tail;
+  }
+  if (out.includes('رسوم إضافية للشحن والتركيب') || out.includes('رسوم حجز المعاينة') || out.includes('رسوم زيارة مهندس المعاينة') || out.includes('حجز معاينة:')) {
+    out = out
+      .replace(/شامل\s+([\d,]+)\s*ج\.م\s*رسوم إضافية للشحن والتركيب/g, 'Includes $1 EGP extra delivery & install fee')
+      .replace(/شامل\s+([\d,]+)\s*ج\.م\s*رسوم حجز المعاينة/g, 'Includes $1 EGP inspection fee')
+      .replace(/\+\s*([\d,]+)\s*ج\.م\s*رسوم حجز المعاينة \(بند مستقل\)/g, '+ $1 EGP inspection fee (separate line)')
+      .replace(/\(رسوم حجز المعاينة — وسعر التنفيذ يُحدد بالمعاينة\)/g, '(Inspection booking fee — fabrication price determined on inspection)')
+      .replace(/رسوم زيارة مهندس المعاينة ورفع المقاسات بالليزر/g, 'Laser inspection & engineer site visit fee')
+      .replace(/\(تُضاف تلقائياً إلى إجمالي البوليصة\)/g, '(Added automatically to total)')
+      .replace(/\(تظهر كبند مستقل في البوليصة\)/g, '(Shown as separate line item)')
+      .replace(/تُخصم قيمة حجز المعاينة من إجمالي الطلب عند التعاقد والتنفيذ/g, 'Inspection fee deducted from total order upon execution')
+      .replace(/حجز معاينة:\s*/g, 'Inspection Booking: ')
+      .replace(/ج\.م/g, 'EGP');
+    Object.entries(SITE_EXACT_PROD_AR_TO_EN).forEach(([ar, en]) => {
+      if (out.includes(ar)) out = out.split(ar).join(en);
+    });
+    if (out !== trimmed) return lead + out + tail;
+  }
+
+  if (hasArNum && !hasAr) {
+    return lead + trimmed.replace(/[\u0660-\u0669]/g, ch => String(ch.charCodeAt(0) - 0x0660)) + tail;
+  }
+  return raw;
+}
+window.translateSiteString = translateSiteString;
+
+let __isApplyingSiteLang = false;
+function applySiteLang() {
+  const isEn = currentSiteLang === 'en';
+  document.documentElement.setAttribute('lang', isEn ? 'en' : 'ar');
+  document.documentElement.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+  const langBtn = document.getElementById('siteLangBtn');
+  if (langBtn) langBtn.textContent = isEn ? '🌐 عربي' : '🌐 EN';
+  if (!isEn || __isApplyingSiteLang) return;
+
+  __isApplyingSiteLang = true;
+  try {
+    if (/[\u0600-\u06FF]/.test(document.title || '')) {
+      document.title = SITE_LANG_MAP[document.title.trim()] || 'Al-Anwar Co. | Glass, Shower Cabins & Aluminum Systems';
+    }
+
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode: function(node) {
+          const p = node.parentNode;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          const t = p.nodeName.toUpperCase();
+          if (t === 'SCRIPT' || t === 'STYLE' || t === 'NOSCRIPT' || t === 'TEXTAREA') {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      }
+    );
+
+    const nodes = [];
+    let n;
+    while (n = walker.nextNode()) nodes.push(n);
+
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      const orig = node.nodeValue;
+      if (!orig || !orig.trim()) continue;
+      if (!/[\u0600-\u06FF\u0660-\u0669]/.test(orig)) continue;
+      const tr = translateSiteString(orig);
+      if (tr !== orig) node.nodeValue = tr;
+    }
+
+    const attrs = document.body.querySelectorAll('[placeholder], [title], [aria-label], [alt]');
+    for (let i = 0; i < attrs.length; i++) {
+      const el = attrs[i];
+      ['placeholder', 'title', 'aria-label', 'alt'].forEach(attr => {
+        const val = el.getAttribute(attr);
+        if (!val || !/[\u0600-\u06FF]/.test(val)) return;
+        const tr = translateSiteString(val);
+        if (tr !== val) el.setAttribute(attr, tr);
+      });
+    }
+  } finally {
+    __isApplyingSiteLang = false;
+  }
+}
+
+let __siteLangTimer = null;
+function scheduleApplySiteLang() {
+  if (currentSiteLang !== 'en') return;
+  if (__siteLangTimer) clearTimeout(__siteLangTimer);
+  __siteLangTimer = setTimeout(applySiteLang, 35);
+}
+window.applySiteLang = applySiteLang;
+window.scheduleApplySiteLang = scheduleApplySiteLang;
+
+function toggleSiteLang() {
+  currentSiteLang = currentSiteLang === 'en' ? 'ar' : 'en';
+  localStorage.setItem('siteLang', currentSiteLang);
+  location.reload();
+}
+window.toggleSiteLang = toggleSiteLang;
 
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof updateGovsByService === 'function') {
     updateGovsByService();
   }
+  if (typeof updateHubInspectionPill === 'function') updateHubInspectionPill();
+  if (typeof updateOrderInspectionSummary === 'function') updateOrderInspectionSummary();
+
+  if (currentSiteLang === 'en' && typeof MutationObserver !== 'undefined') {
+    const siteObs = new MutationObserver(() => {
+      if (!__isApplyingSiteLang) scheduleApplySiteLang();
+    });
+    siteObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  applySiteLang();
 });
 </script>
 <script>
 if (location.protocol !== 'file:') {
-  var fbc = document.createElement('script');
-  fbc.type = 'module';
-  fbc.src = 'firebase_client.js';
-  document.body.appendChild(fbc);
+  var hbc = document.createElement('script');
+  hbc.type = 'module';
+  hbc.src = 'hostinger_client.js';
+  hbc.onerror = function() { window.__noCloudClientScript = true; };
+  document.body.appendChild(hbc);
 }
 </script>
 <script src="responsive.js" defer></script>

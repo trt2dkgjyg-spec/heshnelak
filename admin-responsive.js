@@ -46,7 +46,7 @@
   doc.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       drawer(false);
-      ['closeManualOrderModal', 'closeProductModal', 'closeAdminWaybillModal', 'closeOrderDetailsModal', 'closeQuickStockModal', 'closeWorkerModal', 'closeAdvanceModal', 'closeWorkerLogModal', 'closeFinanceEntryModal', 'closeFinanceCatModal', 'closeExpenseModal'].forEach(function (fn) {
+      ['closeManualOrderModal', 'closeProductModal', 'closeAdminWaybillModal', 'closeOrderDetailsModal', 'closeQuickStockModal', 'closeStockLedgerModal', 'closePayUpdateModal', 'closeWorkerModal', 'closeWorkerLogModal', 'closeWorkerTxModal', 'closeEditAdminModal', 'closeWeeklyAuditPrintModal'].forEach(function (fn) {
         if (typeof window[fn] === 'function') window[fn]();
       });
     }
